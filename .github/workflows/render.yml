@@ -3,6 +3,9 @@ name: Render Animated Short
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -18,20 +21,25 @@ jobs:
 
       - name: Extract animation source
         run: |
+          test -f claude-animated-shorts-main.zip
           unzip -q claude-animated-shorts-main.zip
+          test -f claude-animated-shorts-main/templates/bridge/Bridge.tsx
           mkdir -p src/videos/bridge public/bridge/kenney out
           cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
 
       - name: Create Remotion project files
         run: |
-          cat > package.json <<'EOF'
+          cat > package.json <<'PACKAGE'
           {
             "name": "animated-shorts-studio",
             "version": "1.0.0",
             "private": true,
-            "scripts": { "render": "remotion render src/index.ts BridgeShort out/animated-short.mp4 --codec h264 --crf 18" },
+            "scripts": {
+              "render": "remotion render src/index.ts BridgeShort out/animated-short.mp4 --codec h264 --crf 18 --scale 0.5 --concurrency 2"
+            },
             "dependencies": {
               "@react-three/fiber": "^9.0.0",
+              "@react-three/postprocessing": "^3.0.4",
               "@remotion/three": "^4.0.0",
               "postprocessing": "^6.36.0",
               "react": "^19.0.0",
@@ -46,9 +54,10 @@ jobs:
               "typescript": "^5.7.0"
             }
           }
-          EOF
+          PACKAGE
+
           mkdir -p src
-          cat > src/Root.tsx <<'EOF'
+          cat > src/Root.tsx <<'ROOT'
           import React from 'react';
           import {Composition} from 'remotion';
           import {BridgeShort, BRIDGE_FRAMES} from './videos/bridge/Bridge';
@@ -63,13 +72,15 @@ jobs:
               height={1920}
             />
           );
-          EOF
-          cat > src/index.ts <<'EOF'
+          ROOT
+
+          cat > src/index.ts <<'INDEX'
           import {registerRoot} from 'remotion';
           import {RemotionRoot} from './Root';
           registerRoot(RemotionRoot);
-          EOF
-          cat > tsconfig.json <<'EOF'
+          INDEX
+
+          cat > tsconfig.json <<'TSCONFIG'
           {
             "compilerOptions": {
               "target": "ES2020",
@@ -85,17 +96,22 @@ jobs:
             },
             "include": ["src"]
           }
-          EOF
+          TSCONFIG
 
       - name: Install dependencies
         run: npm install
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
 
       - name: Render video
         run: npm run render
 
       - name: Upload rendered MP4
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: animated-short
           path: out/animated-short.mp4
-          if-no-files-found: error
+          if-no-files-found: warn
+          retention-days: 7
