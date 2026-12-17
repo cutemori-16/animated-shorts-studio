@@ -1,3 +1,4 @@
+
 name: Render Animated Short
 
 on:
@@ -8,8 +9,24 @@ permissions:
 
 jobs:
   render:
+    name: Render segment ${{ matrix.segment }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - segment: segment-1
+            frames: "0-506"
+          - segment: segment-2
+            frames: "507-1012"
+          - segment: segment-3
+            frames: "1013-1518"
+          - segment: segment-4
+            frames: "1519-2024"
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -19,8 +36,6 @@ jobs:
         with:
           node-version: 22
 
-      
-      
       - name: Extract animation source
         run: |
           test -f claude-animated-shorts-main.zip
@@ -28,6 +43,7 @@ jobs:
           test -f claude-animated-shorts-main/templates/bridge/Bridge.tsx
           mkdir -p src/videos/bridge public/bridge/kenney out
           cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
+
           python3 - <<'PY'
           from pathlib import Path
 
@@ -46,13 +62,10 @@ jobs:
           new = "<EffectComposer multisampling={0}>"
 
           if b.count(old) != 1:
-              raise SystemExit("Could not find the expected EffectComposer setting")
+              raise SystemExit("Could not find expected EffectComposer setting")
 
           bridge.write_text(b.replace(old, new))
           PY
-
-
-          
 
       - name: Create Remotion project files
         run: |
@@ -69,9 +82,7 @@ jobs:
             "name": "animated-shorts-studio",
             "version": "1.0.0",
             "private": true,
-            "scripts": {
-              "render": "remotion render src/index.ts BridgeShort out/animated-short.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames=0-149 --props=render-test-props.json"
-            },
+            "scripts": {},
             "dependencies": {
               "@react-three/fiber": "^9.0.0",
               "@react-three/postprocessing": "^3.0.4",
@@ -92,6 +103,7 @@ jobs:
           PACKAGE
 
           mkdir -p src
+
           cat > src/Root.tsx <<'ROOT'
           import React from 'react';
           import {Composition} from 'remotion';
@@ -133,21 +145,87 @@ jobs:
           }
           TSCONFIG
 
-
       - name: Install dependencies
         run: npm install
 
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
+        
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
 
-      - name: Render video
-        run: npm run render
+      - name: Render video segment
+        env:
+          FRAME_RANGE: ${{ matrix.frames }}
+          SEGMENT_NAME: ${{ matrix.segment }}
+        run: |
+          npx remotion render src/index.ts BridgeShort "out/${SEGMENT_NAME}.mp4" --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="$FRAME_RANGE" --props=render-test-props.json
+  
+      - name: Validate rendered segment
+        run: |
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "out/${{ matrix.segment }}.mp4")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "out/${{ matrix.segment }}.mp4")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "out/${{ matrix.segment }}.mp4")
 
-      - name: Upload rendered MP4
-        if: always()
+          echo "Resolution: ${WIDTH}x${HEIGHT}"
+          echo "FPS: ${FPS}"
+
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+            
+      - name: Upload video segment
         uses: actions/upload-artifact@v4
         with:
-          name: animated-short
-          path: out/animated-short.mp4
-          if-no-files-found: warn
+          name: bridge-${{ matrix.segment }}
+          path: out/${{ matrix.segment }}.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+  merge:
+    name: Combine video segments
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download all segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bridge-segment-*
+          path: segments
+          merge-multiple: true
+
+      - name: Check video segments
+        run: |
+          ls -lh segments/
+          test -f segments/segment-1.mp4
+          test -f segments/segment-2.mp4
+          test -f segments/segment-3.mp4
+          test -f segments/segment-4.mp4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          
+      - name: Combine MP4 files
+        run: |
+          printf "file 'segments/segment-1.mp4'\nfile 'segments/segment-2.mp4'\nfile 'segments/segment-3.mp4'\nfile 'segments/segment-4.mp4'\n" > segments.txt
+
+          mkdir -p out
+
+          ffmpeg -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart out/bridge-of-hope-full.mp4
+
+      - name: Check final video
+        run: |
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 out/bridge-of-hope-full.mp4
+
+      - name: Upload complete animation
+        uses: actions/upload-artifact@v4
+        with:
+          name: bridge-of-hope-full
+          path: out/bridge-of-hope-full.mp4
+          if-no-files-found: error
           retention-days: 7
