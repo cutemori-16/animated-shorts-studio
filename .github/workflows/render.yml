@@ -20,6 +20,7 @@ jobs:
           node-version: 22
 
       
+      
       - name: Extract animation source
         run: |
           test -f claude-animated-shorts-main.zip
@@ -29,6 +30,7 @@ jobs:
           cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("src/videos/bridge/world.ts")
           s = p.read_text()
           s = s.replace('const KENNEY = [', 'const KENNEY: string[] = [')
@@ -36,7 +38,19 @@ jobs:
           end = s.index('];', start) + 2
           s = s[:start] + 'const KENNEY: string[] = [];' + s[end:]
           p.write_text(s)
+
+          bridge = Path("src/videos/bridge/Bridge.tsx")
+          b = bridge.read_text()
+
+          old = "<EffectComposer multisampling={4}>"
+          new = "<EffectComposer multisampling={0}>"
+
+          if b.count(old) != 1:
+              raise SystemExit("Could not find the expected EffectComposer setting")
+
+          bridge.write_text(b.replace(old, new))
           PY
+
 
           
 
