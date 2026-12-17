@@ -26,6 +26,16 @@ jobs:
           test -f claude-animated-shorts-main/templates/bridge/Bridge.tsx
           mkdir -p src/videos/bridge public/bridge/kenney out
           cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
+                    python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/videos/bridge/world.ts")
+          s = p.read_text()
+          s = s.replace('const KENNEY = [', 'const KENNEY: string[] = [')
+          start = s.index('const KENNEY: string[] = [')
+          end = s.index('];', start) + 2
+          s = s[:start] + 'const KENNEY: string[] = [];' + s[end:]
+          p.write_text(s)
+          PY
 
       - name: Create Remotion project files
         run: |
