@@ -42,7 +42,7 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
     [],
   );
-  const visible = frame < 330 ? [0, 1, 2, 3, 4] : frame < 5700 ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
   return (
     <group>
       {visible.map((index, slot) => {
@@ -224,6 +224,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
     (city ? 14.2 : vote ? 8.4 : 10.4) - pushIn,
   );
   camera.position.copy(cameraPosition);
+  (camera as THREE.PerspectiveCamera).fov = beatId === "05" ? 32 : beatId === "02" ? 36 : 39;
   camera.lookAt(target);
   camera.updateProjectionMatrix();
 
@@ -234,8 +235,8 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       <ambientLight intensity={0.9} />
       <directionalLight position={[-5, 9, 6]} intensity={2.0} color="#fff0d8" />
       <directionalLight position={[5, 5, -4]} intensity={0.62} color="#9fb9df" />
-      <spotLight position={[-5.5, 7.5, 4]} target-position={[0, 0.8, -1.5]} angle={0.62} penumbra={0.9} intensity={72} color="#f0d9ad" distance={28} />
-      <spotLight position={[5.5, 6.2, -1]} target-position={[0, 1.2, 0]} angle={0.48} penumbra={0.85} intensity={38} color="#a8c4e4" distance={24} />
+      <spotLight position={[-5.5, 7.5, 4]} angle={0.62} penumbra={0.9} intensity={72} color="#f0d9ad" distance={28} />
+      <spotLight position={[5.5, 6.2, -1]} angle={0.48} penumbra={0.85} intensity={38} color="#a8c4e4" distance={24} />
       <mesh position={[-4.5, 3.3, -1.7]} rotation={[0, 0, -0.28]}>
         <coneGeometry args={[2.1, 7.5, 24, 1, true]} />
         <meshBasicMaterial color="#e8d5b2" transparent opacity={0.055} side={THREE.DoubleSide} depthWrite={false} />
