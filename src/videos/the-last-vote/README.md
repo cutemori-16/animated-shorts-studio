@@ -1,25 +1,26 @@
 # The Last Vote — story module
 
-This directory contains isolated, story-specific data for **THE LAST VOTE: ANG HULING BOTO**.
+A 90-second vertical documentary short, built around six 15-second editorial beats and three 30-second render segments.
 
-## Files
+## Format
+- 1080 × 1920, 9:16
+- 30 FPS
+- 90 seconds / 2,700 frames
+- Three render segments, 900 frames each
+- Remotion concurrency 2; GitHub Actions max-parallel 3
 
-- `cast.ts` — fictional citizens, journalists, formal staff, and recurring observer variants.
-- `story.ts` — nine-beat timeline, 270-second runtime, 30 FPS frame ranges, and editorial cues.
-- `index.ts` — module exports.
+## Visual direction
+Preserve the original painted stickman construction and recognizable silhouette from Bridge of Hope. Improve cinematic quality through more expressive character faces, controlled character motion, stronger shot composition, atmospheric lighting, deeper institutional environments, editorial timeline graphics, and deliberate camera choreography. Do not replace the stickman art style with realistic humans or conventional cartoon people.
 
-## Character continuity
+## Editorial structure
+1. The first impeachment and transmission to the Senate.
+2. Supreme Court ruling and final denial of reconsideration.
+3. The second House impeachment vote.
+4. Senate trial, withdrawal of three articles, and the remaining Article II.
+5. The December 17 Senate vote.
+6. Judgment and nonpartisan reflection.
 
-The cast uses the existing painted stickman renderer's `townsfolk()` outfit variation as a read-only base. Each entry receives a fresh story-local outfit object. The shared Bridge cast and renderer are not modified.
+All reconstructions must be clearly identified. Separate verified events, allegations, and the subject's denials. Fictional cast members are composite observers, not actual participants.
 
-All named entries are fictional composite observers. They must not be staged or described as actual witnesses, lawmakers, court officials, or historical participants. Public figures, if needed by the final storyboard, require separate and respectful representations.
-
-## Current limitations
-
-This is the first data layer, not a finished Remotion composition. The existing `src/Root.tsx` still registers only `BridgeShort`. No scene environments, public-figure assets, animation sequences, audio, or final render have been added yet.
-
-The existing GitHub render workflow is Bridge-specific and reconstructs Bridge source from the template bundle. It must not be used as a Last Vote render path without a separately designed and validated workflow.
-
-## Validation
-
-The repository's TypeScript configuration targets ES2020 and includes `src`. Run `npx tsc --noEmit` in a complete local checkout before integrating this module into a composition. No claim of a successful typecheck or render is made by this commit.
+## Render workflow
+`.github/workflows/render.yml` renders three 900-frame segments and combines them into `the-last-vote-90s.mp4`. This branch's workflow does not modify `main`.
