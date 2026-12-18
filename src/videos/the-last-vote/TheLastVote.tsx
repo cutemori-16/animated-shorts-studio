@@ -7,7 +7,6 @@ import { EffectComposer } from "@react-three/postprocessing";
 import { BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { AnimatedCharacterCards } from "./AnimatedCharacterCards";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
-import { TagalogSubtitles } from "./TagalogSubtitles";
 import { InkPass, noInkFallback } from "./engine/ink";
 import { GrainEffect, LensBlur } from "./engine/lensblur";
 import { GradeEffect, GRADES } from "./engine/grade";
