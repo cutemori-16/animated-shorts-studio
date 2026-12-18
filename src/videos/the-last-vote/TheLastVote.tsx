@@ -6,6 +6,7 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { LAST_VOTE_CAST } from "./cast";
+import { AnimatedCharacterCards } from "./AnimatedCharacterCards";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
 import { TagalogSubtitles } from "./TagalogSubtitles";
 import { Pen, bodyFront } from "./engine/toon";
@@ -489,7 +490,7 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
   return (
     <>
       <InstitutionalEnvironment frame={frame} beatId={beatId} />
-      <CharacterCards frame={frame} />
+      <AnimatedCharacterCards frame={frame} beatId={beat.id} />
       <EffectComposer multisampling={0}>
         <primitive object={fx.ink} dispose={null} />
         <primitive object={fx.lens.pre} dispose={null} />
