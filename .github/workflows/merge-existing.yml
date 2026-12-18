@@ -52,7 +52,11 @@ jobs:
             test "$AUDIO" = "aac"
             echo "Verified $FILE"
           done
-          printf "file 'segments/segment-01.mp4'\\nfile 'segments/segment-02.mp4'\\nfile 'segments/segment-03.mp4'\\n" > segments.txt
+          cat > segments.txt <<'EOF'
+          file 'segments/segment-01.mp4'
+          file 'segments/segment-02.mp4'
+          file 'segments/segment-03.mp4'
+          EOF
           mkdir -p out
           ffmpeg -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart out/the-last-vote-90s.mp4
 
