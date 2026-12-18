@@ -75,6 +75,8 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
   );
   const voting = frame >= 1800;
   const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, 15];
+  // Ease the featured senator into focus instead of snapping to a new scale and position.
+  const markFocus = voting ? THREE.MathUtils.smoothstep(frame, 1950, 1980) : 0;
   const markCloseup = voting && frame >= 1950 && frame < 2070;
   return (
     <group>
@@ -84,14 +86,22 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
         const isMark = c.id === "SEN-MV";
         const rearSlot = slot < 5;
         const x = voting
-          ? (slot - 2) * (markCloseup ? 1.38 : 1.48) + Math.sin(frame / 30 * 0.35 + index) * 0.035
+          ? (slot - 2) * 1.48 + Math.sin(frame / 30 * 0.35 + index) * 0.035
           : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(frame / 30 * 0.55 + index) * 0.08;
-        const scale = voting ? c.heightScale * (isMark && markCloseup ? 1.42 : 0.76) : c.heightScale * 0.92;
-        const y = voting ? (isMark && markCloseup ? 1.1 : 1.08) : 1.12;
-        const z = voting ? (isMark && markCloseup ? 1.65 : -0.15 - (rearSlot ? 0.12 : 0)) : 0.55;
-        const opacity = voting && !isMark && markCloseup ? 0.72 : 1;
+        const focus = isMark ? markFocus : 0;
+        const scale = voting
+          ? c.heightScale * THREE.MathUtils.lerp(0.76, 1.42, focus)
+          : c.heightScale * 0.92;
+        const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
+        const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
+        const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
+        const opacity = voting && !isMark ? THREE.MathUtils.lerp(1, 0.62, markFocus) : 1;
+        const breathing = Math.sin(frame / 30 * 1.1 + index) * 0.018;
+        const attentiveTilt = isMark && markCloseup
+          ? Math.sin((frame - 1950) / 120 * Math.PI) * 0.018
+          : 0;
         return (
-          <mesh key={c.id} position={[isMark && markCloseup ? 0 : x, y * scale + Math.sin(frame / 30 * 1.1 + index) * 0.018, z]} rotation={[0, 0, Math.sin(frame / 30 * 0.42 + index) * 0.008]} scale={[1.05 * scale, 2.1 * scale, 1]}>
+          <mesh key={c.id} position={[actorX, y * scale + breathing, z]} rotation={[0, 0, Math.sin(frame / 30 * 0.42 + index) * 0.008 + attentiveTilt]} scale={[1.05 * scale, 2.1 * scale, 1]}>
             <planeGeometry args={[1, 1]} />
             <meshBasicMaterial map={textures[index]} transparent opacity={opacity} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
@@ -316,6 +326,43 @@ const ClosingCelebration: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const SenateRostrum: React.FC<{ frame: number }> = ({ frame }) => {
+  const reveal = THREE.MathUtils.smoothstep(frame, 1938, 1970);
+  const micPulse = 1 + Math.sin(frame * 0.22) * 0.035;
+  return (
+    <group position={[1.05, 0, 2.0]} scale={reveal}>
+      {/* Formal timber lectern anchors the featured vote without changing the painted cast style. */}
+      <mesh position={[0, 0.82, 0]}>
+        <boxGeometry args={[1.28, 1.64, 0.72]} />
+        <meshStandardMaterial color="#493a32" roughness={0.72} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 1.62, -0.02]}>
+        <boxGeometry args={[1.48, 0.16, 0.86]} />
+        <meshStandardMaterial color="#b99a68" roughness={0.48} metalness={0.32} />
+      </mesh>
+      <mesh position={[0, 0.82, 0.371]}>
+        <boxGeometry args={[1.08, 1.28, 0.025]} />
+        <meshStandardMaterial color="#5a1028" roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 0.82, 0.393]}>
+        <boxGeometry args={[0.92, 0.035, 0.018]} />
+        <meshBasicMaterial color="#d8bd82" />
+      </mesh>
+      <group position={[0.24, 1.72, -0.18]} rotation={[0, 0, -0.18]}>
+        <mesh position={[0, 0.22, 0]}>
+          <cylinderGeometry args={[0.025, 0.035, 0.48, 8]} />
+          <meshStandardMaterial color="#24272b" metalness={0.72} roughness={0.34} />
+        </mesh>
+        <mesh position={[0.02, 0.47, 0]}>
+          <sphereGeometry args={[0.075 * micPulse, 10, 8]} />
+          <meshStandardMaterial color="#b8b9b6" metalness={0.65} roughness={0.3} />
+        </mesh>
+      </group>
+      <pointLight position={[-0.45, 3.1, 1.2]} color="#f0d6a3" intensity={2.2 * reveal} distance={5} />
+    </group>
+  );
+};
+
 const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => {
   const { camera } = useThree();
   const t = frame / 30;
@@ -382,6 +429,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       {chamber && <PublicHall chamber />}
       {article && <ArticlePanels />}
       {vote && <VoteBoard frame={frame} />}
+      {vote && frame >= 1938 && frame < 2070 && <SenateRostrum frame={frame} />}
       {judgment && <ColumnFacade width={10.5} height={5.5} depth={1.3} color="#605d58" count={7} />}
       {judgment && frame >= 2250 && <ClosingCelebration frame={frame} />}
       <ArchitecturalFinish beatId={beatId} />
