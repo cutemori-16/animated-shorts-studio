@@ -433,8 +433,9 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const judgment = beatId === "06";
   const target = new THREE.Vector3(0, city ? 1.6 : chamber ? 1.8 : 1.35, -1.2);
   const beatProgress = (frame % 450) / 450;
-  const easedPush = beatProgress * beatProgress * (3 - 2 * beatProgress);
-  const pushIn = 0.62 * easedPush;
+  const filmProgress = frame / Math.max(1, LAST_VOTE_TOTAL_FRAMES - 1);
+  const localPush = Math.sin(Math.PI * beatProgress);
+  const pushIn = 0.28 * localPush + 0.42 * filmProgress;
   const floorMap = useMemo(() => {
     const map = chamber
       ? cobble()
@@ -447,10 +448,10 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const cameraPosition = new THREE.Vector3(
     vote ? Math.sin(t * 0.12) * (0.28 - closeup * 0.2) : Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
     city ? 3.55 : chamber ? 2.65 : 3.0 - closeup * 0.28,
-    (city ? 14.2 : vote ? 10.2 - closeup * 2.3 : 10.4) - pushIn,
+    (city ? 14.2 : vote ? 10.2 - closeup * 1.2 : chamber ? 13.8 : 10.4) - pushIn,
   );
   camera.position.copy(cameraPosition);
-  (camera as THREE.PerspectiveCamera).fov = vote ? 42 - closeup * 8 : beatId === "02" ? 36 : 39;
+  (camera as THREE.PerspectiveCamera).fov = vote ? 42 - closeup * 4 : chamber ? 50 : beatId === "02" ? 36 : 39;
   camera.lookAt(target);
   camera.updateProjectionMatrix();
 
@@ -459,7 +460,22 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       <color attach="background" args={[palette.sky]} />
       <fog attach="fog" args={[palette.sky, 17, city ? 42 : 32]} />
       <ambientLight intensity={0.9} />
-      <directionalLight position={[-5, 9, 6]} intensity={judgment ? 2.7 : 2.0} color={judgment ? "#ffe0a6" : "#fff0d8"} />
+      <directionalLight
+        castShadow
+        position={[-5, 9, 6]}
+        intensity={judgment ? 2.7 : 2.0}
+        color={judgment ? "#ffe0a6" : "#fff0d8"}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-near={0.5}
+        shadow-camera-far={40}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-8}
+        shadow-bias={-0.00025}
+        shadow-normalBias={0.015}
+      />
       <directionalLight position={[5, 5, -4]} intensity={judgment ? 0.82 : 0.62} color={judgment ? "#e8c28b" : "#9fb9df"} />
       <spotLight position={[-5.5, 7.5, 4]} angle={0.62} penumbra={0.9} intensity={72} color="#f0d9ad" distance={28} />
       <spotLight position={[5.5, 6.2, -1]} angle={0.48} penumbra={0.85} intensity={38} color="#a8c4e4" distance={24} />
@@ -471,7 +487,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
         <coneGeometry args={[1.7, 6.8, 24, 1, true]} />
         <meshBasicMaterial color="#9db9dc" transparent opacity={0.045} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
+      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
         <planeGeometry args={[80, 80]} />
         <meshStandardMaterial map={floorMap} color={palette.ground} roughness={0.96} />
       </mesh>
@@ -709,32 +725,3 @@ export const TheLastVote: React.FC = () => {
           <div style={{ height: 5, width: `${(frame / (LAST_VOTE_TOTAL_FRAMES - 1)) * 100}%`, background: "#d5b77a" }} />
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{ pointerEvents: "none", border: "1px solid rgba(220,205,170,0.24)" }} />
-      <VoteReveal frame={frame} />
-      <MarkVillarMoment frame={frame} />
-      <ClosingTitle frame={frame} />
-      <OpeningHook frame={frame} />
-      <TagalogSubtitles frame={frame} />
-      {/* Approved narration and the restrained orchestral score are embedded in every rendered segment. */}
-      <Audio src={staticFile("audio/narration.wav")} volume={1} />
-      <Audio
-        src={staticFile("audio/documentary-score.wav")}
-        volume={(audioFrame) => {
-          const fadeIn = Math.min(1, audioFrame / 120);
-          const fadeOut = Math.min(1, Math.max(0, (2700 - audioFrame) / 150));
-          return 0.16 * fadeIn * fadeOut;
-        }}
-      />
-      {/* Restrained transition accents: opening, Mark Villar vote reveal, and closing title. */}
-      <Sequence from={0} durationInFrames={42}>
-        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} />
-      </Sequence>
-      <Sequence from={1800} durationInFrames={42}>
-        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.10} />
-      </Sequence>
-      <Sequence from={2460} durationInFrames={42}>
-        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.12} />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
