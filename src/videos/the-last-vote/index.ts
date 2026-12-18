@@ -1,3 +1,4 @@
+export { TheLastVote, THE_LAST_VOTE_FRAMES } from "./TheLastVote";
 export { LAST_VOTE_CAST, LAST_VOTE_CAST_BY_ID } from "./cast";
 export type { LastVoteCharacter, LastVoteRole } from "./cast";
 export {
