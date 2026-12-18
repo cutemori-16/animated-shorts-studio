@@ -1,12 +1,9 @@
 /**
- * The Last Vote — timing and factual-beat data for the 4:30 vertical short.
- * 30 fps; frame ranges are half-open [startFrame, endFrame).
- *
- * This file contains editorial structure only. It does not register or alter
- * the Bridge composition, renderer, assets, or render pipeline.
+ * THE LAST VOTE — condensed 90-second editorial timeline.
+ * 30 fps; six 15-second story beats; render segments remain 30 seconds each.
  */
 export const LAST_VOTE_FPS = 30;
-export const LAST_VOTE_DURATION_SECONDS = 270;
+export const LAST_VOTE_DURATION_SECONDS = 90;
 export const LAST_VOTE_TOTAL_FRAMES = LAST_VOTE_FPS * LAST_VOTE_DURATION_SECONDS;
 export const LAST_VOTE_FORMAT = {
   width: 1080,
@@ -29,58 +26,40 @@ export type HistoricalBeat = {
 
 const beats: Omit<HistoricalBeat, "startFrame" | "endFrame">[] = [
   {
-    id: "01", title: "Ang Bansa", startSeconds: 0, endSeconds: 25,
-    factualFocus: "Establish the Philippine national setting and the constitutional role of impeachment.",
-    visualDirection: "Manila establishing shot; neutral institutional imagery; fictional citizens appear only as observers.",
-    narrationCue: "Ipakilala ang tungkulin ng impeachment bilang prosesong konstitusyonal, hindi palabas o paghihiganti.",
+    id: "01", title: "Ang Unang Hakbang", startSeconds: 0, endSeconds: 15,
+    factualFocus: "February 5, 2025 transmission of the first Articles of Impeachment against Vice President Sara Duterte.",
+    visualDirection: "Cinematic Manila establishing shot, then a dramatic institutional approach; clearly label any reconstruction.",
+    narrationCue: "Noong Pebrero 5, 2025, ipinadala sa Senado ang unang mga Artikulo ng Impeachment laban kay Bise Presidente Sara Duterte.",
   },
   {
-    id: "02", title: "Ang Alyansa at Hidwaan", startSeconds: 25, endSeconds: 55,
-    factualFocus: "Contextualize the 2022 political alliance and the later public rupture using attributed public statements.",
-    visualDirection: "Dated public-event montage and neutral split compositions; do not invent private meetings.",
-    narrationCue: "Ilarawan ang dating alyansa at ang hayagang pagkasira nito sa pamamagitan ng beripikadong pampublikong pahayag.",
+    id: "02", title: "Ang Pasya ng Korte", startSeconds: 15, endSeconds: 30,
+    factualFocus: "July 25, 2025 Supreme Court ruling and January 29, 2026 denial of reconsideration with finality.",
+    visualDirection: "Court exterior, close-up of a dated public-record timeline, restrained legal-document imagery.",
+    narrationCue: "Ngunit noong Hulyo 2025, idineklara ng Korte Suprema na labag sa Konstitusyon ang proseso. Naging pinal ang pasya noong Enero 2026.",
   },
   {
-    id: "03", title: "Ang Unang Impeachment", startSeconds: 55, endSeconds: 80,
-    factualFocus: "February 5, 2025 transmission and July 25, 2025 Supreme Court ruling; January 29, 2026 final denial.",
-    visualDirection: "Dramatized institutional exteriors and a dated procedural timeline; label reconstructions.",
-    narrationCue: "Ihiwalay ang unang proseso at ang naging pasya ng Korte Suprema tungkol sa mga Artikulo.",
+    id: "03", title: "Muling Paghahain", startSeconds: 30, endSeconds: 45,
+    factualFocus: "May 11, 2026 adoption of House Resolution No. 989: 257 in favor, 25 against, nine abstentions.",
+    visualDirection: "House plenary reconstruction, cinematic wide-to-close camera move, verified vote tally presented as clean editorial graphics.",
+    narrationCue: "Noong Mayo 2026, muling kumilos ang Kamara. Pinagtibay ang bagong resolusyon sa botong 257 pabor, 25 tutol, at siyam na abstensiyon.",
   },
   {
-    id: "04", title: "Ang Ikalawang Impeachment", startSeconds: 80, endSeconds: 110,
-    factualFocus: "May 11, 2026 adoption of House Resolution No. 989 by 257–25, with nine abstentions.",
-    visualDirection: "Neutral House plenary reconstruction; display the verified vote tally as a factual graphic.",
-    narrationCue: "Ilatag ang muling paghahain at ang naging boto sa Kamara.",
+    id: "04", title: "Sa Harap ng Senado", startSeconds: 45, endSeconds: 60,
+    factualFocus: "Senate impeachment court convened May 18, trial proper began July 6; three articles withdrawn October 13; Article II remained. Duterte disputed the allegations in her December 4 testimony.",
+    visualDirection: "Senate chamber reconstruction, balanced prosecution/defense framing, then four article cards with three withdrawn and Article II retained.",
+    narrationCue: "Nagsimula ang paglilitis sa Senado. Kalaunan, binawi ng prosekusyon ang tatlong artikulo. Artikulo II na lamang ang nanatili, habang itinanggi ni Duterte ang mga paratang.",
   },
   {
-    id: "05", title: "Ang Paglilitis", startSeconds: 110, endSeconds: 155,
-    factualFocus: "Senate impeachment court convened May 18, 2026; trial proper began July 6, 2026; present allegations and defense fairly.",
-    visualDirection: "Senate hall reconstruction, public-record inserts only, balanced framing of prosecution and defense.",
-    narrationCue: "Ipaliwanag kung ano ang mga paratang at kung paano ito pinasinungalingan o tinutulan ni Duterte.",
+    id: "05", title: "Ang Huling Boto", startSeconds: 60, endSeconds: 75,
+    factualFocus: "December 17, 2026 Senate impeachment court vote on Article II: 15–4–1.",
+    visualDirection: "Quiet chamber close-up, individual vote lights, then a restrained 15–4–1 result graphic; no celebratory imagery.",
+    narrationCue: "Noong Disyembre 17, 2026, bumoto ang impeachment court sa Artikulo II. Labinlima ang pabor sa conviction, apat ang tutol, at isa ang nag-abstain.",
   },
   {
-    id: "06", title: "Ang Natitirang Artikulo", startSeconds: 155, endSeconds: 190,
-    factualFocus: "October 13, 2026 withdrawal of three articles; Article II remained for judgment.",
-    visualDirection: "Four neutral article cards; three marked withdrawn, Article II retained. No invented evidence graphics.",
-    narrationCue: "Linawin na tatlo ang binawi ng prosekusyon at Artikulo II lamang ang nanatili para sa hatol.",
-  },
-  {
-    id: "07", title: "Ang Huling Boto", startSeconds: 190, endSeconds: 230,
-    factualFocus: "December 17, 2026 Senate impeachment court vote: 15–4–1 on Article II.",
-    visualDirection: "Restrained vote-count graphic; avoid partisan celebration, crowd spectacle, or fabricated chamber audio.",
-    narrationCue: "Ipakita nang malinaw ang opisyal na bilang ng boto at ang saklaw ng naging pasya.",
-  },
-  {
-    id: "08", title: "Ang Hatol", startSeconds: 230, endSeconds: 250,
-    factualFocus: "Removal from office and disqualification from holding public office as ordered by the impeachment court.",
-    visualDirection: "Neutral institutional exterior and concise text of the judgment; no celebratory or punitive imagery.",
-    narrationCue: "Ilarawan ang naging kaparusahan bilang hatol ng impeachment court.",
-  },
-  {
-    id: "09", title: "Ang Tanong sa Bayan", startSeconds: 250, endSeconds: 270,
-    factualFocus: "Non-partisan reflection on accountability, due process, and public trust.",
-    visualDirection: "Quiet Manila wide shot; fade to title and historical-reconstruction disclosure.",
-    narrationCue: "Magtapos sa tanong tungkol sa pananagutan at tiwala ng publiko, hindi sa panawagang pampartido.",
+    id: "06", title: "Ang Hatol at Pananagutan", startSeconds: 75, endSeconds: 90,
+    factualFocus: "The Senate impeachment court ordered removal from office and disqualification from public office; close with nonpartisan reflection.",
+    visualDirection: "Neutral institutional exterior at dusk, measured camera pullback, concise judgment text, fade to title and reconstruction disclosure.",
+    narrationCue: "Ipinataw ng Senado ang pagtanggal sa puwesto at diskwalipikasyon sa paghawak ng pampublikong tungkulin. Sa huli, nananatili ang tanong: paano pinangangalagaan ang pananagutan at tiwala ng bayan?",
   },
 ];
 
