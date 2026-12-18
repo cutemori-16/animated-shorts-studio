@@ -13,8 +13,8 @@
 | 00:15–00:30 | Ang Pasya ng Korte | Noong Hulyo ng taong iyon, idineklara ng Korte Suprema na labag sa Konstitusyon ang proseso. Noong Enero 2026, tuluyan nitong tinanggihan ang mosyon para muling pag-isipan ang pasya. |
 | 00:30–00:45 | Muling Paghahain | Noong Mayo 2026, muling naghain ng mga artikulo ng impeachment ang Kamara. Pinagtibay ang resolusyon sa botong 257 pabor, 25 tutol, at siyam na abstensiyon. |
 | 00:45–01:00 | Sa Harap ng Senado | Nagsimula ang paglilitis sa Senado. Kalaunan, binawi ng prosekusyon ang tatlong artikulo, kaya Artikulo II na lamang ang nanatili. Itinanggi ni Duterte ang mga paratang sa kaniyang testimonya. |
-| 01:00–01:15 | Ang Huling Boto | Noong ika-labing pito ng Disyembre 2026, bumoto ang impeachment court sa Artikulo II: labinlima ang pabor sa conviction, apat ang tutol, at isa ang nag-abstain. |
-| 01:15–01:30 | Ang Hatol at Pananagutan | Ipinag-utos ng Senado ang pagtanggal sa puwesto at diskwalipikasyon sa paghawak ng pampublikong tungkulin. Nananatili ang tanong: paano pinangangalagaan ang pananagutan at tiwala ng bayan? |
+| 01:00–01:15 | Ang Huling Boto | Sa botohan sa Artikulo II, si Mark Villar ang ika-labintatlong bumoto ng guilty. Maikli ang kaniyang pahayag: “My vote is guilty.” |
+| 01:15–01:30 | Ang Hatol at Pananagutan | Sa huli, labinlima ang bumoto ng guilty, apat ang not guilty, at isa ang nag-abstain. Ipinasiya ng impeachment court ang conviction at ang kaukulang epekto nito sa panunungkulan. |
 
 ## Recording and edit notes
 
