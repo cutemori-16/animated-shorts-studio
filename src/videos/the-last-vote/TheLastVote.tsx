@@ -23,6 +23,35 @@ const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"],
   if (!ctx) throw new Error("Could not create character drawing context");
   const pen = new Pen(ctx);
   bodyFront(pen, outfit, { mode: "stand", expr: expression, seed, light: -0.7 });
+  // Fine printed-fabric grain and tailored gold piping for the formal senator robes.
+  if (outfit.dress) {
+    ctx.save();
+    ctx.globalAlpha = 0.78;
+    ctx.strokeStyle = "#d8bd82";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(300, 430); ctx.lineTo(300, 760); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(250, 468); ctx.quadraticCurveTo(300, 500, 350, 468); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(246, 505); ctx.lineTo(246, 690);
+    ctx.moveTo(354, 505); ctx.lineTo(354, 690); ctx.stroke();
+    ctx.fillStyle = "#e6d3a5";
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(300, 535 + i * 48, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  // Restrained fine grain keeps the hand-painted character texture from reading as flat vector fill.
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  for (let i = 0; i < 260; i++) {
+    const x = (i * 97 + seed * 31) % canvas.width;
+    const y = (i * 193 + seed * 17) % canvas.height;
+    ctx.fillStyle = i % 2 ? "#ffffff" : "#231b22";
+    ctx.fillRect(x, y, 1.5, 1.5);
+  }
+  ctx.restore();
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -43,17 +72,27 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
     [],
   );
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [11, 12, 13, 14, 15];
+  const voting = frame >= 1800;
+  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [5, 6, 7, 8, 9] : [10, 11, 12, 13, 14, 15];
+  const markCloseup = voting && frame >= 1950 && frame < 2070;
   return (
     <group>
       {visible.map((index, slot) => {
         const c = LAST_VOTE_CAST[index];
-        const x = (slot - (visible.length - 1) / 2) * 1.75 + Math.sin(frame / 30 * 0.55 + index) * 0.12;
-        const scale = c.heightScale;
+        if (!c) return null;
+        const isMark = c.id === "SEN-MV";
+        const rearSlot = slot < 5;
+        const x = voting
+          ? (slot - 2) * (markCloseup ? 1.38 : 1.48) + Math.sin(frame / 30 * 0.35 + index) * 0.035
+          : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(frame / 30 * 0.55 + index) * 0.08;
+        const scale = voting ? c.heightScale * (isMark && markCloseup ? 1.42 : 0.76) : c.heightScale * 0.92;
+        const y = voting ? (isMark && markCloseup ? 1.1 : 1.08) : 1.12;
+        const z = voting ? (isMark && markCloseup ? 1.65 : -0.15 - (rearSlot ? 0.12 : 0)) : 0.55;
+        const opacity = voting && !isMark && markCloseup ? 0.72 : 1;
         return (
-          <mesh key={c.id} position={[x, 1.12 * scale + Math.sin(frame / 30 * 1.7 + index) * 0.035, 0.8]} rotation={[0, 0, Math.sin(frame / 30 * 0.65 + index) * 0.012]} scale={[1.05 * scale, 2.1 * scale, 1]}>
+          <mesh key={c.id} position={[isMark && markCloseup ? 0 : x, y * scale + Math.sin(frame / 30 * 1.1 + index) * 0.018, z]} rotation={[0, 0, Math.sin(frame / 30 * 0.42 + index) * 0.008]} scale={[1.05 * scale, 2.1 * scale, 1]}>
             <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial map={textures[index]} transparent side={THREE.DoubleSide} depthWrite={false} />
+            <meshBasicMaterial map={textures[index]} transparent opacity={opacity} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         );
       })}
@@ -202,6 +241,42 @@ const VoteBoard: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const ArchitecturalFinish: React.FC<{ beatId: string }> = ({ beatId }) => {
+  const isChamber = beatId === "04" || beatId === "05";
+  return (
+    <group>
+      {Array.from({ length: 12 }, (_, i) => (
+        <mesh key={"floor-inlay-" + i} position={[-8.25 + i * 1.5, 0.012, 2.5]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.025, 14]} />
+          <meshBasicMaterial color="#bca77e" transparent opacity={0.32} />
+        </mesh>
+      ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <group key={"wall-panel-" + i} position={[-5.25 + i * 1.5, 2.5, -3.02]}>
+          <mesh>
+            <boxGeometry args={[1.25, 3.65, 0.055]} />
+            <meshStandardMaterial color={isChamber ? "#51443e" : "#515967"} roughness={0.84} metalness={0.08} />
+          </mesh>
+          <mesh position={[0, 0, 0.04]}>
+            <boxGeometry args={[1.12, 3.48, 0.018]} />
+            <meshStandardMaterial color={isChamber ? "#675347" : "#626a75"} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 1.82, 0.06]}>
+            <boxGeometry args={[1.16, 0.035, 0.025]} />
+            <meshBasicMaterial color="#c4a977" />
+          </mesh>
+        </group>
+      ))}
+      {Array.from({ length: 5 }, (_, i) => (
+        <mesh key={"ceiling-light-" + i} position={[(i - 2) * 2.5, 5.2, -1.4]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.13, 0.13, 0.05, 16]} />
+          <meshBasicMaterial color="#f1d9a9" />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
 const AtmosphericDust: React.FC<{ frame: number }> = ({ frame }) => (
   <group>
     {Array.from({ length: 22 }, (_, i) => {
@@ -252,13 +327,15 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const judgment = beatId === "06";
   const target = new THREE.Vector3(0, city ? 1.6 : chamber ? 1.8 : 1.35, -1.2);
   const pushIn = 0.85 * Math.sin(((t % 15) / 15) * Math.PI);
+  const voteLocal = frame - 1800;
+  const closeup = vote ? Math.max(0, Math.min(1, (voteLocal - 150) / 24, (225 - voteLocal) / 24)) : 0;
   const cameraPosition = new THREE.Vector3(
-    Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
-    city ? 3.55 : chamber ? 2.65 : 3.0,
-    (city ? 14.2 : vote ? 8.4 : 10.4) - pushIn,
+    vote ? Math.sin(t * 0.12) * (0.28 - closeup * 0.2) : Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
+    city ? 3.55 : chamber ? 2.65 : 3.0 - closeup * 0.28,
+    (city ? 14.2 : vote ? 10.2 - closeup * 2.3 : 10.4) - pushIn,
   );
   camera.position.copy(cameraPosition);
-  (camera as THREE.PerspectiveCamera).fov = beatId === "05" ? 32 : beatId === "02" ? 36 : 39;
+  (camera as THREE.PerspectiveCamera).fov = vote ? 42 - closeup * 8 : beatId === "02" ? 36 : 39;
   camera.lookAt(target);
   camera.updateProjectionMatrix();
 
@@ -306,6 +383,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       {vote && <VoteBoard frame={frame} />}
       {judgment && <ColumnFacade width={10.5} height={5.5} depth={1.3} color="#605d58" count={7} />}
       {judgment && frame >= 2250 && <ClosingCelebration frame={frame} />}
+      <ArchitecturalFinish beatId={beatId} />
       <AtmosphericDust frame={frame} />
       {beatId === "02" && (
         <group position={[0, 0, -2]}>
@@ -431,6 +509,21 @@ const VoteReveal: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const MarkVillarMoment: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame < 1950 || frame >= 2070) return null;
+  const local = frame - 1950;
+  const opacity = Math.max(0, Math.min(1, local / 12, (120 - local) / 12));
+  return (
+    <AbsoluteFill style={{ zIndex: 14, justifyContent: "flex-end", padding: "0 58px 430px", pointerEvents: "none", opacity }}>
+      <div style={{ alignSelf: "flex-start", minWidth: 430, padding: "20px 26px 22px", background: "linear-gradient(90deg, rgba(7,12,18,0.92), rgba(7,12,18,0.5))", borderLeft: "5px solid #d8bd82" }}>
+        <div style={{ color: "#e4ca94", fontFamily: "Arial, sans-serif", fontSize: 18, fontWeight: 800, letterSpacing: 3 }}>SENATOR-JUDGE</div>
+        <div style={{ color: "#fff", fontFamily: "Arial, sans-serif", fontSize: 38, fontWeight: 900, marginTop: 5 }}>MARK VILLAR</div>
+        <div style={{ color: "#e8e2d7", fontFamily: "Arial, sans-serif", fontSize: 23, fontWeight: 700, marginTop: 14 }}>“MY VOTE IS GUILTY.”</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const ClosingTitle: React.FC<{ frame: number }> = ({ frame }) => {
   if (frame < 2460) return null;
   const local = frame - 2460;
@@ -489,6 +582,7 @@ export const TheLastVote: React.FC = () => {
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: "none", border: "1px solid rgba(220,205,170,0.24)" }} />
       <VoteReveal frame={frame} />
+      <MarkVillarMoment frame={frame} />
       <ClosingTitle frame={frame} />
       <OpeningHook frame={frame} />
     </AbsoluteFill>
