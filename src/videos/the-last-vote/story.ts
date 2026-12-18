@@ -51,9 +51,9 @@ const beats: Omit<HistoricalBeat, "startFrame" | "endFrame">[] = [
   },
   {
     id: "05", title: "Ang Huling Boto", startSeconds: 60, endSeconds: 75,
-    factualFocus: "December 17, 2026 Senate impeachment court vote on Article II: 15–4–1.",
-    visualDirection: "Quiet chamber close-up, individual vote lights, then a restrained 15–4–1 result graphic; no celebratory imagery.",
-    narrationCue: "Noong Disyembre 17, 2026, bumoto ang impeachment court sa Artikulo II. Labinlima ang pabor sa conviction, apat ang tutol, at isa ang nag-abstain.",
+    factualFocus: "December 17, 2026 Senate impeachment court vote on Article II. Senator-judge Mark Villar cast the 13th guilty vote and said only, \"My vote is guilty,\" without giving a further explanation. The final tally was 15 guilty, 4 not guilty, and 1 abstention among the 20 senator-judges eligible to vote.",
+    visualDirection: "Build tension with a neutral chamber wide shot. Clearly identify Senator-judge Mark Villar with a name caption. Reconstruct his brief walk to the rostrum and display the exact attributed quote, \"My vote is guilty.\" Hold for a beat, then cut to a clean 15–4–1 tally graphic. Keep the tone lightly paced but respectful; do not fabricate dialogue, reactions, or archival footage.",
+    narrationCue: "Sa botohan sa Artikulo II, si Mark Villar ang ika-labintatlong bumoto ng guilty. Maikli ang kaniyang pahayag: \"My vote is guilty.\"",
   },
   {
     id: "06", title: "Ang Hatol at Pananagutan", startSeconds: 75, endSeconds: 90,
