@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render:bridge": "remotion render src/index.ts BridgeShort out/bridge-of-hope-full.mp4"
+    "render:last-vote": "remotion render src/index.ts TheLastVote out/the-last-vote.mp4"
   },
   "dependencies": {
     "@react-three/fiber": "^9.0.0",
