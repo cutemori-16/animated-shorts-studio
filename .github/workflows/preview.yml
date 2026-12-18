@@ -2,27 +2,32 @@ name: Preview The Last Vote
 
 on:
   workflow_dispatch:
+    inputs:
+      narration_url:
+        description: "Temporary URL for the approved Filipino narration WAV"
+        required: true
+        type: string
+      music_url:
+        description: "Temporary URL for the approved documentary score WAV"
+        required: true
+        type: string
+      whoosh_url:
+        description: "Temporary URL for the transition whoosh MP3"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-# Preview renders are manual-only; never render on every commit.
 concurrency:
   group: last-vote-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   preview:
-    name: 10-second cinematic review (concurrency ${{ matrix.concurrency }})
+    name: Single 10-second audio-inclusive review
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        concurrency: [2]
-    # One shared path prevents render/validation/upload filename drift.
-    env:
-      PREVIEW_FILE: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -33,42 +38,57 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Download approved audio assets
+        env:
+          NARRATION_URL: ${{ inputs.narration_url }}
+          MUSIC_URL: ${{ inputs.music_url }}
+          WHOOSH_URL: ${{ inputs.whoosh_url }}
+        run: |
+          set -e
+          mkdir -p public/audio out
+          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o public/audio/narration.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$MUSIC_URL" -o public/audio/documentary-score.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$WHOOSH_URL" -o public/audio/transition-whoosh.mp3
+          for FILE in public/audio/narration.wav public/audio/documentary-score.wav public/audio/transition-whoosh.mp3; do
+            test -s "$FILE"
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILE"
+          done
+
       - name: Install dependencies
         run: npm ci
 
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
 
-      - name: Install FFmpeg
+      - name: Render one voting-sequence preview with audio
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          npx remotion render src/index.ts TheLastVote out/last-vote-preview.mp4 --codec h264 --audio-codec aac --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="1800-2099"
 
-      - name: Render full voting sequence sample
+      - name: Validate preview video and audio
         run: |
-          mkdir -p out
-          START=$(date +%s)
-          npx remotion render src/index.ts TheLastVote "$PREVIEW_FILE" --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
-          END=$(date +%s)
-          ELAPSED=$((END - START))
-          echo "Rendered 300 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
-          echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 300 / $ELAPSED}") frames/second"
-
-      - name: Validate preview
-        run: |
-          FILE="$PREVIEW_FILE"
+          set -e
+          FILE="out/last-vote-preview.mp4"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
+          AUDIO_CODEC=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$FILE")
           test "$WIDTH" = "1080"
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
-          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}"
+          test "$FRAMES" = "300"
+          test "$AUDIO_CODEC" = "aac"
+          echo "Validated one 10-second preview: ${WIDTH}x${HEIGHT}, ${FPS}, ${FRAMES} frames, audio=${AUDIO_CODEC}"
 
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: the-last-vote-cinematic-review-c${{ matrix.concurrency }}
-          path: ${{ env.PREVIEW_FILE }}
+          name: the-last-vote-audio-inclusive-review
+          path: out/last-vote-preview.mp4
           if-no-files-found: error
           retention-days: 7
