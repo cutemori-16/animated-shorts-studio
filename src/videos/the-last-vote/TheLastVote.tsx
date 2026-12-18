@@ -347,7 +347,7 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
   const scale = 1.12 - 0.12 * fadeIn;
   const lines = [
     { kicker: "DECEMBER 17, 2026", headline: "ISANG ARAW.", sub: "ISANG MAHALAGANG PAGPAPASYA." },
-    { kicker: "SA SENADO", headline: "15 — 4 — 1", sub: "ANG BILANG SA HULING BOTohan." },
+    { kicker: "SA SENADO", headline: "15 — 4 — 1", sub: "ANG BILANG SA HULING PAGBOTO." },
     { kicker: "ISANG PANGUNGUSAP NA TUMATAK", headline: "“MY VOTE IS GUILTY.”", sub: "ANG HULING BOTO: ANG HULING HATOL." },
   ];
   const item = lines[phase];
