@@ -4,13 +4,14 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remo
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
-import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
+import { BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { AnimatedCharacterCards } from "./AnimatedCharacterCards";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
 import { TagalogSubtitles } from "./TagalogSubtitles";
 import { InkPass, noInkFallback } from "./engine/ink";
-import { LensBlur } from "./engine/lensblur";
+import { GrainEffect, LensBlur } from "./engine/lensblur";
 import { GradeEffect, GRADES } from "./engine/grade";
+import { beam, cobble, stone } from "./engine/paint";
 
 const W = 1080;
 const H = 1920;
@@ -106,17 +107,24 @@ const PublicHall: React.FC<{ chamber: boolean }> = ({ chamber }) => (
 
 const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
   const drift = Math.sin(frame * 0.012) * 0.018;
+  const surfaces = useMemo(() => {
+    const stoneMap = stone("senate-marble", ["#cbbfa6", "#bdb197", "#d4c8ae", "#b3a88f"]);
+    stoneMap.repeat.set(2, 2);
+    const woodMap = beam();
+    woodMap.repeat.set(1, 2);
+    return { stone: stoneMap, wood: woodMap };
+  }, []);
   return (
     <group>
       {/* Five curved, rising tiers give the chamber a readable horseshoe plan. */}
       {Array.from({ length: 5 }, (_, row) => {
         const tierY = 0.08 + row * 0.16;
-        const tierZ = 1.35 + row * 0.82;
+        const tierZ = -5.25 + row * 0.72;
         return (
           <group key={"tier-" + row} position={[0, tierY, tierZ]}>
             <mesh position={[0, -0.08, 0]}>
               <boxGeometry args={[10.8 - row * 0.12, 0.16, 0.72]} />
-              <meshStandardMaterial color={row % 2 ? "#55534e" : "#625d55"} roughness={0.9} />
+              <meshStandardMaterial map={surfaces.stone} color={row % 2 ? "#77736b" : "#827c70"} roughness={0.94} />
             </mesh>
             <mesh position={[0, 0.012, 0]}>
               <boxGeometry args={[10.85 - row * 0.12, 0.035, 0.74]} />
@@ -148,7 +156,7 @@ const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
                   {/* Curved desk modules, dark timber with brass edge and a lit nameplate */}
                   <mesh position={[0, 0.78, -0.28]}>
                     <boxGeometry args={[0.98, 0.12, 0.66]} />
-                    <meshStandardMaterial color="#49382f" roughness={0.62} metalness={0.08} />
+                    <meshStandardMaterial map={surfaces.wood} color="#8b6748" roughness={0.78} metalness={0.02} />
                   </mesh>
                   <mesh position={[0, 0.846, -0.28]}>
                     <boxGeometry args={[0.99, 0.025, 0.67]} />
@@ -179,7 +187,7 @@ const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
       {/* Raised gallery, balustrade, and side loggias frame the chamber volume. */}
       <mesh position={[0, 4.15, -2.15]}>
         <boxGeometry args={[11.2, 0.24, 1.05]} />
-        <meshStandardMaterial color="#51443d" roughness={0.82} />
+        <meshStandardMaterial map={surfaces.stone} color="#65594e" roughness={0.9} />
       </mesh>
       <mesh position={[0, 4.34, -1.62]}>
         <boxGeometry args={[11.2, 0.12, 0.12]} />
@@ -195,7 +203,7 @@ const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
         <group key={"loggia-" + side} position={[side * 5.55, 0, -0.8]}>
           <mesh position={[0, 2.7, 0]}>
             <boxGeometry args={[0.62, 5.4, 1.1]} />
-            <meshStandardMaterial color="#6b6258" roughness={0.9} />
+            <meshStandardMaterial map={surfaces.stone} color="#817866" roughness={0.92} />
           </mesh>
           <mesh position={[-side * 0.42, 2.8, 0.2]}>
             <boxGeometry args={[0.12, 5.7, 1.3]} />
@@ -424,7 +432,16 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const vote = beatId === "05";
   const judgment = beatId === "06";
   const target = new THREE.Vector3(0, city ? 1.6 : chamber ? 1.8 : 1.35, -1.2);
-  const pushIn = 0.85 * Math.sin(((t % 15) / 15) * Math.PI);
+  const beatProgress = (frame % 450) / 450;
+  const easedPush = beatProgress * beatProgress * (3 - 2 * beatProgress);
+  const pushIn = 0.62 * easedPush;
+  const floorMap = useMemo(() => {
+    const map = chamber
+      ? cobble()
+      : stone("institutional-floor", ["#817968", "#938873", "#a0957f", "#756e62"]);
+    map.repeat.set(5, 5);
+    return map;
+  }, [chamber]);
   const voteLocal = frame - 1800;
   const closeup = vote ? Math.max(0, Math.min(1, (voteLocal - 150) / 24, (225 - voteLocal) / 24)) : 0;
   const cameraPosition = new THREE.Vector3(
@@ -456,7 +473,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
         <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color={palette.ground} roughness={0.96} />
+        <meshStandardMaterial map={floorMap} color={palette.ground} roughness={0.96} />
       </mesh>
 
       {city && (
@@ -509,16 +526,20 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 14, nearScale: 1.1 }),
+    bloom: new BloomEffect({ intensity: 0.32, luminanceThreshold: 0.86, luminanceSmoothing: 0.18, mipmapBlur: true }),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
-    grade: new GradeEffect(GRADES.day, 0.34),
+    grade: new GradeEffect(GRADES.day, 0.46),
+    grain: new GrainEffect({ amount: 0.012, cellPx: 1.5 }),
   }), [camera, scene]);
 
   React.useEffect(() => () => {
     fx.ink.dispose();
     fx.lens.pre.dispose();
     fx.lens.main.dispose();
+    fx.bloom.dispose();
     fx.tone.dispose();
     fx.grade.dispose();
+    fx.grain.dispose();
   }, [fx]);
 
   const cameraDirection = useMemo(() => new THREE.Vector3(), []);
@@ -532,6 +553,12 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
     fx.lens.cInf = 3.2;
   }, [camera, cameraDirection, focusPoint, frame, fx]);
 
+  fx.grain.seed = frame;
+  React.useEffect(() => {
+    fx.grade.set(GRADES[beatId === "06" ? "golden" : "day"]);
+    fx.grade.amount = 0.46;
+  }, [fx, beatId]);
+
   // Transparent character cards must not be included in the world-only outline pass.
   noInkFallback(scene);
 
@@ -539,12 +566,14 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
     <>
       <InstitutionalEnvironment frame={frame} beatId={beatId} />
       <AnimatedCharacterCards frame={frame} beatId={beatId} />
-      <EffectComposer multisampling={0}>
+      <EffectComposer multisampling={4}>
         <primitive object={fx.ink} dispose={null} />
         <primitive object={fx.lens.pre} dispose={null} />
         <primitive object={fx.lens.main} dispose={null} />
+        <primitive object={fx.bloom} dispose={null} />
         <primitive object={fx.tone} dispose={null} />
         <primitive object={fx.grade} dispose={null} />
+        <primitive object={fx.grain} dispose={null} />
       </EffectComposer>
     </>
   );
