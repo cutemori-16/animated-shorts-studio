@@ -58,7 +58,7 @@ const beats: Omit<HistoricalBeat, "startFrame" | "endFrame">[] = [
   {
     id: "06", title: "Ang Hatol at Pananagutan", startSeconds: 75, endSeconds: 90,
     factualFocus: "The Senate impeachment court ordered removal from office and disqualification from public office; close with nonpartisan reflection.",
-    visualDirection: "Neutral institutional exterior at dusk, measured camera pullback, concise judgment text, fade to title and reconstruction disclosure.",
+    visualDirection: "A cinematic dusk-to-dawn transition over an institutional exterior; camera cranes upward as warm gold light spreads, animated gold particles sweep through frame, and the final title lands with a confident celebratory resolve. Keep the celebration focused on the historic accountability decision, not on humiliating any individual; disclose all reconstructed scenes.",
     narrationCue: "Ipinataw ng Senado ang pagtanggal sa puwesto at diskwalipikasyon sa paghawak ng pampublikong tungkulin. Sa huli, nananatili ang tanong: paano pinangangalagaan ang pananagutan at tiwala ng bayan?",
   },
 ];
