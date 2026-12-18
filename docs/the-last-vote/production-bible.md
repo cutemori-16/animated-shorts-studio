@@ -24,6 +24,13 @@ The tone is restrained and documentary-like: measured narration, deliberate came
 - Do not fabricate quotations, private conversations, documents, evidence, or archival footage.
 - Any reconstructed scene must be visually distinguishable from genuine archival material.
 
+
+## 2A. Existing cast implementation — inspection finding
+
+Inspection of `src/videos/bridge/cast.ts` and `src/videos/bridge/toon.ts` on `phase-1-foundation` shows that the current Bridge cast is drawn as painted 2D character sprites on camera-facing cards inside a 3D scene. The existing library includes reusable outfit definitions such as `KID`, `PARENT`, `OFFICER`, `soldier()`, and `townsfolk()`.
+
+**Continuity decision:** retain this established visual language for any returning fictional observer characters. Do not describe or convert these assets as full 3D character models. If realistic public-figure representations are used, they must be separate assets and should be designed to coexist with the existing stylized cast without changing the Bridge characters. The exact observer characters must be selected only after reviewing the full Bridge composition and its actual on-screen cast.
+
 ## 3. Verified historical spine
 
 Use this sequence as the factual backbone:
