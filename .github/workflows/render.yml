@@ -2,6 +2,19 @@ name: Render The Last Vote
 
 on:
   workflow_dispatch:
+    inputs:
+      narration_url:
+        description: "Temporary HeyGen WAV URL for the approved Filipino narration"
+        required: true
+        type: string
+      music_url:
+        description: "Temporary HeyGen WAV URL for the orchestral documentary score"
+        required: true
+        type: string
+      whoosh_url:
+        description: "Temporary HeyGen MP3 URL for subtle transition accents"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -33,6 +46,22 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Download approved audio assets
+        env:
+          NARRATION_URL: ${{ inputs.narration_url }}
+          MUSIC_URL: ${{ inputs.music_url }}
+          WHOOSH_URL: ${{ inputs.whoosh_url }}
+        run: |
+          set -e
+          mkdir -p public/audio out
+          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o public/audio/narration.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$MUSIC_URL" -o public/audio/documentary-score.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$WHOOSH_URL" -o public/audio/transition-whoosh.mp3
+          for FILE in public/audio/narration.wav public/audio/documentary-score.wav public/audio/transition-whoosh.mp3; do
+            test -s "$FILE"
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILE"
+          done
+
       - name: Install dependencies
         run: npm ci
 
@@ -50,7 +79,7 @@ jobs:
           SEGMENT_NAME: ${{ matrix.segment }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts TheLastVote "out/${SEGMENT_NAME}.mp4" --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="${FRAME_RANGE}"
+          npx remotion render src/index.ts TheLastVote "out/${SEGMENT_NAME}.mp4" --codec h264 --audio-codec aac --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="${FRAME_RANGE}"
 
       - name: Validate rendered segment
         env:
@@ -117,11 +146,13 @@ jobs:
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/the-last-vote-90s.mp4)
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/the-last-vote-90s.mp4)
           FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/the-last-vote-90s.mp4)
+          AUDIO_CODEC=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 out/the-last-vote-90s.mp4)
           test "$WIDTH" = "1080"
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
           test "$FRAMES" = "2700"
-          echo "Validated 90-second film: ${DURATION}s, 1080x1920, 30 FPS, ${FRAMES} frames"
+          test "$AUDIO_CODEC" = "aac"
+          echo "Validated 90-second film: ${DURATION}s, 1080x1920, 30 FPS, ${FRAMES} frames, audio=${AUDIO_CODEC}"
 
       - name: Upload complete film
         uses: actions/upload-artifact@v4
