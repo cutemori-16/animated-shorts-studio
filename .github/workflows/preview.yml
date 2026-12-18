@@ -1,0 +1,74 @@
+name: Preview The Last Vote
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Preview renders are manual-only; never render on every commit.
+concurrency:
+  group: last-vote-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: 10-second cinematic review (concurrency ${{ matrix.concurrency }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        concurrency: [2]
+    # One shared path prevents render/validation/upload filename drift.
+    env:
+      PREVIEW_FILE: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Render full voting sequence sample
+        run: |
+          mkdir -p out
+          START=$(date +%s)
+          npx remotion render src/index.ts TheLastVote "$PREVIEW_FILE" --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
+          END=$(date +%s)
+          ELAPSED=$((END - START))
+          echo "Rendered 300 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
+          echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 300 / $ELAPSED}") frames/second"
+
+      - name: Validate preview
+        run: |
+          FILE="$PREVIEW_FILE"
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}"
+
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-last-vote-cinematic-review-c${{ matrix.concurrency }}
+          path: ${{ env.PREVIEW_FILE }}
+          if-no-files-found: error
+          retention-days: 7
