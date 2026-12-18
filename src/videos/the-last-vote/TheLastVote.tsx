@@ -43,7 +43,7 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
     [],
   );
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [11, 12, 13, 14, 15];
   return (
     <group>
       {visible.map((index, slot) => {
