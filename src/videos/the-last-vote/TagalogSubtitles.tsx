@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 type Cue = { start: number; end: number; text: string };
 
-// Draft editorial cues. Final frame boundaries must be conformed to the approved voice recording.
+// Draft editorial cues. Conform frame boundaries to the approved voice recording before final render.
 const CUES: Cue[] = [
   { start: 0, end: 150, text: "Noong ika-lima ng Pebrero, 2025," },
   { start: 150, end: 300, text: "ipinadala sa Senado ang unang mga artikulo\nng impeachment laban kay Bise Presidente Sara Duterte." },
@@ -18,15 +18,17 @@ const CUES: Cue[] = [
   { start: 1500, end: 1650, text: "Maikli ang kaniyang pahayag:" },
   { start: 1650, end: 1800, text: "“My vote is guilty.”" },
   { start: 1800, end: 1950, text: "Sa botong 15–4–1, hinatulan ng impeachment court\nsi Sara Duterte sa Artikulo II." },
-  { start: 1950, end: 2100, text: "Iniutos ang pagtanggal sa puwesto\nat diskwalipikasyon sa paghawak ng pampublikong tungkulin." },
+  { start: 1950, end: 2100, text: "Iniutos ang pagtanggal sa puwesto\nat diskwalipikasyon sa pampublikong tungkulin." },
   { start: 2100, end: 2250, text: "Isang makasaysayang pasya—\npaalala na may kaakibat na pananagutan ang kapangyarihan." },
-  { start: 2250, end: 2700, text: "" },
+  { start: 2250, end: 2400, text: " " },
+  { start: 2400, end: 2550, text: " " },
+  { start: 2550, end: 2700, text: " " },
 ];
 
 export const TagalogSubtitles: React.FC<{ frame?: number }> = ({ frame: suppliedFrame }) => {
   const currentFrame = useCurrentFrame();
   const frame = suppliedFrame ?? currentFrame;
-  const cue = CUES.find((item) => frame >= item.start && frame < item.end && item.text);
+  const cue = CUES.find((item) => frame >= item.start && frame < item.end && item.text.trim());
   if (!cue) return null;
 
   return (
@@ -35,7 +37,7 @@ export const TagalogSubtitles: React.FC<{ frame?: number }> = ({ frame: supplied
         zIndex: 30,
         justifyContent: "flex-end",
         alignItems: "center",
-        // Keep captions above the persistent beat title and below the Mark Villar ID panel.
+        // Safe area between the Mark Villar identification panel and persistent beat title.
         padding: "0 76px 300px",
         pointerEvents: "none",
       }}
