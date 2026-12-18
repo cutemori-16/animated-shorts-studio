@@ -24,4 +24,10 @@ Reuse the proven rendering techniques and character language. Replace bridge-spe
 
 ## Current status
 
-The story-specific cast/timeline data and reusable rendering modules have been transferred. The new Manila world, shot choreography, Remotion composition, and Last Vote render workflow are still being implemented. Do not launch the old Bridge-specific workflow for the new story.
+- The Remotion root now registers `TheLastVote` (270 seconds, 30 FPS, 1080×1920).
+- A first 3D institutional-scene prototype and original painted stickman character cards are in place.
+- Reusable renderer modules have been copied into `src/videos/the-last-vote/engine/`.
+- The segmented GitHub Actions workflow now targets the 8,100-frame Last Vote composition and combines nine segments.
+- The environment and scene choreography are still prototype-level; historical inserts, detailed Manila locations, and final narration/audio remain to be produced.
+
+The Bridge-specific source folder is no longer imported by the active composition. Its old files remain in Git history and in the branch as a rollback/reference copy, not as the active film.
