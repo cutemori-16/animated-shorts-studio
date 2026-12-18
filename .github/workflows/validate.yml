@@ -5,10 +5,12 @@ on:
     branches:
       - the-last-vote-preproduction
       - fix/the-last-vote-character-animation
+      - bridge-of-hope-effects
   pull_request:
     branches:
       - phase-1-foundation
       - the-last-vote-preproduction
+      - main
 
 permissions:
   contents: read
