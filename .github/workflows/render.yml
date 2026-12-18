@@ -1,31 +1,40 @@
-
-name: Render Animated Short
+name: Render The Last Vote
 
 on:
   workflow_dispatch:
+    inputs:
+      narration_url:
+        description: "Temporary HeyGen WAV URL for the approved Filipino narration"
+        required: true
+        type: string
+      music_url:
+        description: "Temporary HeyGen WAV URL for the orchestral documentary score"
+        required: true
+        type: string
+      whoosh_url:
+        description: "Temporary HeyGen MP3 URL for subtle transition accents"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   render:
-    name: Render segment ${{ matrix.segment }}
+    name: Render ${{ matrix.segment }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 3
       matrix:
         include:
-          - segment: segment-1
-            frames: "0-506"
-          - segment: segment-2
-            frames: "507-1012"
-          - segment: segment-3
-            frames: "1013-1518"
-          - segment: segment-4
-            frames: "1519-2024"
+          - segment: segment-01
+            frames: "0-899"
+          - segment: segment-02
+            frames: "900-1799"
+          - segment: segment-03
+            frames: "1800-2699"
 
     steps:
       - name: Check out repository
@@ -35,197 +44,120 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Extract animation source
-        run: |
-          test -f claude-animated-shorts-main.zip
-          unzip -q claude-animated-shorts-main.zip
-          test -f claude-animated-shorts-main/templates/bridge/Bridge.tsx
-          mkdir -p src/videos/bridge public/bridge/kenney out
-          cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
-
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("src/videos/bridge/world.ts")
-          s = p.read_text()
-          s = s.replace('const KENNEY = [', 'const KENNEY: string[] = [')
-          start = s.index('const KENNEY: string[] = [')
-          end = s.index('];', start) + 2
-          s = s[:start] + 'const KENNEY: string[] = [];' + s[end:]
-          p.write_text(s)
-
-          bridge = Path("src/videos/bridge/Bridge.tsx")
-          b = bridge.read_text()
-
-          old = "<EffectComposer multisampling={4}>"
-          new = "<EffectComposer multisampling={0}>"
-
-          if b.count(old) != 1:
-              raise SystemExit("Could not find expected EffectComposer setting")
-
-          bridge.write_text(b.replace(old, new))
-          PY
-
-      - name: Create Remotion project files
-        run: |
-          cat > render-test-props.json <<'PROPS'
-          {
-            "post": {
-              "lens": false
-            }
-          }
-          PROPS
-
-          cat > package.json <<'PACKAGE'
-          {
-            "name": "animated-shorts-studio",
-            "version": "1.0.0",
-            "private": true,
-            "scripts": {},
-            "dependencies": {
-              "@react-three/fiber": "^9.0.0",
-              "@react-three/postprocessing": "^3.0.4",
-              "@remotion/three": "^4.0.0",
-              "postprocessing": "^6.36.0",
-              "react": "^19.0.0",
-              "react-dom": "^19.0.0",
-              "remotion": "^4.0.0",
-              "three": "^0.174.0"
-            },
-            "devDependencies": {
-              "@remotion/cli": "^4.0.0",
-              "@types/react": "^19.0.0",
-              "@types/three": "^0.174.0",
-              "typescript": "^5.7.0"
-            }
-          }
-          PACKAGE
-
-          mkdir -p src
-
-          cat > src/Root.tsx <<'ROOT'
-          import React from 'react';
-          import {Composition} from 'remotion';
-          import {BridgeShort, BRIDGE_FRAMES} from './videos/bridge/Bridge';
-
-          export const RemotionRoot: React.FC = () => (
-            <Composition
-              id="BridgeShort"
-              component={BridgeShort}
-              durationInFrames={BRIDGE_FRAMES}
-              fps={30}
-              width={1080}
-              height={1920}
-            />
-          );
-          ROOT
-
-          cat > src/index.ts <<'INDEX'
-          import {registerRoot} from 'remotion';
-          import {RemotionRoot} from './Root';
-          registerRoot(RemotionRoot);
-          INDEX
-
-          cat > tsconfig.json <<'TSCONFIG'
-          {
-            "compilerOptions": {
-              "target": "ES2020",
-              "lib": ["DOM", "DOM.Iterable", "ES2020"],
-              "jsx": "react-jsx",
-              "module": "ESNext",
-              "moduleResolution": "Bundler",
-              "strict": false,
-              "skipLibCheck": true,
-              "esModuleInterop": true,
-              "allowSyntheticDefaultImports": true,
-              "noEmit": true
-            },
-            "include": ["src"]
-          }
-          TSCONFIG
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Ensure Remotion browser
-        run: npx remotion browser ensure
-        
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+
+      - name: Download approved audio assets
+        env:
+          NARRATION_URL: ${{ inputs.narration_url }}
+          MUSIC_URL: ${{ inputs.music_url }}
+          WHOOSH_URL: ${{ inputs.whoosh_url }}
+        run: |
+          set -e
+          mkdir -p public/audio out
+          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o public/audio/narration.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$MUSIC_URL" -o public/audio/documentary-score.wav
+          curl -fsSL --retry 2 --retry-delay 2 "$WHOOSH_URL" -o public/audio/transition-whoosh.mp3
+          for FILE in public/audio/narration.wav public/audio/documentary-score.wav public/audio/transition-whoosh.mp3; do
+            test -s "$FILE"
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILE"
+          done
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
 
       - name: Render video segment
         env:
           FRAME_RANGE: ${{ matrix.frames }}
           SEGMENT_NAME: ${{ matrix.segment }}
         run: |
-          npx remotion render src/index.ts BridgeShort "out/${SEGMENT_NAME}.mp4" --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="$FRAME_RANGE" --props=render-test-props.json
-  
+          mkdir -p out
+          npx remotion render src/index.ts TheLastVote "out/${SEGMENT_NAME}.mp4" --codec h264 --audio-codec aac --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="${FRAME_RANGE}"
+
       - name: Validate rendered segment
+        env:
+          SEGMENT_NAME: ${{ matrix.segment }}
         run: |
-          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "out/${{ matrix.segment }}.mp4")
-          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "out/${{ matrix.segment }}.mp4")
-          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "out/${{ matrix.segment }}.mp4")
-
-          echo "Resolution: ${WIDTH}x${HEIGHT}"
-          echo "FPS: ${FPS}"
-
+          set -e
+          FILE="out/${SEGMENT_NAME}.mp4"
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
           test "$WIDTH" = "1080"
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
-            
+          test "$FRAMES" = "900"
+          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}, ${FRAMES} frames"
+
       - name: Upload video segment
         uses: actions/upload-artifact@v4
         with:
-          name: bridge-${{ matrix.segment }}
+          name: last-vote-${{ matrix.segment }}
           path: out/${{ matrix.segment }}.mp4
           if-no-files-found: error
           retention-days: 7
 
   merge:
-    name: Combine video segments
+    name: Combine The Last Vote segments
     needs: render
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 20
     steps:
       - name: Download all segments
         uses: actions/download-artifact@v4
         with:
-          pattern: bridge-segment-*
+          pattern: last-vote-segment-*
           path: segments
           merge-multiple: true
 
-      - name: Check video segments
-        run: |
-          ls -lh segments/
-          test -f segments/segment-1.mp4
-          test -f segments/segment-2.mp4
-          test -f segments/segment-3.mp4
-          test -f segments/segment-4.mp4
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          
-      - name: Combine MP4 files
-        run: |
-          printf "file 'segments/segment-1.mp4'\nfile 'segments/segment-2.mp4'\nfile 'segments/segment-3.mp4'\nfile 'segments/segment-4.mp4'\n" > segments.txt
 
+      - name: Verify segment set and combine
+        run: |
+          set -e
+          for i in 01 02 03; do
+            FILE="segments/segment-${i}.mp4"
+            test -f "$FILE"
+            FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
+            test "$FRAMES" = "900"
+          done
+          for i in 01 02 03; do
+            printf "file 'segments/segment-%s.mp4'\\n" "$i"
+          done > segments.txt
           mkdir -p out
+          ffmpeg -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart out/the-last-vote-90s.mp4
 
-          ffmpeg -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart out/bridge-of-hope-full.mp4
-
-      - name: Check final video
+      - name: Validate final film
         run: |
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 out/bridge-of-hope-full.mp4
+          set -e
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/the-last-vote-90s.mp4)
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/the-last-vote-90s.mp4)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/the-last-vote-90s.mp4)
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/the-last-vote-90s.mp4)
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/the-last-vote-90s.mp4)
+          AUDIO_CODEC=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 out/the-last-vote-90s.mp4)
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+          test "$FRAMES" = "2700"
+          test "$AUDIO_CODEC" = "aac"
+          echo "Validated 90-second film: ${DURATION}s, 1080x1920, 30 FPS, ${FRAMES} frames, audio=${AUDIO_CODEC}"
 
-      - name: Upload complete animation
+      - name: Upload complete film
         uses: actions/upload-artifact@v4
         with:
-          name: bridge-of-hope-full
-          path: out/bridge-of-hope-full.mp4
+          name: the-last-vote-90-second-film
+          path: out/the-last-vote-90s.mp4
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
