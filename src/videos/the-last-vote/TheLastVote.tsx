@@ -31,6 +31,7 @@ const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"],
 };
 
 const paletteForBeat = (id: string) => {
+  if (id === "06") return { sky: "#3a3438", ground: "#51463e", accent: "#edc982" };
   if (id === "01" || id === "09") return { sky: "#172536", ground: "#263747", accent: "#d5b77a" };
   if (id === "02" || id === "03" || id === "04") return { sky: "#283343", ground: "#41434a", accent: "#c5b08b" };
   if (id === "05" || id === "06" || id === "07" || id === "08") return { sky: "#202936", ground: "#343b46", accent: "#d7c9aa" };
@@ -170,24 +171,36 @@ const ArticlePanels: React.FC = () => (
   </group>
 );
 
-const VoteBoard: React.FC = () => (
-  <group position={[0, 3.0, -3.0]}>
-    <mesh>
-      <boxGeometry args={[8.2, 4.4, 0.28]} />
-      <meshStandardMaterial color="#252f3a" roughness={0.8} />
-    </mesh>
-    <mesh position={[0, 0.9, 0.16]}>
-      <boxGeometry args={[7.1, 0.12, 0.04]} />
-      <meshBasicMaterial color="#d6c39b" />
-    </mesh>
-    {Array.from({ length: 20 }, (_, i) => (
-      <mesh key={i} position={[-3.3 + i * 0.35, -0.15, 0.18]}>
-        <boxGeometry args={[0.18, i < 15 ? 1.25 : i < 19 ? 0.72 : 0.32, 0.05]} />
-        <meshBasicMaterial color={i < 15 ? "#c5b18b" : i < 19 ? "#8494a2" : "#7d7771"} />
+const VoteBoard: React.FC<{ frame: number }> = ({ frame }) => {
+  const reveal = Math.max(0, Math.min(1, (frame - 1800) / 270));
+  return (
+    <group position={[0, 3.0, -3.0]}>
+      <mesh>
+        <boxGeometry args={[8.2, 4.4, 0.28]} />
+        <meshStandardMaterial color="#252f3a" roughness={0.8} />
       </mesh>
-    ))}
-  </group>
-);
+      <mesh position={[0, 0.9, 0.16]}>
+        <boxGeometry args={[7.1, 0.12, 0.04]} />
+        <meshBasicMaterial color="#d6c39b" />
+      </mesh>
+      {Array.from({ length: 20 }, (_, i) => {
+        const barReveal = Math.max(0, Math.min(1, reveal * 20 - i));
+        const fullHeight = i < 15 ? 1.25 : i < 19 ? 0.72 : 0.32;
+        const height = Math.max(0.025, fullHeight * barReveal);
+        return (
+          <mesh key={i} position={[-3.3 + i * 0.35, -0.78 + height / 2, 0.18]}>
+            <boxGeometry args={[0.18, height, 0.05]} />
+            <meshBasicMaterial
+              color={i < 15 ? "#e2c17e" : i < 19 ? "#91a2b2" : "#b4a18a"}
+              transparent
+              opacity={0.18 + barReveal * 0.82}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
 
 const AtmosphericDust: React.FC<{ frame: number }> = ({ frame }) => (
   <group>
@@ -205,6 +218,27 @@ const AtmosphericDust: React.FC<{ frame: number }> = ({ frame }) => (
     })}
   </group>
 );
+
+const ClosingCelebration: React.FC<{ frame: number }> = ({ frame }) => {
+  const elapsed = Math.max(0, frame - 2250);
+  const colors = ["#f1d18d", "#e9b96e", "#fff0c4", "#c8a66f"];
+  return (
+    <group>
+      {Array.from({ length: 42 }, (_, i) => {
+        const drift = (elapsed * (0.018 + (i % 5) * 0.004));
+        const x = Math.sin(i * 2.17) * 7.2 + Math.sin(drift + i) * 0.34;
+        const y = 0.8 + ((i * 0.73 + drift * 1.8) % 7.2);
+        const z = -1.8 - (i % 9) * 0.82;
+        return (
+          <mesh key={i} position={[x, y, z]} rotation={[drift * 0.8 + i, drift * 0.5, drift + i * 0.2]}>
+            <boxGeometry args={[0.055 + (i % 3) * 0.025, 0.16 + (i % 4) * 0.035, 0.025]} />
+            <meshBasicMaterial color={colors[i % colors.length]} transparent opacity={0.72} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
 
 const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => {
   const { camera } = useThree();
@@ -233,8 +267,8 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       <color attach="background" args={[palette.sky]} />
       <fog attach="fog" args={[palette.sky, 17, city ? 42 : 32]} />
       <ambientLight intensity={0.9} />
-      <directionalLight position={[-5, 9, 6]} intensity={2.0} color="#fff0d8" />
-      <directionalLight position={[5, 5, -4]} intensity={0.62} color="#9fb9df" />
+      <directionalLight position={[-5, 9, 6]} intensity={judgment ? 2.7 : 2.0} color={judgment ? "#ffe0a6" : "#fff0d8"} />
+      <directionalLight position={[5, 5, -4]} intensity={judgment ? 0.82 : 0.62} color={judgment ? "#e8c28b" : "#9fb9df"} />
       <spotLight position={[-5.5, 7.5, 4]} angle={0.62} penumbra={0.9} intensity={72} color="#f0d9ad" distance={28} />
       <spotLight position={[5.5, 6.2, -1]} angle={0.48} penumbra={0.85} intensity={38} color="#a8c4e4" distance={24} />
       <mesh position={[-4.5, 3.3, -1.7]} rotation={[0, 0, -0.28]}>
@@ -269,8 +303,9 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       {facade && <PublicHall chamber={false} />}
       {chamber && <PublicHall chamber />}
       {article && <ArticlePanels />}
-      {vote && <VoteBoard />}
+      {vote && <VoteBoard frame={frame} />}
       {judgment && <ColumnFacade width={10.5} height={5.5} depth={1.3} color="#605d58" count={7} />}
+      {judgment && frame >= 2250 && <ClosingCelebration frame={frame} />}
       <AtmosphericDust frame={frame} />
       {beatId === "02" && (
         <group position={[0, 0, -2]}>
@@ -344,7 +379,7 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
   const fadeIn = Math.min(1, local / 6);
   const fadeOut = Math.min(1, (30 - local) / 6);
   const opacity = Math.max(0, Math.min(fadeIn, fadeOut));
-  const scale = 1.12 - 0.12 * fadeIn;
+  const scale = 1.16 - 0.16 * fadeIn + Math.sin(local / 29 * Math.PI) * 0.012;
   const lines = [
     { kicker: "DECEMBER 17, 2026", headline: "ISANG ARAW.", sub: "ISANG MAHALAGANG PAGPAPASYA." },
     { kicker: "SA SENADO", headline: "15 — 4 — 1", sub: "ANG BILANG SA HULING PAGBOTO." },
@@ -358,7 +393,7 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
       background: "linear-gradient(135deg, rgba(5,10,17,0.94), rgba(22,34,49,0.91))",
       opacity,
     }}>
-      <div style={{ width: "100%", transform: `scale(${scale})` }}>
+      <div style={{ width: "100%", transform: `translateY(${(1 - fadeIn) * 34}px) scale(${scale}) rotate(${(1 - fadeIn) * -1.5}deg)` }}>
         <div style={{ color: "#d9c69f", fontFamily: "Arial, sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: 5, marginBottom: 30 }}>
           {item.kicker}
         </div>
@@ -369,11 +404,43 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
         }}>
           {item.headline}
         </div>
-        <div style={{ height: 5, width: 112, background: "#d5b77a", margin: "32px auto 24px" }} />
+        <div style={{ height: 5, width: 112 + local * 3.2, maxWidth: "88%", background: "#d5b77a", margin: "32px auto 24px", boxShadow: "0 0 24px rgba(213,183,122,0.45)" }} />
         <div style={{ color: "#d8dce1", fontFamily: "Arial, sans-serif", fontSize: 22, fontWeight: 600, letterSpacing: 1.5 }}>
           {item.sub}
         </div>
       </div>
+    </AbsoluteFill>
+  );
+};
+
+const VoteReveal: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame < 1800 || frame >= 2250) return null;
+  const local = frame - 1800;
+  const opacity = Math.max(0, Math.min(1, local / 18, (450 - local) / 24));
+  const rise = 28 * (1 - Math.min(1, local / 18));
+  return (
+    <AbsoluteFill style={{ zIndex: 12, justifyContent: "center", alignItems: "center", pointerEvents: "none", opacity }}>
+      <div style={{ textAlign: "center", transform: `translateY(${rise}px)`, padding: "34px 48px", background: "linear-gradient(90deg, rgba(5,10,17,0.08), rgba(5,10,17,0.76), rgba(5,10,17,0.08))" }}>
+        <div style={{ color: "#e7c98e", fontFamily: "Arial, sans-serif", fontSize: 20, fontWeight: 800, letterSpacing: 6 }}>ANG PASYA NG SENADO</div>
+        <div style={{ color: "#fff", fontFamily: "Arial, sans-serif", fontSize: 112, lineHeight: 1.05, fontWeight: 900, letterSpacing: 3, textShadow: "0 8px 36px rgba(0,0,0,0.8)" }}>15 — 4 — 1</div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 30, marginTop: 18, color: "#e8e2d7", fontFamily: "Arial, sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: 1 }}>
+          <span>15 GUILTY</span><span>4 NOT GUILTY</span><span>1 ABSTENTION</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const ClosingTitle: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame < 2460) return null;
+  const local = frame - 2460;
+  const opacity = Math.max(0, Math.min(1, local / 24));
+  return (
+    <AbsoluteFill style={{ zIndex: 15, justifyContent: "center", alignItems: "center", textAlign: "center", pointerEvents: "none", opacity, padding: "80px 56px", background: "linear-gradient(180deg, rgba(7,12,18,0.12), rgba(7,12,18,0.62))" }}>
+      <div style={{ color: "#f0d49b", fontFamily: "Arial, sans-serif", fontSize: 20, fontWeight: 800, letterSpacing: 7, marginBottom: 24 }}>ISANG MAKASAYSAYANG HATOL</div>
+      <div style={{ color: "#fff", fontFamily: "Arial, sans-serif", fontSize: 76, lineHeight: 1.0, fontWeight: 900, textShadow: "0 8px 34px rgba(0,0,0,0.72)" }}>PANANAGUTAN.</div>
+      <div style={{ width: 150, height: 5, background: "#e6c27f", margin: "30px auto 22px", boxShadow: "0 0 24px rgba(230,194,127,0.55)" }} />
+      <div style={{ color: "#e8e2d7", fontFamily: "Arial, sans-serif", fontSize: 24, fontWeight: 600, letterSpacing: 1 }}>ANG HATOL AY NAIPATUPAD.</div>
     </AbsoluteFill>
   );
 };
@@ -421,6 +488,8 @@ export const TheLastVote: React.FC = () => {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: "none", border: "1px solid rgba(220,205,170,0.24)" }} />
+      <VoteReveal frame={frame} />
+      <ClosingTitle frame={frame} />
       <OpeningHook frame={frame} />
     </AbsoluteFill>
   );
