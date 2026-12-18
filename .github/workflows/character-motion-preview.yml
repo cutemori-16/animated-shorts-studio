@@ -1,9 +1,6 @@
 name: Preview The Last Vote Character Motion
 
 on:
-  push:
-    branches:
-      - fix/the-last-vote-character-animation
   workflow_dispatch:
 
 permissions:
