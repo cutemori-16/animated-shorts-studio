@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   preview:
-    name: Single 10-second audio-inclusive review
+    name: Single 6-second Senate-trial review
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -65,14 +65,14 @@ jobs:
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render one voting-sequence preview with audio
+      - name: Render six-second Senate-trial preview with audio
         run: |
-          npx remotion render src/index.ts TheLastVote out/last-vote-preview.mp4 --codec h264 --audio-codec aac --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="1800-2099"
+          npx remotion render src/index.ts TheLastVote out/senate-trial-preview.mp4 --codec h264 --audio-codec aac --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="1350-1529"
 
       - name: Validate preview video and audio
         run: |
           set -e
-          FILE="out/last-vote-preview.mp4"
+          FILE="out/senate-trial-preview.mp4"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
@@ -81,14 +81,14 @@ jobs:
           test "$WIDTH" = "1080"
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
-          test "$FRAMES" = "300"
+          test "$FRAMES" = "180"
           test "$AUDIO_CODEC" = "aac"
-          echo "Validated one 10-second preview: ${WIDTH}x${HEIGHT}, ${FPS}, ${FRAMES} frames, audio=${AUDIO_CODEC}"
+          echo "Validated one 6-second Senate-trial preview: ${WIDTH}x${HEIGHT}, ${FPS}, ${FRAMES} frames, audio=${AUDIO_CODEC}"
 
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: the-last-vote-audio-inclusive-review
-          path: out/last-vote-preview.mp4
+          name: senate-trial-six-second-review
+          path: out/senate-trial-preview.mp4
           if-no-files-found: error
           retention-days: 7
