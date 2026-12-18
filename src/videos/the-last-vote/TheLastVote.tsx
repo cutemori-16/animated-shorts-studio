@@ -732,3 +732,6 @@ export const TheLastVote: React.FC = () => {
           <div style={{ height: 5, width: `${(frame / (LAST_VOTE_TOTAL_FRAMES - 1)) * 100}%`, background: "#d5b77a" }} />
         </div>
       </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
