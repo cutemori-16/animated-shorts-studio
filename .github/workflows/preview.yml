@@ -2,6 +2,9 @@ name: Preview The Last Vote
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - the-last-vote-preproduction
 
 permissions:
   contents: read
