@@ -115,7 +115,7 @@ jobs:
             FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
             test "$FRAMES" = "900"
           done
-          for i in $(seq -w 1 12); do
+          for i in $(seq -w 1 9); do
             printf "file 'segments/segment-%s.mp4'\\n" "$i"
           done > segments.txt
           mkdir -p out
