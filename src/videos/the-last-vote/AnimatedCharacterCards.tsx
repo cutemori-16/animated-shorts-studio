@@ -155,7 +155,7 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
           : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(t * 0.55 + index) * 0.08;
         const focus = isMark ? markFocus : 0;
         const scale = voting
-          ? character.heightScale * THREE.MathUtils.lerp(0.76, 1.42, focus)
+          ? character.heightScale * THREE.MathUtils.lerp(0.76, 1.18, focus)
           : character.heightScale * 0.92;
         const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
         const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
@@ -169,6 +169,7 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
 
         return (
           <mesh
+            receiveShadow
             key={character.id}
             position={[actorX, y * scale + breathing, z]}
             rotation={[0, 0, Math.sin(t * 0.42 + index) * 0.006 + attentiveTilt]}
