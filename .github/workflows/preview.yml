@@ -45,7 +45,7 @@ jobs:
         run: |
           mkdir -p out
           START=$(date +%s)
-          npx remotion render src/index.ts TheLastVote out/last-vote-review-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
+          npx remotion render src/index.ts TheLastVote out/last-vote-preview-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
           END=$(date +%s)
           ELAPSED=$((END - START))
           echo "Rendered 300 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
