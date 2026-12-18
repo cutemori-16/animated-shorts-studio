@@ -30,4 +30,4 @@ Reuse the proven rendering techniques and character language. Replace bridge-spe
 - The audio-enabled GitHub Actions workflow renders three 30-second segments and combines the 90-second film with AAC audio.
 - The environment and scene choreography are still prototype-level; the institutional environments and character integration are being refined against the Bridge of Hope rendering benchmark; approved narration and audio remain unchanged.
 
-The Bridge-specific source folder, original template ZIP, and old render props have been removed from this active branch. The completed Bridge version remains recoverable from the preserved `phase-1-foundation` branch and Git history. The active composition and render workflow now target The Last Vote.
+The legacy Bridge template ZIP remains in the repository for reference, but the active composition and audio-enabled render workflow now target The Last Vote. Bridge-specific story geometry and physics are not part of this film.
