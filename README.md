@@ -30,4 +30,4 @@ Reuse the proven rendering techniques and character language. Replace bridge-spe
 - The segmented GitHub Actions workflow now targets the 8,100-frame Last Vote composition and combines nine segments.
 - The environment and scene choreography are still prototype-level; historical inserts, detailed Manila locations, and final narration/audio remain to be produced.
 
-The Bridge-specific source folder is no longer imported by the active composition. Its old files remain in Git history and in the branch as a rollback/reference copy, not as the active film.
+The Bridge-specific source folder, original template ZIP, and old render props have been removed from this active branch. The completed Bridge version remains recoverable from the preserved `phase-1-foundation` branch and Git history. The active composition and render workflow now target The Last Vote.
