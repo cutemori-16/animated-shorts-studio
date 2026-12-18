@@ -1,13 +1,15 @@
 name: Preview The Last Vote
 
 on:
-  push:
-    branches:
-      - the-last-vote-preproduction
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Preview renders are manual-only; never render on every commit.
+concurrency:
+  group: last-vote-preview-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   preview:
