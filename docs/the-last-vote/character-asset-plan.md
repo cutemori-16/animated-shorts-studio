@@ -1,6 +1,6 @@
 # THE LAST VOTE — Character Asset Plan
 
-**Status:** Preproduction design plan; pending visual approval  
+**Status:** Story-specific implementation authorized; initial cast and timeline data layer committed  
 **Target branch:** `the-last-vote-preproduction`  
 **Reference source:** `phase-1-foundation` Bridge character renderer  
 **Scope:** Story-specific character asset planning only. No source-code, shared-asset, animation, or render-pipeline changes are authorized by this document.
@@ -112,8 +112,16 @@ For each approved design:
 - [ ] Confirmed visual match to the original Bridge stickman construction.
 - [ ] Approved before sprite implementation.
 
-## 7. Approval boundary and next gate
+## 7. Approval boundary and implementation status
 
-This plan is a design and technical-readiness document only. It does not authorize code changes, sprite generation for integration, asset replacement, animation changes, or render-pipeline work.
+The user authorized story-specific implementation on December 18, 2026. The first isolated data layer has been added:
 
-**Next gate:** Review and approve the refined lineup. After that, request separate approval for a story-specific character module and implementation changes. The `main` branch and original Bridge of Hope assets must remain untouched.
+- `src/videos/the-last-vote/cast.ts` — ten fictional observer/composite cast entries with fresh wardrobe objects, modest relative scales, and supported expressions.
+- `src/videos/the-last-vote/story.ts` — nine-scene timing map and frame ranges for the 270-second, 30 FPS film.
+- `src/videos/the-last-vote/index.ts` — story-local exports.
+
+The generated character sheets remain visual exploration only; they are not production sprite atlases. The cast module derives its base stickman outfit variation from the existing `townsfolk()` renderer helper and creates new local outfit objects. It does not write to or mutate the shared Bridge cast.
+
+**Next implementation gate:** build a story-specific visual preview and scene composition, then validate the output against the original painted stickman style. The Remotion root and render workflow have not yet been changed, and no final render has been triggered.
+
+The `main` branch, original Bridge of Hope assets, shared outfit definitions, and shared renderer remain untouched.
