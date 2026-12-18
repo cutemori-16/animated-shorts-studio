@@ -74,7 +74,9 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     [],
   );
   const voting = frame >= 1800;
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, 15];
+  const markIndex = LAST_VOTE_CAST.findIndex((character) => character.id === "SEN-MV");
+  // Include Mark Villar explicitly; his cast entry is index 16, not index 15.
+  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, markIndex];
   // Ease the featured senator into focus instead of snapping to a new scale and position.
   const markFocus = voting ? THREE.MathUtils.smoothstep(frame, 1950, 1980) : 0;
   const markCloseup = voting && frame >= 1950 && frame < 2070;
