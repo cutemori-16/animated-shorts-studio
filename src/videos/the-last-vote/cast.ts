@@ -45,9 +45,9 @@ const staffBase = (variant: number, jacket: string): Outfit => ({
 
 
 const senatorRobe = (variant: number): Outfit => ({
-  ...citizenBase(variant, "#7B1E3A", "#27232a", "#211f24"),
-  // Oxford-crimson impeachment-court robe: same formal color across senator-judges.
-  dress: "#7B1E3A",
+  ...citizenBase(variant, "#5A1028", "#27232a", "#211f24"),
+  // Deep Oxford-crimson impeachment-court robe with restrained gold tailoring.
+  dress: "#5A1028",
   buttons: "#c8ad78",
   hat: null,
   cap: undefined,
@@ -150,6 +150,12 @@ export const LAST_VOTE_CAST: LastVoteCharacter[] = [
     outfit: senatorRobe(2),
     heightScale: 1.00, defaultExpression: "neutral",
     description: "Fictional senator-judge composite wearing an Oxford-crimson impeachment-court robe; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-MV", name: "Mark Villar", role: "senator", sourceVariant: 1,
+    outfit: senatorRobe(1),
+    heightScale: 1.08, defaultExpression: "stern",
+    description: "Stylized non-likeness stickman representation identified as Senator Mark Villar for the attributed vote moment; deep Oxford-crimson court robe with gold piping, no photorealistic likeness or invented gesture.",
   },
 ];
 
