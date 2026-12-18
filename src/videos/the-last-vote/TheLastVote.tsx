@@ -3,9 +3,14 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { EffectComposer } from "@react-three/postprocessing";
+import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { LAST_VOTE_CAST } from "./cast";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
 import { Pen, bodyFront } from "./engine/toon";
+import { InkPass, noInkFallback } from "./engine/ink";
+import { LensBlur } from "./engine/lensblur";
+import { GradeEffect, GRADES } from "./engine/grade";
 
 const W = 1080;
 const H = 1920;
@@ -119,12 +124,51 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   );
 };
 
-const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => (
-  <>
-    <InstitutionalEnvironment frame={frame} beatId={beatId} />
-    <CharacterCards frame={frame} />
-  </>
-);
+const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => {
+  const { camera, scene } = useThree();
+  const fx = useMemo(() => ({
+    ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
+    lens: new LensBlur({ maxCoC: 14, nearScale: 1.1 }),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    grade: new GradeEffect(GRADES.day, 0.34),
+  }), [camera, scene]);
+
+  React.useEffect(() => () => {
+    fx.ink.dispose();
+    fx.lens.pre.dispose();
+    fx.lens.main.dispose();
+    fx.tone.dispose();
+    fx.grade.dispose();
+  }, [fx]);
+
+  const cameraDirection = useMemo(() => new THREE.Vector3(), []);
+  const focusPoint = useMemo(() => new THREE.Vector3(), []);
+  React.useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.getWorldDirection(cameraDirection);
+    focusPoint.set(0, 1.5, 0);
+    const focusDistance = Math.max(0.3, focusPoint.sub(cam.position).dot(cameraDirection));
+    fx.lens.focus = focusDistance;
+    fx.lens.cInf = 3.2;
+  }, [camera, cameraDirection, focusPoint, frame, fx]);
+
+  // Transparent character cards must not be included in the world-only outline pass.
+  noInkFallback(scene);
+
+  return (
+    <>
+      <InstitutionalEnvironment frame={frame} beatId={beatId} />
+      <CharacterCards frame={frame} />
+      <EffectComposer multisampling={0}>
+        <primitive object={fx.ink} dispose={null} />
+        <primitive object={fx.lens.pre} dispose={null} />
+        <primitive object={fx.lens.main} dispose={null} />
+        <primitive object={fx.tone} dispose={null} />
+        <primitive object={fx.grade} dispose={null} />
+      </EffectComposer>
+    </>
+  );
+};
 
 export const THE_LAST_VOTE_FRAMES = LAST_VOTE_TOTAL_FRAMES;
 
