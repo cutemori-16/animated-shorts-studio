@@ -694,6 +694,13 @@ export const TheLastVote: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#172536" }}>
+      <Audio src={staticFile("audio/narration.wav")} volume={1} />
+      <Audio src={staticFile("audio/documentary-score.wav")} volume={0.18} />
+      <Sequence from={450} durationInFrames={60}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} /></Sequence>
+      <Sequence from={900} durationInFrames={60}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} /></Sequence>
+      <Sequence from={1350} durationInFrames={60}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} /></Sequence>
+      <Sequence from={1800} durationInFrames={60}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} /></Sequence>
+      <Sequence from={2250} durationInFrames={60}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} /></Sequence>
       <ThreeCanvas width={W} height={H} shadows gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ fov: 38, near: 0.1, far: 100 }}>
         <Scene frame={frame} beatId={beat.id} />
