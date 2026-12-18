@@ -124,4 +124,4 @@ The generated character sheets remain visual exploration only; they are not prod
 
 **Next implementation gate:** build a story-specific visual preview and scene composition, then validate the output against the original painted stickman style. The Remotion root and render workflow have not yet been changed, and no final render has been triggered.
 
-The `main` branch, original Bridge of Hope assets, shared outfit definitions, and shared renderer remain untouched.
+The active `the-last-vote-preproduction` branch has been repurposed: Bridge-specific story, world, cast, composition, template bundle, and render props were retired from this branch after transferring reusable rendering modules. The original completed Bridge implementation remains preserved on `phase-1-foundation` and in Git history. No destructive history rewrite or force-push was performed.
