@@ -11,9 +11,13 @@ permissions:
 
 jobs:
   preview:
-    name: Full-resolution 90-frame performance sample
+    name: 90-frame benchmark (concurrency ${{ matrix.concurrency }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        concurrency: [2, 4]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -39,16 +43,15 @@ jobs:
         run: |
           mkdir -p out
           START=$(date +%s)
-          npx remotion render src/index.ts TheLastVote out/last-vote-preview.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="5400-5489"
+          npx remotion render src/index.ts TheLastVote out/last-vote-preview-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="5400-5489"
           END=$(date +%s)
           ELAPSED=$((END - START))
-          echo "RENDER_SECONDS=$ELAPSED" >> "$GITHUB_ENV"
-          echo "Rendered 90 frames in ${ELAPSED} seconds"
+          echo "Rendered 90 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
           echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 90 / $ELAPSED}") frames/second"
 
       - name: Validate preview
         run: |
-          FILE="out/last-vote-preview.mp4"
+          FILE="out/last-vote-preview-c${{ matrix.concurrency }}.mp4"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
@@ -57,10 +60,10 @@ jobs:
           test "$FPS" = "30/1"
           echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}"
 
-      - name: Upload preview and benchmark
+      - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: the-last-vote-performance-preview
-          path: out/last-vote-preview.mp4
+          name: the-last-vote-performance-preview-c${{ matrix.concurrency }}
+          path: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
           if-no-files-found: error
           retention-days: 7
