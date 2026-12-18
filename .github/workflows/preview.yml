@@ -1,6 +1,9 @@
 name: Preview The Last Vote
 
 on:
+  push:
+    branches:
+      - the-last-vote-preproduction
   workflow_dispatch:
 
 permissions:
