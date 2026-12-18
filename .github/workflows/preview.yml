@@ -1,0 +1,63 @@
+name: Preview The Last Vote
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Full-resolution 90-frame performance sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Render representative vote-scene sample
+        run: |
+          mkdir -p out
+          START=$(date +%s)
+          npx remotion render src/index.ts TheLastVote out/last-vote-preview.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="5400-5489"
+          END=$(date +%s)
+          ELAPSED=$((END - START))
+          echo "RENDER_SECONDS=$ELAPSED" >> "$GITHUB_ENV"
+          echo "Rendered 90 frames in ${ELAPSED} seconds"
+          echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 90 / $ELAPSED}") frames/second"
+
+      - name: Validate preview
+        run: |
+          FILE="out/last-vote-preview.mp4"
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}"
+
+      - name: Upload preview and benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-last-vote-performance-preview
+          path: out/last-vote-preview.mp4
+          if-no-files-found: error
+          retention-days: 7
