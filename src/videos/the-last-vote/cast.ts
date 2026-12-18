@@ -8,7 +8,7 @@
 import { townsfolk } from "./engine/toon";
 import type { Expr, Outfit } from "./engine/toon";
 
-export type LastVoteRole = "citizen" | "journalist" | "staff" | "observer";
+export type LastVoteRole = "citizen" | "journalist" | "staff" | "observer" | "senator";
 
 export type LastVoteCharacter = {
   id: string;
@@ -41,6 +41,37 @@ const citizenBase = (variant: number, jacket: string, pants: string, boots = "#2
 const staffBase = (variant: number, jacket: string): Outfit => ({
   ...citizenBase(variant, jacket, "#343744", "#24232a"),
   buttons: "#d8c9a8",
+});
+
+
+const senatorBarong = (variant: number, color: string): Outfit => ({
+  ...citizenBase(variant, color, "#34343b", "#27252a"),
+  hat: null,
+  cap: undefined,
+  dress: undefined,
+  buttons: "#d8c9a8",
+  belt: null,
+  moustache: undefined,
+});
+
+const senatorSuit = (variant: number, jacket: string, shirt: string): Outfit => ({
+  ...citizenBase(variant, jacket, "#252a34", "#24232a"),
+  buttons: shirt,
+  hat: null,
+  cap: undefined,
+  dress: undefined,
+  belt: null,
+  moustache: undefined,
+});
+
+const senatorFilipiniana = (variant: number, bodice: string, skirt: string): Outfit => ({
+  ...citizenBase(variant, bodice, skirt, "#302831"),
+  hat: null,
+  cap: undefined,
+  dress: skirt,
+  buttons: "#d7bd8b",
+  belt: null,
+  moustache: undefined,
 });
 
 export const LAST_VOTE_CAST: LastVoteCharacter[] = [
@@ -103,6 +134,42 @@ export const LAST_VOTE_CAST: LastVoteCharacter[] = [
     outfit: citizenBase(0, "#31515a", "#292d37"),
     heightScale: 1.00, defaultExpression: "neutral",
     description: "Recurring fictional civilian observer; deep teal signature top, no official role.",
+  },
+  {
+    id: "SEN-01", name: "Senator Judge A", role: "senator", sourceVariant: 0,
+    outfit: senatorBarong(0, "#e7dfcf"),
+    heightScale: 1.04, defaultExpression: "stern",
+    description: "Fictional senator-judge composite in an ivory barong-inspired formal shirt and charcoal trousers; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-02", name: "Senator Judge B", role: "senator", sourceVariant: 2,
+    outfit: senatorBarong(2, "#d9d0bc"),
+    heightScale: 1.00, defaultExpression: "neutral",
+    description: "Fictional senator-judge composite in a warm cream barong-inspired shirt and dark trousers; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-03", name: "Senator Judge C", role: "senator", sourceVariant: 1,
+    outfit: senatorSuit(1, "#303b4b", "#e9e2d5"),
+    heightScale: 1.06, defaultExpression: "stern",
+    description: "Fictional senator-judge composite in a navy business suit and light formal shirt; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-04", name: "Senator Judge D", role: "senator", sourceVariant: 3,
+    outfit: senatorFilipiniana(3, "#6c3545", "#49313b"),
+    heightScale: 0.99, defaultExpression: "neutral",
+    description: "Fictional senator-judge composite in a burgundy Filipiniana-inspired formal ensemble; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-05", name: "Senator Judge E", role: "senator", sourceVariant: 0,
+    outfit: senatorBarong(0, "#c9bda7"),
+    heightScale: 1.02, defaultExpression: "stern",
+    description: "Fictional senator-judge composite in a muted beige barong-inspired shirt and dark trousers; no real-person likeness or insignia.",
+  },
+  {
+    id: "SEN-06", name: "Senator Judge F", role: "senator", sourceVariant: 2,
+    outfit: senatorFilipiniana(2, "#354b61", "#344354"),
+    heightScale: 1.00, defaultExpression: "neutral",
+    description: "Fictional senator-judge composite in a deep-blue Filipiniana-inspired formal ensemble; no real-person likeness or insignia.",
   },
 ];
 
