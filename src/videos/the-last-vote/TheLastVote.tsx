@@ -492,8 +492,8 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const VoteReveal: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < 1800 || frame >= 2250) return null;
-  const local = frame - 1800;
+  if (frame < 2070 || frame >= 2250) return null;
+  const local = frame - 2070;
   const opacity = Math.max(0, Math.min(1, local / 18, (450 - local) / 24));
   const rise = 28 * (1 - Math.min(1, local / 18));
   return (
