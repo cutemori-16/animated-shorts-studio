@@ -6,6 +6,7 @@ on:
       - the-last-vote-preproduction
       - fix/the-last-vote-character-animation
       - bridge-of-hope-effects
+      - last-vote-bridge-effects-mainline
   pull_request:
     branches:
       - phase-1-foundation
