@@ -46,6 +46,11 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Download approved audio assets
         env:
           NARRATION_URL: ${{ inputs.narration_url }}
@@ -67,11 +72,6 @@ jobs:
 
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
-
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
 
       - name: Render video segment
         env:
