@@ -20,6 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         concurrency: [2]
+    # One shared path prevents render/validation/upload filename drift.
+    env:
+      PREVIEW_FILE: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,7 +48,7 @@ jobs:
         run: |
           mkdir -p out
           START=$(date +%s)
-          npx remotion render src/index.ts TheLastVote out/last-vote-preview-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
+          npx remotion render src/index.ts TheLastVote "$PREVIEW_FILE" --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
           END=$(date +%s)
           ELAPSED=$((END - START))
           echo "Rendered 300 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
@@ -53,7 +56,7 @@ jobs:
 
       - name: Validate preview
         run: |
-          FILE="out/last-vote-preview-c${{ matrix.concurrency }}.mp4"
+          FILE="$PREVIEW_FILE"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
@@ -66,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: the-last-vote-cinematic-review-c${{ matrix.concurrency }}
-          path: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
+          path: ${{ env.PREVIEW_FILE }}
           if-no-files-found: error
           retention-days: 7
