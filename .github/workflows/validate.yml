@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - the-last-vote-preproduction
+      - fix/the-last-vote-character-animation
   pull_request:
     branches:
       - phase-1-foundation
+      - the-last-vote-preproduction
 
 permissions:
   contents: read

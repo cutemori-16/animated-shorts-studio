@@ -5,10 +5,9 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
-import { LAST_VOTE_CAST } from "./cast";
+import { AnimatedCharacterCards } from "./AnimatedCharacterCards";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
 import { TagalogSubtitles } from "./TagalogSubtitles";
-import { Pen, bodyFront } from "./engine/toon";
 import { InkPass, noInkFallback } from "./engine/ink";
 import { LensBlur } from "./engine/lensblur";
 import { GradeEffect, GRADES } from "./engine/grade";
@@ -16,101 +15,12 @@ import { GradeEffect, GRADES } from "./engine/grade";
 const W = 1080;
 const H = 1920;
 
-const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"], seed: number, expression: (typeof LAST_VOTE_CAST)[number]["defaultExpression"]) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 600;
-  canvas.height = 1000;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not create character drawing context");
-  const pen = new Pen(ctx);
-  bodyFront(pen, outfit, { mode: "stand", expr: expression, seed, light: -0.7 });
-  // Fine printed-fabric grain and tailored gold piping for the formal senator robes.
-  if (outfit.dress) {
-    ctx.save();
-    ctx.globalAlpha = 0.78;
-    ctx.strokeStyle = "#d8bd82";
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(300, 430); ctx.lineTo(300, 760); ctx.stroke();
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(250, 468); ctx.quadraticCurveTo(300, 500, 350, 468); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(246, 505); ctx.lineTo(246, 690);
-    ctx.moveTo(354, 505); ctx.lineTo(354, 690); ctx.stroke();
-    ctx.fillStyle = "#e6d3a5";
-    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(300, 535 + i * 48, 5, 0, Math.PI * 2); ctx.fill(); }
-    ctx.restore();
-  }
-  // Restrained fine grain keeps the hand-painted character texture from reading as flat vector fill.
-  ctx.save();
-  ctx.globalAlpha = 0.08;
-  for (let i = 0; i < 260; i++) {
-    const x = (i * 97 + seed * 31) % canvas.width;
-    const y = (i * 193 + seed * 17) % canvas.height;
-    ctx.fillStyle = i % 2 ? "#ffffff" : "#231b22";
-    ctx.fillRect(x, y, 1.5, 1.5);
-  }
-  ctx.restore();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  return texture;
-};
-
 const paletteForBeat = (id: string) => {
   if (id === "06") return { sky: "#3a3438", ground: "#51463e", accent: "#edc982" };
   if (id === "01" || id === "09") return { sky: "#172536", ground: "#263747", accent: "#d5b77a" };
   if (id === "02" || id === "03" || id === "04") return { sky: "#283343", ground: "#41434a", accent: "#c5b08b" };
   if (id === "05" || id === "06" || id === "07" || id === "08") return { sky: "#202936", ground: "#343b46", accent: "#d7c9aa" };
   return { sky: "#243142", ground: "#39404a", accent: "#c9b58f" };
-};
-
-const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
-  const textures = useMemo(
-    () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
-    [],
-  );
-  const voting = frame >= 1800;
-  const markIndex = LAST_VOTE_CAST.findIndex((character) => character.id === "SEN-MV");
-  // Include Mark Villar explicitly; his cast entry is index 16, not index 15.
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, markIndex];
-  // Ease the featured senator into focus instead of snapping to a new scale and position.
-  const markFocus = voting ? THREE.MathUtils.smoothstep(frame, 1950, 1980) : 0;
-  const markCloseup = voting && frame >= 1950 && frame < 2070;
-  return (
-    <group>
-      {visible.map((index, slot) => {
-        const c = LAST_VOTE_CAST[index];
-        if (!c) return null;
-        const isMark = c.id === "SEN-MV";
-        const rearSlot = slot < 5;
-        const x = voting
-          ? (slot - 2) * 1.48 + Math.sin(frame / 30 * 0.35 + index) * 0.035
-          : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(frame / 30 * 0.55 + index) * 0.08;
-        const focus = isMark ? markFocus : 0;
-        const scale = voting
-          ? c.heightScale * THREE.MathUtils.lerp(0.76, 1.42, focus)
-          : c.heightScale * 0.92;
-        const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
-        const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
-        const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
-        const opacity = voting && !isMark ? THREE.MathUtils.lerp(1, 0.62, markFocus) : 1;
-        const breathing = Math.sin(frame / 30 * 1.1 + index) * 0.018;
-        const attentiveTilt = isMark && markCloseup
-          ? Math.sin((frame - 1950) / 120 * Math.PI) * 0.018
-          : 0;
-        return (
-          <mesh key={c.id} position={[actorX, y * scale + breathing, z]} rotation={[0, 0, Math.sin(frame / 30 * 0.42 + index) * 0.008 + attentiveTilt]} scale={[1.05 * scale, 2.1 * scale, 1]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial map={textures[index]} transparent opacity={opacity} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-        );
-      })}
-    </group>
-  );
 };
 
 const Building: React.FC<{ x: number; z: number; w: number; h: number; d: number; color: string; seed: number }> = ({ x, z, w, h, d, color, seed }) => (
@@ -193,6 +103,144 @@ const PublicHall: React.FC<{ chamber: boolean }> = ({ chamber }) => (
     )}
   </group>
 );
+
+const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
+  const drift = Math.sin(frame * 0.012) * 0.018;
+  return (
+    <group>
+      {/* Five curved, rising tiers give the chamber a readable horseshoe plan. */}
+      {Array.from({ length: 5 }, (_, row) => {
+        const tierY = 0.08 + row * 0.16;
+        const tierZ = 1.35 + row * 0.82;
+        return (
+          <group key={"tier-" + row} position={[0, tierY, tierZ]}>
+            <mesh position={[0, -0.08, 0]}>
+              <boxGeometry args={[10.8 - row * 0.12, 0.16, 0.72]} />
+              <meshStandardMaterial color={row % 2 ? "#55534e" : "#625d55"} roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 0.012, 0]}>
+              <boxGeometry args={[10.85 - row * 0.12, 0.035, 0.74]} />
+              <meshStandardMaterial color="#b69a6b" roughness={0.5} metalness={0.32} />
+            </mesh>
+            {Array.from({ length: 9 }, (_, seat) => {
+              const x = (seat - 4) * 1.16;
+              const curveZ = Math.pow(x / 4.7, 2) * 0.48;
+              const yaw = -x * 0.035;
+              return (
+                <group key={"seat-" + seat} position={[x, 0.08, curveZ]} rotation={[0, yaw, 0]}>
+                  {/* Upholstered senator chair */}
+                  <mesh position={[0, 0.55, 0.42]}>
+                    <boxGeometry args={[0.72, 0.92, 0.16]} />
+                    <meshStandardMaterial color="#343d4a" roughness={0.96} />
+                  </mesh>
+                  <mesh position={[0, 0.24, 0.12]}>
+                    <boxGeometry args={[0.72, 0.16, 0.68]} />
+                    <meshStandardMaterial color="#46505c" roughness={0.9} />
+                  </mesh>
+                  <mesh position={[-0.29, 0.17, 0.12]}>
+                    <boxGeometry args={[0.055, 0.34, 0.055]} />
+                    <meshStandardMaterial color="#a88e65" metalness={0.42} roughness={0.48} />
+                  </mesh>
+                  <mesh position={[0.29, 0.17, 0.12]}>
+                    <boxGeometry args={[0.055, 0.34, 0.055]} />
+                    <meshStandardMaterial color="#a88e65" metalness={0.42} roughness={0.48} />
+                  </mesh>
+                  {/* Curved desk modules, dark timber with brass edge and a lit nameplate */}
+                  <mesh position={[0, 0.78, -0.28]}>
+                    <boxGeometry args={[0.98, 0.12, 0.66]} />
+                    <meshStandardMaterial color="#49382f" roughness={0.62} metalness={0.08} />
+                  </mesh>
+                  <mesh position={[0, 0.846, -0.28]}>
+                    <boxGeometry args={[0.99, 0.025, 0.67]} />
+                    <meshStandardMaterial color="#c0a474" roughness={0.4} metalness={0.48} />
+                  </mesh>
+                  <mesh position={[0, 0.55, -0.595]}>
+                    <boxGeometry args={[0.82, 0.34, 0.035]} />
+                    <meshStandardMaterial color="#352b28" roughness={0.8} />
+                  </mesh>
+                  <mesh position={[0, 0.62, -0.616]}>
+                    <boxGeometry args={[0.48, 0.045, 0.012]} />
+                    <meshBasicMaterial color="#d6c49f" />
+                  </mesh>
+                  <mesh position={[0.25, 0.94, -0.18]} rotation={[0.18, 0, -0.12]}>
+                    <cylinderGeometry args={[0.018, 0.025, 0.34, 8]} />
+                    <meshStandardMaterial color="#252a31" metalness={0.72} roughness={0.3} />
+                  </mesh>
+                  <mesh position={[0.25, 1.11, -0.15]}>
+                    <sphereGeometry args={[0.035, 8, 6]} />
+                    <meshStandardMaterial color="#d2c6ad" metalness={0.55} roughness={0.35} />
+                  </mesh>
+                </group>
+              );
+            })}
+          </group>
+        );
+      })}
+      {/* Raised gallery, balustrade, and side loggias frame the chamber volume. */}
+      <mesh position={[0, 4.15, -2.15]}>
+        <boxGeometry args={[11.2, 0.24, 1.05]} />
+        <meshStandardMaterial color="#51443d" roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 4.34, -1.62]}>
+        <boxGeometry args={[11.2, 0.12, 0.12]} />
+        <meshStandardMaterial color="#b89b6c" metalness={0.36} roughness={0.46} />
+      </mesh>
+      {Array.from({ length: 17 }, (_, i) => (
+        <mesh key={"baluster-" + i} position={[-5.25 + i * 0.656, 4.23, -1.62]}>
+          <boxGeometry args={[0.055, 0.36, 0.055]} />
+          <meshStandardMaterial color="#c0a77b" metalness={0.42} roughness={0.5} />
+        </mesh>
+      ))}
+      {[-1, 1].map((side) => (
+        <group key={"loggia-" + side} position={[side * 5.55, 0, -0.8]}>
+          <mesh position={[0, 2.7, 0]}>
+            <boxGeometry args={[0.62, 5.4, 1.1]} />
+            <meshStandardMaterial color="#6b6258" roughness={0.9} />
+          </mesh>
+          <mesh position={[-side * 0.42, 2.8, 0.2]}>
+            <boxGeometry args={[0.12, 5.7, 1.3]} />
+            <meshStandardMaterial color="#bcae93" roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+      {/* Coffered ceiling ribs and a restrained central chandelier establish scale. */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <group key={"ceiling-rib-" + i} position={[(i - 3) * 1.72, 6.0, -0.8]}>
+          <mesh>
+            <boxGeometry args={[0.12, 0.18, 8.2]} />
+            <meshStandardMaterial color="#b5a486" roughness={0.72} />
+          </mesh>
+          <mesh position={[0, -0.14, 0]}>
+            <boxGeometry args={[1.52, 0.045, 7.9]} />
+            <meshStandardMaterial color="#393b40" roughness={0.88} />
+          </mesh>
+        </group>
+      ))}
+      <group position={[0, 5.35, -0.2]} rotation={[drift, 0, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.16, 0.24, 0.72, 12]} />
+          <meshStandardMaterial color="#b99b6c" metalness={0.58} roughness={0.34} />
+        </mesh>
+        {Array.from({ length: 8 }, (_, i) => {
+          const a = (i / 8) * Math.PI * 2;
+          return (
+            <group key={"lamp-" + i} position={[Math.cos(a) * 0.72, -0.2, Math.sin(a) * 0.72]}>
+              <mesh>
+                <cylinderGeometry args={[0.035, 0.055, 0.42, 8]} />
+                <meshStandardMaterial color="#b99b6c" metalness={0.6} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, -0.28, 0]}>
+                <sphereGeometry args={[0.14, 10, 8]} />
+                <meshBasicMaterial color="#f3d9a8" />
+              </mesh>
+            </group>
+          );
+        })}
+        <pointLight position={[0, -0.4, 0]} color="#f1d5a3" intensity={2.4} distance={12} />
+      </group>
+    </group>
+  );
+};
 
 const ArticlePanels: React.FC = () => (
   <group position={[0, 2.5, -2.2]}>
@@ -429,6 +477,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
 
       {facade && <PublicHall chamber={false} />}
       {chamber && <PublicHall chamber />}
+      {chamber && <SenateChamberSet frame={frame} />}
       {article && <ArticlePanels />}
       {vote && <VoteBoard frame={frame} />}
       {vote && frame >= 1938 && frame < 2070 && <SenateRostrum frame={frame} />}
@@ -489,7 +538,7 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
   return (
     <>
       <InstitutionalEnvironment frame={frame} beatId={beatId} />
-      <CharacterCards frame={frame} />
+      <AnimatedCharacterCards frame={frame} beatId={beatId} />
       <EffectComposer multisampling={0}>
         <primitive object={fx.ink} dispose={null} />
         <primitive object={fx.lens.pre} dispose={null} />
