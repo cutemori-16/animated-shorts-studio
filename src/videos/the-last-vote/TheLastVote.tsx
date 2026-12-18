@@ -104,6 +104,144 @@ const PublicHall: React.FC<{ chamber: boolean }> = ({ chamber }) => (
   </group>
 );
 
+const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
+  const drift = Math.sin(frame * 0.012) * 0.018;
+  return (
+    <group>
+      {/* Five curved, rising tiers give the chamber a readable horseshoe plan. */}
+      {Array.from({ length: 5 }, (_, row) => {
+        const tierY = 0.08 + row * 0.16;
+        const tierZ = 1.35 + row * 0.82;
+        return (
+          <group key={"tier-" + row} position={[0, tierY, tierZ]}>
+            <mesh position={[0, -0.08, 0]}>
+              <boxGeometry args={[10.8 - row * 0.12, 0.16, 0.72]} />
+              <meshStandardMaterial color={row % 2 ? "#55534e" : "#625d55"} roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 0.012, 0]}>
+              <boxGeometry args={[10.85 - row * 0.12, 0.035, 0.74]} />
+              <meshStandardMaterial color="#b69a6b" roughness={0.5} metalness={0.32} />
+            </mesh>
+            {Array.from({ length: 9 }, (_, seat) => {
+              const x = (seat - 4) * 1.16;
+              const curveZ = Math.pow(x / 4.7, 2) * 0.48;
+              const yaw = -x * 0.035;
+              return (
+                <group key={"seat-" + seat} position={[x, 0.08, curveZ]} rotation={[0, yaw, 0]}>
+                  {/* Upholstered senator chair */}
+                  <mesh position={[0, 0.55, 0.42]}>
+                    <boxGeometry args={[0.72, 0.92, 0.16]} />
+                    <meshStandardMaterial color="#343d4a" roughness={0.96} />
+                  </mesh>
+                  <mesh position={[0, 0.24, 0.12]}>
+                    <boxGeometry args={[0.72, 0.16, 0.68]} />
+                    <meshStandardMaterial color="#46505c" roughness={0.9} />
+                  </mesh>
+                  <mesh position={[-0.29, 0.17, 0.12]}>
+                    <boxGeometry args={[0.055, 0.34, 0.055]} />
+                    <meshStandardMaterial color="#a88e65" metalness={0.42} roughness={0.48} />
+                  </mesh>
+                  <mesh position={[0.29, 0.17, 0.12]}>
+                    <boxGeometry args={[0.055, 0.34, 0.055]} />
+                    <meshStandardMaterial color="#a88e65" metalness={0.42} roughness={0.48} />
+                  </mesh>
+                  {/* Curved desk modules, dark timber with brass edge and a lit nameplate */}
+                  <mesh position={[0, 0.78, -0.28]}>
+                    <boxGeometry args={[0.98, 0.12, 0.66]} />
+                    <meshStandardMaterial color="#49382f" roughness={0.62} metalness={0.08} />
+                  </mesh>
+                  <mesh position={[0, 0.846, -0.28]}>
+                    <boxGeometry args={[0.99, 0.025, 0.67]} />
+                    <meshStandardMaterial color="#c0a474" roughness={0.4} metalness={0.48} />
+                  </mesh>
+                  <mesh position={[0, 0.55, -0.595]}>
+                    <boxGeometry args={[0.82, 0.34, 0.035]} />
+                    <meshStandardMaterial color="#352b28" roughness={0.8} />
+                  </mesh>
+                  <mesh position={[0, 0.62, -0.616]}>
+                    <boxGeometry args={[0.48, 0.045, 0.012]} />
+                    <meshBasicMaterial color="#d6c49f" />
+                  </mesh>
+                  <mesh position={[0.25, 0.94, -0.18]} rotation={[0.18, 0, -0.12]}>
+                    <cylinderGeometry args={[0.018, 0.025, 0.34, 8]} />
+                    <meshStandardMaterial color="#252a31" metalness={0.72} roughness={0.3} />
+                  </mesh>
+                  <mesh position={[0.25, 1.11, -0.15]}>
+                    <sphereGeometry args={[0.035, 8, 6]} />
+                    <meshStandardMaterial color="#d2c6ad" metalness={0.55} roughness={0.35} />
+                  </mesh>
+                </group>
+              );
+            })}
+          </group>
+        );
+      })}
+      {/* Raised gallery, balustrade, and side loggias frame the chamber volume. */}
+      <mesh position={[0, 4.15, -2.15]}>
+        <boxGeometry args={[11.2, 0.24, 1.05]} />
+        <meshStandardMaterial color="#51443d" roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 4.34, -1.62]}>
+        <boxGeometry args={[11.2, 0.12, 0.12]} />
+        <meshStandardMaterial color="#b89b6c" metalness={0.36} roughness={0.46} />
+      </mesh>
+      {Array.from({ length: 17 }, (_, i) => (
+        <mesh key={"baluster-" + i} position={[-5.25 + i * 0.656, 4.23, -1.62]}>
+          <boxGeometry args={[0.055, 0.36, 0.055]} />
+          <meshStandardMaterial color="#c0a77b" metalness={0.42} roughness={0.5} />
+        </mesh>
+      ))}
+      {[-1, 1].map((side) => (
+        <group key={"loggia-" + side} position={[side * 5.55, 0, -0.8]}>
+          <mesh position={[0, 2.7, 0]}>
+            <boxGeometry args={[0.62, 5.4, 1.1]} />
+            <meshStandardMaterial color="#6b6258" roughness={0.9} />
+          </mesh>
+          <mesh position={[-side * 0.42, 2.8, 0.2]}>
+            <boxGeometry args={[0.12, 5.7, 1.3]} />
+            <meshStandardMaterial color="#bcae93" roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+      {/* Coffered ceiling ribs and a restrained central chandelier establish scale. */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <group key={"ceiling-rib-" + i} position={[(i - 3) * 1.72, 6.0, -0.8]}>
+          <mesh>
+            <boxGeometry args={[0.12, 0.18, 8.2]} />
+            <meshStandardMaterial color="#b5a486" roughness={0.72} />
+          </mesh>
+          <mesh position={[0, -0.14, 0]}>
+            <boxGeometry args={[1.52, 0.045, 7.9]} />
+            <meshStandardMaterial color="#393b40" roughness={0.88} />
+          </mesh>
+        </group>
+      ))}
+      <group position={[0, 5.35, -0.2]} rotation={[drift, 0, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.16, 0.24, 0.72, 12]} />
+          <meshStandardMaterial color="#b99b6c" metalness={0.58} roughness={0.34} />
+        </mesh>
+        {Array.from({ length: 8 }, (_, i) => {
+          const a = (i / 8) * Math.PI * 2;
+          return (
+            <group key={"lamp-" + i} position={[Math.cos(a) * 0.72, -0.2, Math.sin(a) * 0.72]}>
+              <mesh>
+                <cylinderGeometry args={[0.035, 0.055, 0.42, 8]} />
+                <meshStandardMaterial color="#b99b6c" metalness={0.6} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, -0.28, 0]}>
+                <sphereGeometry args={[0.14, 10, 8]} />
+                <meshBasicMaterial color="#f3d9a8" />
+              </mesh>
+            </group>
+          );
+        })}
+        <pointLight position={[0, -0.4, 0]} color="#f1d5a3" intensity={2.4} distance={12} />
+      </group>
+    </group>
+  );
+};
+
 const ArticlePanels: React.FC = () => (
   <group position={[0, 2.5, -2.2]}>
     {Array.from({ length: 4 }, (_, i) => (
@@ -339,6 +477,7 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
 
       {facade && <PublicHall chamber={false} />}
       {chamber && <PublicHall chamber />}
+      {chamber && <SenateChamberSet frame={frame} />}
       {article && <ArticlePanels />}
       {vote && <VoteBoard frame={frame} />}
       {vote && frame >= 1938 && frame < 2070 && <SenateRostrum frame={frame} />}
