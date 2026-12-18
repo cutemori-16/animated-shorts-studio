@@ -3,6 +3,7 @@ name: Validate The Last Vote
 on:
   push:
     branches:
+      - main
       - the-last-vote-preproduction
       - fix/the-last-vote-character-animation
       - bridge-of-hope-effects
