@@ -101,7 +101,7 @@ export const LAST_VOTE_CAST: LastVoteCharacter[] = [
   {
     id: "OBS-01", name: "Rico", role: "observer", sourceVariant: 0,
     outfit: citizenBase(0, "#31515a", "#292d37"),
-    heightScale: 1.00, defaultExpression: "thoughtful" as Expr,
+    heightScale: 1.00, defaultExpression: "neutral",
     description: "Recurring fictional civilian observer; deep teal signature top, no official role.",
   },
 ];
