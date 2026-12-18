@@ -15,6 +15,14 @@ import { GradeEffect, GRADES } from "./engine/grade";
 const W = 1080;
 const H = 1920;
 
+const paletteForBeat = (id: string) => {
+  if (id === "06") return { sky: "#3a3438", ground: "#51463e", accent: "#edc982" };
+  if (id === "01" || id === "09") return { sky: "#172536", ground: "#263747", accent: "#d5b77a" };
+  if (id === "02" || id === "03" || id === "04") return { sky: "#283343", ground: "#41434a", accent: "#c5b08b" };
+  if (id === "05" || id === "06" || id === "07" || id === "08") return { sky: "#202936", ground: "#343b46", accent: "#d7c9aa" };
+  return { sky: "#243142", ground: "#39404a", accent: "#c9b58f" };
+};
+
 const Building: React.FC<{ x: number; z: number; w: number; h: number; d: number; color: string; seed: number }> = ({ x, z, w, h, d, color, seed }) => (
   <group position={[x, h / 2, z]}>
     <mesh>
@@ -391,7 +399,7 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
   return (
     <>
       <InstitutionalEnvironment frame={frame} beatId={beatId} />
-      <AnimatedCharacterCards frame={frame} beatId={beat.id} />
+      <AnimatedCharacterCards frame={frame} beatId={beatId} />
       <EffectComposer multisampling={0}>
         <primitive object={fx.ink} dispose={null} />
         <primitive object={fx.lens.pre} dispose={null} />
