@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -637,6 +637,26 @@ export const TheLastVote: React.FC = () => {
       <ClosingTitle frame={frame} />
       <OpeningHook frame={frame} />
       <TagalogSubtitles frame={frame} />
+      {/* Approved narration and the restrained orchestral score are embedded in every rendered segment. */}
+      <Audio src={staticFile("audio/narration.wav")} volume={1} />
+      <Audio
+        src={staticFile("audio/documentary-score.wav")}
+        volume={(audioFrame) => {
+          const fadeIn = Math.min(1, audioFrame / 120);
+          const fadeOut = Math.min(1, Math.max(0, (2700 - audioFrame) / 150));
+          return 0.16 * fadeIn * fadeOut;
+        }}
+      />
+      {/* Restrained transition accents: opening, Mark Villar vote reveal, and closing title. */}
+      <Sequence from={0} durationInFrames={42}>
+        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.16} />
+      </Sequence>
+      <Sequence from={1800} durationInFrames={42}>
+        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.10} />
+      </Sequence>
+      <Sequence from={2460} durationInFrames={42}>
+        <Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.12} />
+      </Sequence>
     </AbsoluteFill>
   );
 };
