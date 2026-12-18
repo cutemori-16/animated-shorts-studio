@@ -1,0 +1,29 @@
+name: Validate The Last Vote
+
+on:
+  push:
+    branches:
+      - the-last-vote-preproduction
+  pull_request:
+    branches:
+      - phase-1-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: TypeScript validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check source
+        run: npx tsc --noEmit
