@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   preview:
-    name: 90-frame benchmark (concurrency ${{ matrix.concurrency }})
+    name: 10-second cinematic review (concurrency ${{ matrix.concurrency }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        concurrency: [2, 4]
+        concurrency: [2]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -39,15 +39,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Render representative vote-scene sample
+      - name: Render full voting sequence sample
         run: |
           mkdir -p out
           START=$(date +%s)
-          npx remotion render src/index.ts TheLastVote out/last-vote-preview-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-1889"
+          npx remotion render src/index.ts TheLastVote out/last-vote-review-c${{ matrix.concurrency }}.mp4 --codec h264 --crf 18 --scale 1 --concurrency ${{ matrix.concurrency }} --timeout 120000 --frames="1800-2099"
           END=$(date +%s)
           ELAPSED=$((END - START))
-          echo "Rendered 90 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
-          echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 90 / $ELAPSED}") frames/second"
+          echo "Rendered 300 frames with concurrency ${{ matrix.concurrency }} in ${ELAPSED} seconds"
+          echo "Approximate throughput: $(awk "BEGIN {printf \"%.3f\", 300 / $ELAPSED}") frames/second"
 
       - name: Validate preview
         run: |
@@ -63,7 +63,7 @@ jobs:
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: the-last-vote-performance-preview-c${{ matrix.concurrency }}
+          name: the-last-vote-cinematic-review-c${{ matrix.concurrency }}
           path: out/last-vote-preview-c${{ matrix.concurrency }}.mp4
           if-no-files-found: error
           retention-days: 7
