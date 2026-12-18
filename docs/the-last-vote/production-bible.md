@@ -1,0 +1,136 @@
+# THE LAST VOTE: ANG HULING BOTO
+## Pre-production visual bible and storyboard specification
+
+**Status:** Pre-production draft — for review  
+**Branch:** `the-last-vote-preproduction`  
+**Target runtime:** 4 minutes 30 seconds (270 seconds)  
+**Format:** 9:16 vertical, 1080 × 1920, 30 FPS  
+**Language:** Filipino narration and dialogue  
+**Genre:** Serious historical documentary / dramatized reconstruction
+
+## 1. Production objective
+
+Create a standalone historical short about the impeachment and removal of Philippine Vice President Sara Duterte. The film must distinguish verified procedural events from allegations, arguments, commentary, and dramatized visuals.
+
+The tone is restrained and documentary-like: measured narration, deliberate camera movement, realistic government interiors, restrained orchestral score, and no comic caricatures or partisan celebration.
+
+## 2. Continuity and asset policy
+
+- Preserve **The Bridge of Hope** composition and its source assets unchanged.
+- Reuse existing Bridge of Hope characters only as fictional observers or a recurring narrator ensemble, if their designs suit the story. They must not be presented as real witnesses or participants in historical events.
+- Do not repurpose a Bridge of Hope character as Sara Duterte, a senator, a prosecutor, a judge, or another identifiable real person.
+- Create separate, clearly labeled 3D representations for public figures who appear. Keep appearance respectful and non-caricatured.
+- Do not imitate a real person's voice. Use a neutral narrator and clearly labeled dramatized dialogue only where necessary.
+- Do not fabricate quotations, private conversations, documents, evidence, or archival footage.
+- Any reconstructed scene must be visually distinguishable from genuine archival material.
+
+## 3. Verified historical spine
+
+Use this sequence as the factual backbone:
+
+1. **February 5, 2025:** The House transmitted Articles of Impeachment against Vice President Sara Duterte to the Senate.
+2. **July 25, 2025:** The Supreme Court declared those Articles unconstitutional, citing the one-year bar and due-process concerns.
+3. **January 29, 2026:** The Supreme Court denied the House's motion for reconsideration with finality.
+4. **May 11, 2026:** The House adopted House Resolution No. 989 containing four Articles of Impeachment, by 257 votes to 25, with nine abstentions.
+5. **May 18, 2026:** The Senate convened as an impeachment court.
+6. **July 6, 2026:** The trial proper began.
+7. **October 13, 2026:** The House prosecution withdrew three articles; Article II, concerning alleged unexplained wealth and related financial-disclosure/business-interest issues, remained for judgment.
+8. **December 4, 2026:** Duterte gave voluntary testimony during the trial and disputed the allegations.
+9. **December 17, 2026:** The Senate impeachment court convicted Duterte under Article II by a 15–4–1 vote and imposed removal from office and disqualification from holding public office.
+
+**Critical framing:** The allegations must be described as allegations made in the Articles of Impeachment and contested by Duterte. The film may state the court's final conviction and penalty as the outcome. Do not imply that the Senate adjudicated all four original articles: the final judgment concerned Article II after the prosecution withdrew three articles.
+
+## 4. Runtime and sequence plan
+
+| Scene | Timecode | Duration | Purpose |
+|---|---:|---:|---|
+| 01 — Ang Bansa | 00:00–00:25 | 25s | Establish national setting and stakes |
+| 02 — Ang Alyansa at Hidwaan | 00:25–00:55 | 30s | Introduce the 2022 political alliance and later rupture |
+| 03 — Ang Unang Impeachment | 00:55–01:20 | 25s | February 2025 process and Supreme Court ruling |
+| 04 — Ang Ikalawang Impeachment | 01:20–01:50 | 30s | May 11, 2026 House action |
+| 05 — Ang Paglilitis | 01:50–02:35 | 45s | Senate trial; explain allegations and defense fairly |
+| 06 — Ang Natitirang Artikulo | 02:35–03:10 | 35s | October withdrawal of three articles; Article II remains |
+| 07 — Ang Huling Boto | 03:10–03:50 | 40s | December 17 vote, 15–4–1 |
+| 08 — Ang Hatol | 03:50–04:10 | 20s | Removal and disqualification as ordered by the court |
+| 09 — Ang Tanong sa Bayan | 04:10–04:30 | 20s | Reflective, non-partisan conclusion |
+
+## 5. Visual direction
+
+### Color and lighting
+- Government interiors: neutral stone, wood, muted navy, and restrained warm practical lighting.
+- Manila establishing shots: natural dusk or overcast daylight; avoid overly dramatic disaster imagery.
+- Trial scenes: balanced exposure and realistic institutional lighting.
+- Verdict sequence: tension through framing, pacing, and sound—not misleading visual effects.
+
+### Camera language
+- Establishing shots: slow, stable dolly or crane movement.
+- Public buildings: symmetrical wide shots and measured push-ins.
+- Proceedings: medium-wide coverage, respectful close-ups, inserts of public documents only when verified.
+- Vote reveal: static, legible graphic with the exact 15–4–1 tally.
+- Closing: calm wide shot and gradual fade to black.
+
+### Sound
+- Original, restrained orchestral underscore.
+- Low-level room tone and city ambience.
+- No fabricated crowd chants or fake news audio presented as authentic.
+- Narration must remain clear above music.
+
+## 6. Environment design requirements
+
+Prepare separate reusable sets for:
+1. Manila skyline / national establishing shots.
+2. House of Representatives plenary hall.
+3. Supreme Court exterior and neutral courtroom-style interior.
+4. Senate session hall / impeachment court.
+5. Neutral press and public-reaction locations.
+
+All sets are dramatized recreations unless sourced archival footage is explicitly licensed and labeled.
+
+## 7. Character design requirements
+
+### Existing fictional cast
+- Inspect the actual Bridge of Hope cast before selecting which characters can appear as observers.
+- Preserve model geometry, clothing, proportions, materials, and established personality.
+- Their screen role is limited to framing transitions or observing public events; they do not speak as real participants.
+
+### Public figures
+- Create separate 3D likeness references for only those figures required by the approved script.
+- Use neutral expressions and historically appropriate public attire.
+- Avoid caricature, invented gestures that imply misconduct, or fabricated private behavior.
+- Do not create voice clones or present synthetic dialogue as a real quotation.
+
+### Narrator
+- One neutral Filipino narrator.
+- Calm, serious delivery; no partisan framing.
+
+## 8. On-screen text and evidence rules
+
+- Every date, vote count, title, and institutional action must be checked against a cited source before final render.
+- Label allegations as allegations.
+- Identify the defense position and denials accurately.
+- Do not display invented financial records, bank statements, legal filings, or purported evidence.
+- If a visual document is not an authentic public record, mark it clearly as a generic illustrative prop.
+- Include a closing disclosure: **“Isang dramatized historical reconstruction. Ang mga alegasyon ay inilalahad bilang mga paratang na tinalakay sa paglilitis; ang mga pangyayari ay batay sa mga pampublikong rekord at ulat.”**
+
+## 9. Production acceptance criteria
+
+- [ ] Script and all factual dates checked against primary or reputable sources.
+- [ ] Each allegation clearly distinguished from the court's finding.
+- [ ] Existing Bridge of Hope assets remain unchanged.
+- [ ] Existing characters are not misrepresented as real participants.
+- [ ] Public-figure models and any dialogue reviewed for accuracy and fairness.
+- [ ] All nine scenes have approved visual references and camera instructions.
+- [ ] Narration timing fits the 270-second runtime.
+- [ ] Final title card and historical-reconstruction disclosure included.
+
+## 10. Research references
+
+- Philippine News Agency, **“At a glance: VP Sara’s impeachment trial”** (December 14, 2026): https://www.pna.gov.ph/article/at-a-glance-vp-saras-impeachment-trial
+- Philippine News Agency, **“Senate court convicts VP Sara, bars her from public office”** (December 17, 2026): https://www.pna.gov.ph/article/senate-court-convicts-vp-sara-bars-her-from-public-office
+- GMA News, **“Road to verdict: A timeline of Sara Duterte's impeachment”** (December 17, 2026): https://www.gmanetwork.com/news/topstories/nation/1012762/road-to-verdict-a-timeline-of-sara-duterte-s-impeachment/story/
+- Supreme Court of the Philippines, **Press Briefer — January 29, 2026**: https://sc.judiciary.gov.ph/press-briefer-january-29-2026/
+- Supreme Court of the Philippines, **July 25, 2025 decision press brief**: https://sc.judiciary.gov.ph/sc-house-impeachment-complaint-vs-vp-duterte-barred-by-1-year-rule-due-process-or-fairness-applies-during-all-stages-of-impeachment-process/
+
+---
+
+**Scope boundary:** This is a documentation-only pre-production addition. It does not modify the Remotion application, Bridge of Hope source, render workflow, dependencies, or `main` branch.
