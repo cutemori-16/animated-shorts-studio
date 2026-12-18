@@ -3,8 +3,8 @@
 
 **Target runtime:** 01:30  
 **Voice:** Professional Filipino male narrator; standard broadcast-news delivery  
-**Performance:** Calm, measured, authoritative, nonpartisan. Avoid dramatic imitation of any real broadcaster.  
-**Mix target:** Voice in the foreground; restrained cinematic orchestral bed beneath it; subtle transition and institutional ambience only.  
+**Performance:** Professional Filipino news delivery, measured and authoritative. Build controlled suspense during the vote, then resolve with a confident, celebratory-but-respectful tone. Avoid dramatic imitation of any real broadcaster.  
+**Mix target:** Voice in the foreground; restrained cinematic orchestral bed beneath it. Let the score build through the Senate vote and resolve into a hopeful, celebratory finish; use subtle transition and institutional ambience only.  
 **Important:** This is the approved text/timing guide, not a generated voice recording. No audio asset is embedded yet.
 
 | Timecode | Beat | Narration |
@@ -14,7 +14,7 @@
 | 00:30–00:45 | Muling Paghahain | Noong Mayo 2026, muling naghain ng mga artikulo ng impeachment ang Kamara. Pinagtibay ang resolusyon sa botong 257 pabor, 25 tutol, at siyam na abstensiyon. |
 | 00:45–01:00 | Sa Harap ng Senado | Nagsimula ang paglilitis sa Senado. Kalaunan, binawi ng prosekusyon ang tatlong artikulo, kaya Artikulo II na lamang ang nanatili. Itinanggi ni Duterte ang mga paratang sa kaniyang testimonya. |
 | 01:00–01:15 | Ang Huling Boto | Sa botohan sa Artikulo II, si Mark Villar ang ika-labintatlong bumoto ng guilty. Maikli ang kaniyang pahayag: “My vote is guilty.” |
-| 01:15–01:30 | Ang Hatol at Pananagutan | Sa huli, labinlima ang bumoto ng guilty, apat ang not guilty, at isa ang nag-abstain. Ipinasiya ng impeachment court ang conviction at ang kaukulang epekto nito sa panunungkulan. |
+| 01:15–01:30 | Ang Hatol at Pananagutan | Sa botong labinlima–apat–isa, hinatulan ng impeachment court si Sara Duterte at iniutos ang pagtanggal sa puwesto at diskwalipikasyon sa paghawak ng pampublikong tungkulin. Isang makasaysayang pasya—at paalala na ang kapangyarihan ay may kaakibat na pananagutan. |
 
 ## Recording and edit notes
 
