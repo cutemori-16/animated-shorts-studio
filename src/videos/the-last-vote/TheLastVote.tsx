@@ -15,14 +15,14 @@ import { GradeEffect, GRADES } from "./engine/grade";
 const W = 1080;
 const H = 1920;
 
-const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"], seed: number) => {
+const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"], seed: number, expression: (typeof LAST_VOTE_CAST)[number]["defaultExpression"]) => {
   const canvas = document.createElement("canvas");
   canvas.width = 600;
   canvas.height = 1000;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create character drawing context");
   const pen = new Pen(ctx);
-  bodyFront(pen, outfit, { mode: "stand", expr: "neutral", seed, light: -0.7 });
+  bodyFront(pen, outfit, { mode: "stand", expr: expression, seed, light: -0.7 });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -39,7 +39,7 @@ const paletteForBeat = (id: string) => {
 
 const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
   const textures = useMemo(
-    () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11)),
+    () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
     [],
   );
   const visible = frame < 330 ? [0, 1, 2, 3, 4] : frame < 5700 ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
@@ -47,10 +47,10 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     <group>
       {visible.map((index, slot) => {
         const c = LAST_VOTE_CAST[index];
-        const x = (slot - (visible.length - 1) / 2) * 1.75;
+        const x = (slot - (visible.length - 1) / 2) * 1.75 + Math.sin(frame / 30 * 0.55 + index) * 0.12;
         const scale = c.heightScale;
         return (
-          <mesh key={c.id} position={[x, 1.12 * scale, 0.8]} scale={[1.05 * scale, 2.1 * scale, 1]}>
+          <mesh key={c.id} position={[x, 1.12 * scale + Math.sin(frame / 30 * 1.7 + index) * 0.035, 0.8]} rotation={[0, 0, Math.sin(frame / 30 * 0.65 + index) * 0.012]} scale={[1.05 * scale, 2.1 * scale, 1]}>
             <planeGeometry args={[1, 1]} />
             <meshBasicMaterial map={textures[index]} transparent side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
@@ -193,19 +193,20 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const { camera } = useThree();
   const t = frame / 30;
   const palette = paletteForBeat(beatId);
-  const chamber = ["05", "06", "07", "08"].includes(beatId);
-  const city = beatId === "01" || beatId === "09";
-  const facade = beatId === "03" || beatId === "04";
-  const article = beatId === "06";
-  const vote = beatId === "07";
-  const judgment = beatId === "08";
+  const chamber = ["04", "05"].includes(beatId);
+  const city = beatId === "01" || beatId === "06";
+  const facade = beatId === "02" || beatId === "03";
+  const article = beatId === "04";
+  const vote = beatId === "05";
+  const judgment = beatId === "06";
   const target = new THREE.Vector3(0, city ? 1.6 : chamber ? 1.8 : 1.35, -1.2);
+  const pushIn = 0.85 * Math.sin(((t % 15) / 15) * Math.PI);
   const cameraPosition = new THREE.Vector3(
-    Math.sin(t * 0.11) * (city ? 0.85 : 0.38),
-    city ? 4.0 : chamber ? 3.0 : 3.35,
-    city ? 13.8 : vote ? 9.2 : 11.5,
+    Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
+    city ? 3.55 : chamber ? 2.65 : 3.0,
+    (city ? 14.2 : vote ? 8.4 : 10.4) - pushIn,
   );
-  camera.position.lerp(cameraPosition, 0.16);
+  camera.position.copy(cameraPosition);
   camera.lookAt(target);
   camera.updateProjectionMatrix();
 
@@ -322,15 +323,31 @@ export const TheLastVote: React.FC = () => {
         camera={{ fov: 38, near: 0.1, far: 100 }}>
         <Scene frame={frame} beatId={beat.id} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: 72, pointerEvents: "none" }}>
-        <div style={{ color: "#d9c69f", fontFamily: "Arial, sans-serif", fontSize: 25, letterSpacing: 5, marginBottom: 18 }}>
-          THE LAST VOTE · ANG HULING BOTO
+      <AbsoluteFill style={{ pointerEvents: "none", background: "linear-gradient(180deg, rgba(8,13,20,0.48) 0%, transparent 22%, transparent 58%, rgba(5,9,15,0.78) 100%), radial-gradient(ellipse at center, transparent 42%, rgba(3,7,12,0.34) 100%)" }} />
+      <AbsoluteFill style={{ justifyContent: "space-between", padding: "58px 64px 74px", pointerEvents: "none" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ color: "#e0c99e", fontFamily: "Arial, sans-serif", fontSize: 19, letterSpacing: 4, fontWeight: 700 }}>
+            THE LAST VOTE
+          </div>
+          <div style={{ color: "rgba(238,233,222,0.72)", fontFamily: "Arial, sans-serif", fontSize: 16, letterSpacing: 2 }}>
+            PHILIPPINES · 2025—2026
+          </div>
         </div>
-        <div style={{ color: "#ffffff", fontFamily: "Arial, sans-serif", fontSize: 54, fontWeight: 700, lineHeight: 1.08 }}>
-          {beat.title}
+        <div style={{ padding: "34px 30px 30px", borderLeft: "5px solid #d5b77a", background: "linear-gradient(90deg, rgba(9,15,23,0.82), rgba(9,15,23,0.12))" }}>
+          <div style={{ color: "#d9c69f", fontFamily: "Arial, sans-serif", fontSize: 19, letterSpacing: 4, marginBottom: 16 }}>
+            ANG HULING BOTO
+          </div>
+          <div style={{ color: "#ffffff", fontFamily: "Arial, sans-serif", fontSize: 52, fontWeight: 800, lineHeight: 1.02, textShadow: "0 4px 24px rgba(0,0,0,0.65)" }}>
+            {beat.title}
+          </div>
+          <div style={{ color: "#d7d9dc", fontFamily: "Arial, sans-serif", fontSize: 20, marginTop: 18, letterSpacing: 1 }}>
+            {mm}:{ss}  /  01:30
+          </div>
         </div>
-        <div style={{ color: "#d7d9dc", fontFamily: "Arial, sans-serif", fontSize: 22, marginTop: 20 }}>
-          {mm}:{ss}  /  04:30
+      </AbsoluteFill>
+      <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end" }}>
+        <div style={{ height: 5, width: "100%", background: "rgba(255,255,255,0.18)" }}>
+          <div style={{ height: 5, width: `${(frame / (LAST_VOTE_TOTAL_FRAMES - 1)) * 100}%`, background: "#d5b77a" }} />
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: "none", border: "1px solid rgba(220,205,170,0.24)" }} />
