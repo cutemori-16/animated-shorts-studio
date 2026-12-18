@@ -17,19 +17,20 @@ The tone is restrained and documentary-like: measured narration, deliberate came
 ## 2. Continuity and asset policy
 
 - Preserve **The Bridge of Hope** composition and its source assets unchanged.
-- Reuse existing Bridge of Hope characters only as fictional observers or a recurring narrator ensemble, if their designs suit the story. They must not be presented as real witnesses or participants in historical events.
-- Do not repurpose a Bridge of Hope character as Sara Duterte, a senator, a prosecutor, a judge, or another identifiable real person.
-- Create separate, clearly labeled 3D representations for public figures who appear. Keep appearance respectful and non-caricatured.
+- Reuse the existing stickman cast as fictional observers or a recurring narrator ensemble, if their designs suit the story. They must not be presented as real witnesses or participants in historical events.
+- **Keep the recognizable original stickman characters, but redesign their outfits for this story.** Their identity should remain recognizable through their established head/face design, silhouette, proportions, and visual traits; their original clothing is not required to remain.
+- Create story-specific wardrobe variants and assets. Do not destructively overwrite shared Bridge of Hope character or outfit definitions.
+- Do not repurpose a Bridge of Hope stickman as Sara Duterte, a senator, a prosecutor, a judge, or another identifiable real person.
+- Create separate, clearly labeled representations for public figures who appear. Keep appearance respectful and non-caricatured.
 - Do not imitate a real person's voice. Use a neutral narrator and clearly labeled dramatized dialogue only where necessary.
 - Do not fabricate quotations, private conversations, documents, evidence, or archival footage.
 - Any reconstructed scene must be visually distinguishable from genuine archival material.
-
 
 ## 2A. Existing cast implementation — inspection finding
 
 Inspection of `src/videos/bridge/cast.ts` and `src/videos/bridge/toon.ts` on `phase-1-foundation` shows that the current Bridge cast is drawn as painted 2D character sprites on camera-facing cards inside a 3D scene. The existing library includes reusable outfit definitions such as `KID`, `PARENT`, `OFFICER`, `soldier()`, and `townsfolk()`.
 
-**Continuity decision:** retain this established visual language for any returning fictional observer characters. Do not describe or convert these assets as full 3D character models. If realistic public-figure representations are used, they must be separate assets and should be designed to coexist with the existing stylized cast without changing the Bridge characters. The exact observer characters must be selected only after reviewing the full Bridge composition and its actual on-screen cast.
+**Continuity decision:** retain this established stickman/painted-sprite visual language for returning fictional observer characters. Do not describe or convert these assets as full 3D character models. Their story-specific wardrobe should be redesigned independently of the original Bridge outfits. If realistic public-figure representations are used, they must be separate assets and should be designed to coexist with the existing stylized cast without changing the Bridge characters. The exact observer characters must be selected only after reviewing the full Bridge composition and its actual on-screen cast.
 
 ## 3. Verified historical spine
 
@@ -93,15 +94,24 @@ Prepare separate reusable sets for:
 
 All sets are dramatized recreations unless sourced archival footage is explicitly licensed and labeled.
 
-## 7. Character design requirements
+## 7. Character and wardrobe design requirements
 
-### Existing fictional cast
-- Inspect the actual Bridge of Hope cast before selecting which characters can appear as observers.
-- Preserve model geometry, clothing, proportions, materials, and established personality.
-- Their screen role is limited to framing transitions or observing public events; they do not speak as real participants.
+### Existing stickman cast — wardrobe redesign approved
+
+- Keep the existing stickman characters as the recognizable base cast. Preserve their established head/face design, silhouette, proportions, and other identifying visual traits.
+- **Redesign their outfits to suit their assigned roles in this political documentary.** Do not keep the original Bridge of Hope outfits merely for continuity.
+- Make clothing more grounded and story-appropriate while retaining the established stickman art direction. Use clear garment shapes, believable layering, restrained fabric/material cues, and accessories that read well at vertical-video scale.
+- Possible wardrobe categories, to be assigned only after reviewing the actual cast and script roles:
+  - **Citizens / observers:** contemporary everyday Filipino clothing, such as simple shirts, trousers, skirts, or light outerwear.
+  - **Journalists:** practical press attire with clearly fictional, generic press identification; no invented real-media branding.
+  - **Government or legislative staff in background scenes:** understated office attire.
+  - **Narrator / recurring observer characters:** distinctive but restrained outfits that remain visually consistent across scenes.
+- Do not assign a stickman to a role that implies they personally witnessed or participated in a real historical event. They remain fictional framing characters.
+- Create separate story-specific wardrobe variants/configurations rather than editing shared Bridge of Hope outfit definitions. The Bridge of Hope source and its original look must remain intact.
+- Final character-to-role assignments and individual wardrobe sheets must wait until the full Bridge cast and the film's scene requirements have been inspected.
 
 ### Public figures
-- Create separate 3D likeness references for only those figures required by the approved script.
+- Create separate likeness references for only those figures required by the approved script.
 - Use neutral expressions and historically appropriate public attire.
 - Avoid caricature, invented gestures that imply misconduct, or fabricated private behavior.
 - Do not create voice clones or present synthetic dialogue as a real quotation.
@@ -124,6 +134,8 @@ All sets are dramatized recreations unless sourced archival footage is explicitl
 - [ ] Script and all factual dates checked against primary or reputable sources.
 - [ ] Each allegation clearly distinguished from the court's finding.
 - [ ] Existing Bridge of Hope assets remain unchanged.
+- [ ] Returning stickman characters remain recognizable while using newly designed, story-specific outfits.
+- [ ] Story-specific wardrobe variants do not overwrite shared Bridge of Hope assets.
 - [ ] Existing characters are not misrepresented as real participants.
 - [ ] Public-figure models and any dialogue reviewed for accuracy and fairness.
 - [ ] All nine scenes have approved visual references and camera instructions.
