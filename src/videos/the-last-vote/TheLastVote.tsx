@@ -60,70 +60,207 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const Building: React.FC<{ x: number; z: number; w: number; h: number; d: number; color: string; seed: number }> = ({ x, z, w, h, d, color, seed }) => (
+  <group position={[x, h / 2, z]}>
+    <mesh>
+      <boxGeometry args={[w, h, d]} />
+      <meshStandardMaterial color={color} roughness={0.92} />
+    </mesh>
+    {Array.from({ length: Math.max(2, Math.floor(h / 1.15)) }, (_, row) =>
+      Array.from({ length: Math.max(1, Math.floor(w / 0.85)) }, (_, col) => (
+        <mesh key={row + ":" + col} position={[-w / 2 + 0.42 + col * 0.85, -h / 2 + 0.62 + row * 1.15, d / 2 + 0.012]}>
+          <planeGeometry args={[0.28, 0.42]} />
+          <meshBasicMaterial color={(row + col + seed) % 4 === 0 ? "#e0c99a" : "#263849"} />
+        </mesh>
+      )),
+    )}
+  </group>
+);
+
+const ColumnFacade: React.FC<{ width: number; height: number; depth: number; color: string; count?: number }> = ({ width, height, depth, color, count = 6 }) => (
+  <group>
+    <mesh position={[0, height / 2, -3.8]}>
+      <boxGeometry args={[width, height, depth]} />
+      <meshStandardMaterial color={color} roughness={0.88} />
+    </mesh>
+    {Array.from({ length: count }, (_, i) => (
+      <mesh key={i} position={[(i - (count - 1) / 2) * (width / (count + 0.5)), height / 2, -3.8 + depth / 2 + 0.18]}>
+        <cylinderGeometry args={[0.22, 0.28, height - 0.5, 12]} />
+        <meshStandardMaterial color="#c7b99e" roughness={0.78} />
+      </mesh>
+    ))}
+    <mesh position={[0, height + 0.12, -3.8]}>
+      <boxGeometry args={[width + 0.8, 0.3, depth + 0.8]} />
+      <meshStandardMaterial color="#d2c2a2" roughness={0.82} />
+    </mesh>
+    <mesh position={[0, 0.16, -3.8]}>
+      <boxGeometry args={[width + 1.2, 0.32, depth + 1.0]} />
+      <meshStandardMaterial color="#8c887e" roughness={0.9} />
+    </mesh>
+  </group>
+);
+
+const PublicHall: React.FC<{ chamber: boolean }> = ({ chamber }) => (
+  <group>
+    <ColumnFacade width={11} height={5.3} depth={1.15} color={chamber ? "#655f57" : "#555d68"} count={7} />
+    {chamber ? (
+      <>
+        <mesh position={[0, 1.15, -1.55]}>
+          <boxGeometry args={[6.4, 1.9, 1.5]} />
+          <meshStandardMaterial color="#665b4e" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 2.18, -1.55]}>
+          <boxGeometry args={[6.8, 0.18, 1.65]} />
+          <meshStandardMaterial color="#c9b99a" />
+        </mesh>
+        {Array.from({ length: 5 }, (_, row) => (
+          <group key={row} position={[0, 0, 1.4 + row * 0.78]}>
+            {Array.from({ length: 7 }, (_, i) => (
+              <mesh key={i} position={[(i - 3) * 1.25, 0.48 + row * 0.05, 0]}>
+                <boxGeometry args={[1.05, 0.9, 0.48]} />
+                <meshStandardMaterial color={row % 2 ? "#4b555f" : "#5d625f"} roughness={0.92} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+      </>
+    ) : (
+      <>
+        <mesh position={[0, 0.82, -1.65]}>
+          <boxGeometry args={[7.8, 1.55, 1.0]} />
+          <meshStandardMaterial color="#746b5d" roughness={0.9} />
+        </mesh>
+        {Array.from({ length: 4 }, (_, i) => (
+          <mesh key={i} position={[(i - 1.5) * 1.7, 1.72, -1.0]}>
+            <boxGeometry args={[1.35, 0.14, 0.72]} />
+            <meshStandardMaterial color="#c6b99e" />
+          </mesh>
+        ))}
+      </>
+    )}
+  </group>
+);
+
+const ArticlePanels: React.FC = () => (
+  <group position={[0, 2.5, -2.2]}>
+    {Array.from({ length: 4 }, (_, i) => (
+      <group key={i} position={[(i - 1.5) * 2.55, 0, 0]}>
+        <mesh>
+          <boxGeometry args={[2.15, 3.25, 0.16]} />
+          <meshStandardMaterial color={i === 1 ? "#b69a6c" : "#b8b4aa"} roughness={0.82} />
+        </mesh>
+        <mesh position={[0, 1.12, 0.095]}>
+          <boxGeometry args={[1.65, 0.12, 0.025]} />
+          <meshBasicMaterial color="#45444a" />
+        </mesh>
+        {Array.from({ length: 5 }, (_, line) => (
+          <mesh key={line} position={[0, 0.58 - line * 0.32, 0.095]}>
+            <boxGeometry args={[1.55 - (line % 2) * 0.2, 0.045, 0.025]} />
+            <meshBasicMaterial color="#6e6a64" />
+          </mesh>
+        ))}
+        {i < 3 && (
+          <mesh position={[0, -1.22, 0.12]}>
+            <boxGeometry args={[1.65, 0.22, 0.04]} />
+            <meshBasicMaterial color="#8b594e" />
+          </mesh>
+        )}
+      </group>
+    ))}
+  </group>
+);
+
+const VoteBoard: React.FC = () => (
+  <group position={[0, 3.0, -3.0]}>
+    <mesh>
+      <boxGeometry args={[8.2, 4.4, 0.28]} />
+      <meshStandardMaterial color="#252f3a" roughness={0.8} />
+    </mesh>
+    <mesh position={[0, 0.9, 0.16]}>
+      <boxGeometry args={[7.1, 0.12, 0.04]} />
+      <meshBasicMaterial color="#d6c39b" />
+    </mesh>
+    {Array.from({ length: 20 }, (_, i) => (
+      <mesh key={i} position={[-3.3 + i * 0.35, -0.15, 0.18]}>
+        <boxGeometry args={[0.18, i < 15 ? 1.25 : i < 19 ? 0.72 : 0.32, 0.05]} />
+        <meshBasicMaterial color={i < 15 ? "#c5b18b" : i < 19 ? "#8494a2" : "#7d7771"} />
+      </mesh>
+    ))}
+  </group>
+);
+
 const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => {
-  const palette = paletteForBeat(beatId);
   const { camera } = useThree();
   const t = frame / 30;
-  const chamber = beatId === "05" || beatId === "06" || beatId === "07" || beatId === "08";
-  const close = beatId === "07" || beatId === "08";
-  const perspectiveCamera = camera as THREE.PerspectiveCamera;
-  perspectiveCamera.position.set(close ? 0.2 : Math.sin(t * 0.13) * 0.45, close ? 2.6 : 3.2, close ? 7.3 : 9.5);
-  perspectiveCamera.lookAt(0, chamber ? 1.65 : 1.15, 0);
-  perspectiveCamera.updateProjectionMatrix();
+  const palette = paletteForBeat(beatId);
+  const chamber = ["05", "06", "07", "08"].includes(beatId);
+  const city = beatId === "01" || beatId === "09";
+  const facade = beatId === "03" || beatId === "04";
+  const article = beatId === "06";
+  const vote = beatId === "07";
+  const judgment = beatId === "08";
+  const target = new THREE.Vector3(0, city ? 1.6 : chamber ? 1.8 : 1.35, -1.2);
+  const cameraPosition = new THREE.Vector3(
+    Math.sin(t * 0.11) * (city ? 0.85 : 0.38),
+    city ? 4.0 : chamber ? 3.0 : 3.35,
+    city ? 13.8 : vote ? 9.2 : 11.5,
+  );
+  camera.position.lerp(cameraPosition, 0.16);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
 
   return (
     <>
       <color attach="background" args={[palette.sky]} />
-      <fog attach="fog" args={[palette.sky, 12, 28]} />
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[-4, 8, 5]} intensity={2.1} color="#fff0d8" />
-      <directionalLight position={[5, 4, -3]} intensity={0.55} color="#9fb9df" />
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color={palette.ground} roughness={0.94} />
+      <fog attach="fog" args={[palette.sky, 17, city ? 42 : 32]} />
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[-5, 9, 6]} intensity={2.0} color="#fff0d8" />
+      <directionalLight position={[5, 5, -4]} intensity={0.48} color="#9fb9df" />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
+        <planeGeometry args={[80, 80]} />
+        <meshStandardMaterial color={palette.ground} roughness={0.96} />
       </mesh>
 
-      {Array.from({ length: 9 }, (_, i) => (
-        <mesh key={i} position={[(i - 4) * 3.8, 2.4 + (i % 3) * 0.7, -8.5]}>
-          <boxGeometry args={[3.2, 4.8 + (i % 3) * 1.4, 1.2]} />
-          <meshStandardMaterial color={i % 2 ? "#4d5662" : "#62636a"} roughness={0.9} />
-        </mesh>
-      ))}
-
-      <group position={[0, 0, -3.6]}>
-        <mesh position={[0, 2.2, 0]}>
-          <boxGeometry args={[10.5, 4.4, 1.1]} />
-          <meshStandardMaterial color={chamber ? "#716b60" : "#555c65"} roughness={0.86} />
-        </mesh>
-        {Array.from({ length: 6 }, (_, i) => (
-          <mesh key={i} position={[(i - 2.5) * 1.65, 2.1, 0.72]}>
-            <cylinderGeometry args={[0.22, 0.28, 4.2, 12]} />
-            <meshStandardMaterial color="#c5b99f" roughness={0.8} />
+      {city && (
+        <group>
+          {Array.from({ length: 13 }, (_, i) => (
+            <Building key={i} x={(i - 6) * 3.3} z={-10 - (i % 3) * 2.1} w={2.4 + (i % 2) * 0.6} h={5 + ((i * 7) % 6)} d={1.6} color={["#59616a", "#46515e", "#6a625a", "#515d66"][i % 4]} seed={i} />
+          ))}
+          <mesh position={[0, 0.12, 3.5]}>
+            <boxGeometry args={[2.1, 0.24, 15]} />
+            <meshStandardMaterial color="#242c35" roughness={1} />
           </mesh>
-        ))}
-        <mesh position={[0, 4.55, 0]}>
-          <boxGeometry args={[11.5, 0.42, 1.5]} />
-          <meshStandardMaterial color={palette.accent} roughness={0.75} />
-        </mesh>
-      </group>
-
-      {chamber && (
-        <group position={[0, 0, -1.9]}>
-          <mesh position={[0, 0.85, -0.2]}>
-            <boxGeometry args={[5.8, 1.7, 1.0]} />
-            <meshStandardMaterial color="#655e55" roughness={0.9} />
+          <mesh position={[0, 0.26, 3.5]}>
+            <boxGeometry args={[0.07, 0.02, 14]} />
+            <meshBasicMaterial color="#d8c69c" />
           </mesh>
-          <mesh position={[0, 1.8, -0.25]}>
-            <boxGeometry args={[6.2, 0.18, 1.2]} />
-            <meshStandardMaterial color="#c6b99e" roughness={0.8} />
+        </group>
+      )}
+
+      {facade && <PublicHall chamber={false} />}
+      {chamber && <PublicHall chamber />}
+      {article && <ArticlePanels />}
+      {vote && <VoteBoard />}
+      {judgment && <ColumnFacade width={10.5} height={5.5} depth={1.3} color="#605d58" count={7} />}
+      {beatId === "02" && (
+        <group position={[0, 0, -2]}>
+          <mesh position={[-2.8, 1.0, 0]}>
+            <boxGeometry args={[3.0, 2.0, 0.8]} />
+            <meshStandardMaterial color="#4f5967" />
+          </mesh>
+          <mesh position={[2.8, 1.0, 0]}>
+            <boxGeometry args={[3.0, 2.0, 0.8]} />
+            <meshStandardMaterial color="#786b60" />
+          </mesh>
+          <mesh position={[0, 2.4, -0.2]}>
+            <boxGeometry args={[0.18, 3.6, 0.18]} />
+            <meshStandardMaterial color="#b8a47f" />
           </mesh>
         </group>
       )}
     </>
   );
 };
-
 const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) => {
   const { camera, scene } = useThree();
   const fx = useMemo(() => ({
