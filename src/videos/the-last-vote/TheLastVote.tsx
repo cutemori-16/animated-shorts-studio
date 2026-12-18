@@ -7,6 +7,7 @@ import { EffectComposer } from "@react-three/postprocessing";
 import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { LAST_VOTE_CAST } from "./cast";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
+import { TagalogSubtitles } from "./TagalogSubtitles";
 import { Pen, bodyFront } from "./engine/toon";
 import { InkPass, noInkFallback } from "./engine/ink";
 import { LensBlur } from "./engine/lensblur";
@@ -585,6 +586,7 @@ export const TheLastVote: React.FC = () => {
       <MarkVillarMoment frame={frame} />
       <ClosingTitle frame={frame} />
       <OpeningHook frame={frame} />
+      <TagalogSubtitles frame={frame} />
     </AbsoluteFill>
   );
 };
