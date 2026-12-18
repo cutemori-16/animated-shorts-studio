@@ -152,4 +152,4 @@ All sets are dramatized recreations unless sourced archival footage is explicitl
 
 ---
 
-**Scope boundary:** This is a documentation-only pre-production addition. It does not modify the Remotion application, Bridge of Hope source, render workflow, dependencies, or `main` branch.
+**Implementation status (December 18, 2026):** Story-specific cast and scene-timing data modules have now been added under `src/videos/the-last-vote/`. They reuse the existing Bridge stickman drawing language without changing the Bridge renderer or cast. The film is not yet registered as a Remotion composition; the next stage is a story-specific visual preview and scene build. The original Bridge of Hope source, render workflow, dependencies, and `main` branch remain untouched.
