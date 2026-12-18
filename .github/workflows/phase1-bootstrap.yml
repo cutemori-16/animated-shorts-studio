@@ -1,0 +1,145 @@
+name: Phase 1 Bootstrap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Phase 1 branch
+        uses: actions/checkout@v4
+        with:
+          ref: phase-1-foundation
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Extract permanent templates and Remotion source
+        run: |
+          test -f claude-animated-shorts-main.zip
+          unzip -q claude-animated-shorts-main.zip
+
+          mkdir -p templates src/videos/bridge
+          cp -R claude-animated-shorts-main/templates/. templates/
+          cp claude-animated-shorts-main/templates/bridge/* src/videos/bridge/
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          world = Path("src/videos/bridge/world.ts")
+          source = world.read_text()
+          source = source.replace("const KENNEY = [", "const KENNEY: string[] = [")
+          start = source.index("const KENNEY: string[] = [")
+          end = source.index("];", start) + 2
+          world.write_text(source[:start] + "const KENNEY: string[] = [];" + source[end:])
+
+          bridge = Path("src/videos/bridge/Bridge.tsx")
+          source = bridge.read_text()
+          old = "<EffectComposer multisampling={4}>"
+          new = "<EffectComposer multisampling={0}>"
+          if source.count(old) != 1:
+              raise SystemExit("Expected EffectComposer setting was not found exactly once")
+          bridge.write_text(source.replace(old, new))
+          PY
+
+      - name: Create permanent Remotion project configuration
+        run: |
+          cat > package.json <<'PACKAGE'
+          {
+            "name": "animated-shorts-studio",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": {
+              "render": "remotion render src/index.ts BridgeShort",
+              "studio": "remotion studio src/index.ts"
+            },
+            "dependencies": {
+              "@react-three/fiber": "^9.0.0",
+              "@react-three/postprocessing": "^3.0.4",
+              "@remotion/three": "^4.0.0",
+              "postprocessing": "^6.36.0",
+              "react": "^19.0.0",
+              "react-dom": "^19.0.0",
+              "remotion": "^4.0.0",
+              "three": "^0.174.0"
+            },
+            "devDependencies": {
+              "@remotion/cli": "^4.0.0",
+              "@types/react": "^19.0.0",
+              "@types/three": "^0.174.0",
+              "typescript": "^5.7.0"
+            }
+          }
+          PACKAGE
+
+          cat > tsconfig.json <<'TSCONFIG'
+          {
+            "compilerOptions": {
+              "target": "ES2020",
+              "lib": ["DOM", "DOM.Iterable", "ES2020"],
+              "jsx": "react-jsx",
+              "module": "ESNext",
+              "moduleResolution": "Bundler",
+              "strict": false,
+              "skipLibCheck": true,
+              "esModuleInterop": true,
+              "allowSyntheticDefaultImports": true,
+              "noEmit": true
+            },
+            "include": ["src"]
+          }
+          TSCONFIG
+
+          cat > src/Root.tsx <<'ROOT'
+          import React from 'react';
+          import {Composition} from 'remotion';
+          import {BridgeShort, BRIDGE_FRAMES} from './videos/bridge/Bridge';
+
+          export const RemotionRoot: React.FC = () => (
+            <Composition
+              id="BridgeShort"
+              component={BridgeShort}
+              durationInFrames={BRIDGE_FRAMES}
+              fps={30}
+              width={1080}
+              height={1920}
+            />
+          );
+          ROOT
+
+          cat > src/index.ts <<'INDEX'
+          import {registerRoot} from 'remotion';
+          import {RemotionRoot} from './Root';
+          registerRoot(RemotionRoot);
+          INDEX
+
+          cat > render-test-props.json <<'PROPS'
+          {
+            "post": {
+              "lens": false
+            }
+          }
+          PROPS
+
+      - name: Resolve and install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Commit Phase 1 source foundation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates src package.json package-lock.json tsconfig.json render-test-props.json
+          if git diff --cached --quiet; then
+            echo "No Phase 1 source changes to commit."
+            exit 0
+          fi
+          git commit -m "Build permanent Remotion app foundation"
+          git push origin HEAD:phase-1-foundation
