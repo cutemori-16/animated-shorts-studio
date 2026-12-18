@@ -5,8 +5,8 @@
  * The renderer and original Bridge cast are imported read-only; all wardrobe
  * objects below are fresh story-local values.
  */
-import { townsfolk } from "../bridge/toon";
-import type { Expr, Outfit } from "../bridge/toon";
+import { townsfolk } from "./engine/toon";
+import type { Expr, Outfit } from "./engine/toon";
 
 export type LastVoteRole = "citizen" | "journalist" | "staff" | "observer";
 
