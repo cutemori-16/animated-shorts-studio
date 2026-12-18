@@ -5,114 +5,15 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { ToneMappingEffect, ToneMappingMode } from "postprocessing";
-import { LAST_VOTE_CAST } from "./cast";
 import { AnimatedCharacterCards } from "./AnimatedCharacterCards";
 import { LAST_VOTE_BEATS, lastVoteBeatAt, LAST_VOTE_TOTAL_FRAMES } from "./story";
 import { TagalogSubtitles } from "./TagalogSubtitles";
-import { Pen, bodyFront } from "./engine/toon";
 import { InkPass, noInkFallback } from "./engine/ink";
 import { LensBlur } from "./engine/lensblur";
 import { GradeEffect, GRADES } from "./engine/grade";
 
 const W = 1080;
 const H = 1920;
-
-const makeCharacterTexture = (outfit: (typeof LAST_VOTE_CAST)[number]["outfit"], seed: number, expression: (typeof LAST_VOTE_CAST)[number]["defaultExpression"]) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 600;
-  canvas.height = 1000;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not create character drawing context");
-  const pen = new Pen(ctx);
-  bodyFront(pen, outfit, { mode: "stand", expr: expression, seed, light: -0.7 });
-  // Fine printed-fabric grain and tailored gold piping for the formal senator robes.
-  if (outfit.dress) {
-    ctx.save();
-    ctx.globalAlpha = 0.78;
-    ctx.strokeStyle = "#d8bd82";
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(300, 430); ctx.lineTo(300, 760); ctx.stroke();
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(250, 468); ctx.quadraticCurveTo(300, 500, 350, 468); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(246, 505); ctx.lineTo(246, 690);
-    ctx.moveTo(354, 505); ctx.lineTo(354, 690); ctx.stroke();
-    ctx.fillStyle = "#e6d3a5";
-    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(300, 535 + i * 48, 5, 0, Math.PI * 2); ctx.fill(); }
-    ctx.restore();
-  }
-  // Restrained fine grain keeps the hand-painted character texture from reading as flat vector fill.
-  ctx.save();
-  ctx.globalAlpha = 0.08;
-  for (let i = 0; i < 260; i++) {
-    const x = (i * 97 + seed * 31) % canvas.width;
-    const y = (i * 193 + seed * 17) % canvas.height;
-    ctx.fillStyle = i % 2 ? "#ffffff" : "#231b22";
-    ctx.fillRect(x, y, 1.5, 1.5);
-  }
-  ctx.restore();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  return texture;
-};
-
-const paletteForBeat = (id: string) => {
-  if (id === "06") return { sky: "#3a3438", ground: "#51463e", accent: "#edc982" };
-  if (id === "01" || id === "09") return { sky: "#172536", ground: "#263747", accent: "#d5b77a" };
-  if (id === "02" || id === "03" || id === "04") return { sky: "#283343", ground: "#41434a", accent: "#c5b08b" };
-  if (id === "05" || id === "06" || id === "07" || id === "08") return { sky: "#202936", ground: "#343b46", accent: "#d7c9aa" };
-  return { sky: "#243142", ground: "#39404a", accent: "#c9b58f" };
-};
-
-const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
-  const textures = useMemo(
-    () => LAST_VOTE_CAST.map((c, i) => makeCharacterTexture(c.outfit, i + 11, c.defaultExpression)),
-    [],
-  );
-  const voting = frame >= 1800;
-  const markIndex = LAST_VOTE_CAST.findIndex((character) => character.id === "SEN-MV");
-  // Include Mark Villar explicitly; his cast entry is index 16, not index 15.
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, markIndex];
-  // Ease the featured senator into focus instead of snapping to a new scale and position.
-  const markFocus = voting ? THREE.MathUtils.smoothstep(frame, 1950, 1980) : 0;
-  const markCloseup = voting && frame >= 1950 && frame < 2070;
-  return (
-    <group>
-      {visible.map((index, slot) => {
-        const c = LAST_VOTE_CAST[index];
-        if (!c) return null;
-        const isMark = c.id === "SEN-MV";
-        const rearSlot = slot < 5;
-        const x = voting
-          ? (slot - 2) * 1.48 + Math.sin(frame / 30 * 0.35 + index) * 0.035
-          : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(frame / 30 * 0.55 + index) * 0.08;
-        const focus = isMark ? markFocus : 0;
-        const scale = voting
-          ? c.heightScale * THREE.MathUtils.lerp(0.76, 1.42, focus)
-          : c.heightScale * 0.92;
-        const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
-        const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
-        const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
-        const opacity = voting && !isMark ? THREE.MathUtils.lerp(1, 0.62, markFocus) : 1;
-        const breathing = Math.sin(frame / 30 * 1.1 + index) * 0.018;
-        const attentiveTilt = isMark && markCloseup
-          ? Math.sin((frame - 1950) / 120 * Math.PI) * 0.018
-          : 0;
-        return (
-          <mesh key={c.id} position={[actorX, y * scale + breathing, z]} rotation={[0, 0, Math.sin(frame / 30 * 0.42 + index) * 0.008 + attentiveTilt]} scale={[1.05 * scale, 2.1 * scale, 1]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial map={textures[index]} transparent opacity={opacity} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-        );
-      })}
-    </group>
-  );
-};
 
 const Building: React.FC<{ x: number; z: number; w: number; h: number; d: number; color: string; seed: number }> = ({ x, z, w, h, d, color, seed }) => (
   <group position={[x, h / 2, z]}>
