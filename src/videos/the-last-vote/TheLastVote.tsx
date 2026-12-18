@@ -61,9 +61,10 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const t = frame / 30;
   const chamber = beatId === "05" || beatId === "06" || beatId === "07" || beatId === "08";
   const close = beatId === "07" || beatId === "08";
-  camera.position.set(close ? 0.2 : Math.sin(t * 0.13) * 0.45, close ? 2.6 : 3.2, close ? 7.3 : 9.5);
-  camera.lookAt(0, chamber ? 1.65 : 1.15, 0);
-  camera.updateProjectionMatrix();
+  const perspectiveCamera = camera as THREE.PerspectiveCamera;
+  perspectiveCamera.position.set(close ? 0.2 : Math.sin(t * 0.13) * 0.45, close ? 2.6 : 3.2, close ? 7.3 : 9.5);
+  perspectiveCamera.lookAt(0, chamber ? 1.65 : 1.15, 0);
+  perspectiveCamera.updateProjectionMatrix();
 
   return (
     <>
