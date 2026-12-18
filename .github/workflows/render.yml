@@ -16,24 +16,30 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - segment: segment-1
-            frames: "0-899"
-          - segment: segment-2
-            frames: "900-1799"
-          - segment: segment-3
-            frames: "1800-2699"
-          - segment: segment-4
-            frames: "2700-3599"
-          - segment: segment-5
-            frames: "3600-4499"
-          - segment: segment-6
-            frames: "4500-5399"
-          - segment: segment-7
-            frames: "5400-6299"
-          - segment: segment-8
-            frames: "6300-7199"
-          - segment: segment-9
-            frames: "7200-8099"
+          - segment: segment-01
+            frames: "0-674"
+          - segment: segment-02
+            frames: "675-1349"
+          - segment: segment-03
+            frames: "1350-2024"
+          - segment: segment-04
+            frames: "2025-2699"
+          - segment: segment-05
+            frames: "2700-3374"
+          - segment: segment-06
+            frames: "3375-4049"
+          - segment: segment-07
+            frames: "4050-4724"
+          - segment: segment-08
+            frames: "4725-5399"
+          - segment: segment-09
+            frames: "5400-6074"
+          - segment: segment-10
+            frames: "6075-6749"
+          - segment: segment-11
+            frames: "6750-7424"
+          - segment: segment-12
+            frames: "7425-8099"
 
     steps:
       - name: Check out repository
@@ -68,14 +74,17 @@ jobs:
         env:
           SEGMENT_NAME: ${{ matrix.segment }}
         run: |
+          set -e
           FILE="out/${SEGMENT_NAME}.mp4"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
           test "$WIDTH" = "1080"
           test "$HEIGHT" = "1920"
           test "$FPS" = "30/1"
-          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}"
+          test "$FRAMES" = "675"
+          echo "Validated $FILE: ${WIDTH}x${HEIGHT} at ${FPS}, ${FRAMES} frames"
 
       - name: Upload video segment
         uses: actions/upload-artifact@v4
@@ -106,22 +115,31 @@ jobs:
       - name: Verify segment set and combine
         run: |
           set -e
-          test -f "segments/segment-1.mp4"
-          test -f "segments/segment-2.mp4"
-          test -f "segments/segment-3.mp4"
-          test -f "segments/segment-4.mp4"
-          test -f "segments/segment-5.mp4"
-          test -f "segments/segment-6.mp4"
-          test -f "segments/segment-7.mp4"
-          test -f "segments/segment-8.mp4"
-          test -f "segments/segment-9.mp4"
-          printf "file 'segments/segment-1.mp4'\nfile 'segments/segment-2.mp4'\nfile 'segments/segment-3.mp4'\nfile 'segments/segment-4.mp4'\nfile 'segments/segment-5.mp4'\nfile 'segments/segment-6.mp4'\nfile 'segments/segment-7.mp4'\nfile 'segments/segment-8.mp4'\nfile 'segments/segment-9.mp4'\n" > segments.txt
+          for i in $(seq -w 1 12); do
+            FILE="segments/segment-${i}.mp4"
+            test -f "$FILE"
+            FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
+            test "$FRAMES" = "675"
+          done
+          for i in $(seq -w 1 12); do
+            printf "file 'segments/segment-%s.mp4'\\n" "$i"
+          done > segments.txt
           mkdir -p out
           ffmpeg -y -f concat -safe 0 -i segments.txt -c copy -movflags +faststart out/the-last-vote-full.mp4
 
       - name: Validate final film
         run: |
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 out/the-last-vote-full.mp4
+          set -e
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/the-last-vote-full.mp4)
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/the-last-vote-full.mp4)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/the-last-vote-full.mp4)
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/the-last-vote-full.mp4)
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/the-last-vote-full.mp4)
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+          test "$FRAMES" = "8100"
+          echo "Validated full film: ${DURATION}s, ${WIDTH}x${HEIGHT}, ${FPS}, ${FRAMES} frames"
 
       - name: Upload complete film
         uses: actions/upload-artifact@v4
