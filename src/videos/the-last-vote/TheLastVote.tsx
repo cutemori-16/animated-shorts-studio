@@ -73,7 +73,7 @@ const CharacterCards: React.FC<{ frame: number }> = ({ frame }) => {
     [],
   );
   const voting = frame >= 1800;
-  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [5, 6, 7, 8, 9] : [10, 11, 12, 13, 14, 15];
+  const visible = frame < 900 ? [0, 1, 2, 3, 4] : frame < 1800 ? [10, 11, 12, 13, 14] : [10, 11, 12, 13, 14, 15];
   const markCloseup = voting && frame >= 1950 && frame < 2070;
   return (
     <group>
