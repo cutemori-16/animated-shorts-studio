@@ -2,10 +2,12 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { LAST_VOTE_CAST } from "./cast";
 import { Pen, bodyFront, type Expr } from "./engine/toon";
+import { cardShade } from "./engine/cardshade";
 
 type ActorAsset = {
   canvas: HTMLCanvasElement;
   texture: THREE.CanvasTexture;
+  material: THREE.MeshLambertMaterial;
 };
 
 const drawActor = (
@@ -116,7 +118,14 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
-    return { canvas, texture };
+    const material = cardShade(new THREE.MeshLambertMaterial({
+      map: texture,
+      transparent: true,
+      alphaTest: 0.5,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+    return { canvas, texture, material };
   }), []);
 
   const voting = frame >= 1800;
@@ -152,6 +161,7 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
         const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
         const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
         const opacity = voting && !isMark ? THREE.MathUtils.lerp(1, 0.62, markFocus) : 1;
+        asset.material.opacity = opacity;
         const breathing = Math.sin(t * 1.1 + index) * 0.012;
         const attentiveTilt = isMark && markCloseup
           ? Math.sin((frame - 1950) / 120 * Math.PI) * 0.012
@@ -165,13 +175,7 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
             scale={[1.05 * scale, 2.1 * scale, 1]}
           >
             <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial
-              map={asset.texture}
-              transparent
-              opacity={opacity}
-              side={THREE.DoubleSide}
-              depthWrite={false}
-            />
+            <primitive object={asset.material} attach="material" />
           </mesh>
         );
       })}
