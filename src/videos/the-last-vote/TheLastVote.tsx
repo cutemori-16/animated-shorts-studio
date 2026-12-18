@@ -337,6 +337,47 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
   );
 };
 
+const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame >= 90) return null;
+  const phase = Math.min(2, Math.floor(frame / 30));
+  const local = frame % 30;
+  const fadeIn = Math.min(1, local / 6);
+  const fadeOut = Math.min(1, (30 - local) / 6);
+  const opacity = Math.max(0, Math.min(fadeIn, fadeOut));
+  const scale = 1.12 - 0.12 * fadeIn;
+  const lines = [
+    { kicker: "DECEMBER 17, 2026", headline: "ISANG ARAW.", sub: "ISANG MAHALAGANG PAGPAPASYA." },
+    { kicker: "SA SENADO", headline: "15 — 4 — 1", sub: "ANG BILANG SA HULING BOTohan." },
+    { kicker: "ISANG PANGUNGUSAP NA TUMATAK", headline: "“MY VOTE IS GUILTY.”", sub: "ANG HULING BOTO: ANG HULING HATOL." },
+  ];
+  const item = lines[phase];
+  return (
+    <AbsoluteFill style={{
+      zIndex: 20, justifyContent: "center", alignItems: "center", textAlign: "center",
+      padding: "90px 54px", pointerEvents: "none",
+      background: "linear-gradient(135deg, rgba(5,10,17,0.94), rgba(22,34,49,0.91))",
+      opacity,
+    }}>
+      <div style={{ width: "100%", transform: `scale(${scale})` }}>
+        <div style={{ color: "#d9c69f", fontFamily: "Arial, sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: 5, marginBottom: 30 }}>
+          {item.kicker}
+        </div>
+        <div style={{
+          color: "#ffffff", fontFamily: "Arial, sans-serif", fontSize: phase === 2 ? 54 : 88,
+          lineHeight: 1.02, fontWeight: 900, letterSpacing: phase === 2 ? 0 : 2,
+          textShadow: "0 8px 30px rgba(0,0,0,0.65)",
+        }}>
+          {item.headline}
+        </div>
+        <div style={{ height: 5, width: 112, background: "#d5b77a", margin: "32px auto 24px" }} />
+        <div style={{ color: "#d8dce1", fontFamily: "Arial, sans-serif", fontSize: 22, fontWeight: 600, letterSpacing: 1.5 }}>
+          {item.sub}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const THE_LAST_VOTE_FRAMES = LAST_VOTE_TOTAL_FRAMES;
 
 export const TheLastVote: React.FC = () => {
@@ -380,6 +421,7 @@ export const TheLastVote: React.FC = () => {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: "none", border: "1px solid rgba(220,205,170,0.24)" }} />
+      <OpeningHook frame={frame} />
     </AbsoluteFill>
   );
 };
