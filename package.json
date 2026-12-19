@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render:last-vote": "remotion render src/index.ts TheLastVote out/the-last-vote-90s.mp4"
+    "render:last-vote": "remotion render src/index.ts TheLastVote out/the-last-vote-45s.mp4"
   },
   "dependencies": {
     "@react-three/fiber": "^9.0.0",
