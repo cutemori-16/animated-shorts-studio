@@ -3,20 +3,20 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useThree} from "@react-three/fiber";
 
-export const IN_THIS_TOWN_FRAMES = 1200;
+export const IN_THIS_TOWN_FRAMES = 1350;
 
 /** Story camera: follows the two leads as they enter the town together. */
 const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const {camera} = useThree();
-  const push = interpolate(frame,[0,240],[0,1],clamp);
+  const push = interpolate(frame,[0,337.5],[0,1],clamp);
   if (scene === 1) {
     // Basketball sequence: tighter portrait composition, with the court filling the frame.
-    camera.position.set(0,15,64);
-    camera.lookAt(0,3.2,-9.0);
+    camera.position.set(Math.sin(frame*.012)*1.15,15+Math.sin(frame*.018)*.35,64-interpolate(frame,[0,337.5],[0,2.8],clamp));
+    camera.lookAt(Math.sin(frame*.009)*1.4,3.2,-9.0+Math.sin(frame*.014)*.65);
     (camera as import("three").PerspectiveCamera).fov = 48;
   } else {
-    camera.position.set(0,7.0-push*.25,31.5-push*1.5);
-    camera.lookAt(0,4.0,-1.0+push*.2);
+    camera.position.set(Math.sin(frame*.014)*.75,7.0-push*.45+Math.sin(frame*.025)*.12,31.5-push*2.7);
+    camera.lookAt(Math.sin(frame*.010)*1.2,4.0+Math.sin(frame*.018)*.18,-1.0+push*.7);
     (camera as import("three").PerspectiveCamera).fov = 70;
   }
   camera.updateProjectionMatrix();
@@ -283,7 +283,7 @@ const StreetBench: React.FC<{x:number;z:number}> = ({x,z}) => <group position={[
 const Snowfall: React.FC<{frame:number}> = ({frame}) => <group>
   {Array.from({length:170}).map((_,i)=>{
     const x=((i*37)%97)/97*42-21, z=((i*53)%89)/89*52-26;
-    const y=1+(((i*19)%101)/101*21+frame*.065*(.55+(i%5)*.13))%22;
+    const y=1+((((i*19)%101)/101*21-frame*.105*(.55+(i%5)*.13))%22+22)%22;
     return <mesh key={i} position={[x+Math.sin(frame*.018+i*1.7)*.32,y,z]}><sphereGeometry args={[.018+(i%4)*.009,6,6]}/><meshBasicMaterial color="#f7fbff" transparent opacity={.78}/></mesh>;
   })}
 </group>;
@@ -410,10 +410,10 @@ const StoryOverlay: React.FC<{fade:number;label:string}> = ({fade,label}) => (
 
 export const InThisTown: React.FC = () => {
   const frame=useCurrentFrame();
-  const scene = frame<300?0:frame<600?1:frame<900?2:3;
-  const localFrame = frame%300;
+  const scene = frame<338?0:frame<675?1:frame<1012?2:3;
+  const localFrame = scene===0?frame:scene===1?frame-338:scene===2?frame-675:frame-1012;
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
-  const labels = ["THE TOWN","THE GAME","THE CELEBRATION","AFTER DARK"];
+  const labels = ["A TOWN TOGETHER","THE WINTER GAME","ONE BIG CELEBRATION","LIGHTS OF HOME"];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
     <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
       <SceneWorld frame={localFrame} scene={scene}/>
@@ -425,9 +425,9 @@ export const InThisTown: React.FC = () => {
 export const InThisTownReview: React.FC = () => {
   const frame=useCurrentFrame();
   const scene=Math.min(3,Math.floor(frame/60));
-  const localFrame=(frame%60)*5;
+  const localFrame=(frame%60)*(337.5/60);
   const fadeIn=interpolate(frame%60,[0,5,54,59],[0,1,1,0],clamp);
-  const labels=["THE TOWN","THE GAME","THE CELEBRATION","AFTER DARK"];
+  const labels=["A TOWN TOGETHER","THE WINTER GAME","ONE BIG CELEBRATION","LIGHTS OF HOME"];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
     <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
       <SceneWorld frame={localFrame} scene={scene}/>
