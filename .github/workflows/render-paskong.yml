@@ -1,5 +1,12 @@
 name: Render Paskong Walang Kasama
 on:
+  push:
+    branches:
+      - production/paskong-walang-kasama
+    paths:
+      - 'src/videos/paskong-walang-kasama/**'
+      - 'src/Root.tsx'
+      - '.github/workflows/render-paskong.yml'
   workflow_dispatch:
 permissions:
   contents: read
