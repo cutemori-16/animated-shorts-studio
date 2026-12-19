@@ -1,8 +1,14 @@
-import React from "react";
+import React, {useEffect, useMemo} from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useFrame, useThree} from "@react-three/fiber";
 import * as THREE from "three";
+import {EffectComposer} from "@react-three/postprocessing";
+import {BloomEffect, ToneMappingEffect, ToneMappingMode} from "postprocessing";
+import {InkPass, noInkFallback} from "./engine/ink";
+import {LensBlur, GrainEffect} from "./engine/lensblur";
+import {GradeEffect, GRADES} from "./engine/grade";
+import {stoneHD, beamHD, roofHD, grassHD, cobbleHD} from "./engine/paint";
 import {HeroRig} from "./HeroCharacter";
 
 const lerp=(f:number,a:number,b:number,x:number,y:number)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
@@ -10,42 +16,65 @@ const lerp=(f:number,a:number,b:number,x:number,y:number)=>interpolate(f,[a,b],[
 const TownCamera:React.FC=()=>{
   const frame=useCurrentFrame();
   const {camera}=useThree();
+  const positionPath=useMemo(()=>new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,3.8,14.5),
+    new THREE.Vector3(0,5.5,11.5),
+    new THREE.Vector3(0,15,25),
+    new THREE.Vector3(-7,7,17)
+  ]),[]);
+  const targetPath=useMemo(()=>new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,2.2,6),
+    new THREE.Vector3(0,2.5,0),
+    new THREE.Vector3(0,1,-8),
+    new THREE.Vector3(-1,1.6,0)
+  ]),[]);
   useFrame(()=>{
-    const t=Math.min(1,Math.max(0,frame/360));
-    const p=new THREE.Vector3(
-      lerp(frame,0,108,0,0),
-      lerp(frame,0,108,4.2,16),
-      lerp(frame,0,108,10,22)
-    );
-    const target=new THREE.Vector3(
-      lerp(frame,0,108,0,0),
-      lerp(frame,0,108,2.3,0),
-      lerp(frame,0,108,0,-1)
-    );
-    if(frame>108){
-      p.set(lerp(frame,108,216,0,-7),lerp(frame,108,216,16,6),lerp(frame,108,216,22,15));
-      target.set(lerp(frame,108,216,0,-1),1.3,lerp(frame,108,216,-1,0));
-    }
-    if(frame>216){
-      p.set(lerp(frame,216,360,-7,-2),6,lerp(frame,216,360,15,12));
-      target.set(lerp(frame,216,360,-1,1),1.3,0);
-    }
+    const progress=THREE.MathUtils.smoothstep(frame,0,359);
+    const p=positionPath.getPointAt(progress);
+    const target=targetPath.getPointAt(progress);
+    const settle=Math.sin(progress*Math.PI);
+    p.x+=Math.sin(frame*.018)*.08*settle;
+    p.y+=Math.sin(frame*.012)*.035;
     camera.position.copy(p);
     camera.lookAt(target);
-    camera.updateProjectionMatrix();
+    if(camera instanceof THREE.PerspectiveCamera){
+      camera.fov=THREE.MathUtils.lerp(46,50,progress);
+      camera.updateProjectionMatrix();
+    }
   });
   return null;
 };
 
-const Building:React.FC<{x:number;z:number;w:number;h:number;color:string;name?:string;frame:number}> = ({x,z,w,h,color,name,frame})=>(
-  <group position={[x,0,z]}>
-    <mesh castShadow receiveShadow position={[0,h/2,0]}><boxGeometry args={[w,h,5]}/><meshStandardMaterial color={color} roughness={.9}/></mesh>
-    <mesh castShadow position={[0,h+.18,0]}><boxGeometry args={[w+.35,.36,5.25]}/><meshStandardMaterial color="#493f3b"/></mesh>
-    {[-1,1].map((s)=> <mesh key={s} position={[s*w*.25,h*.55,2.53]}><boxGeometry args={[w*.24,h*.28,.08]}/><meshStandardMaterial color="#f3c879" emissive="#d99a3f" emissiveIntensity={.16}/></mesh>)}
-    <mesh position={[0,h*.25,2.55]}><boxGeometry args={[w*.26,h*.42,.09]}/><meshStandardMaterial color="#624b3e"/></mesh>
-    {name&&<group position={[0,h+.43,2.67]}><mesh><boxGeometry args={[w*.66,.48,.08]}/><meshStandardMaterial color="#315b58"/></mesh></group>}
-  </group>
-);
+const Building:React.FC<{x:number;z:number;w:number;h:number;color:string;name?:string;frame:number}> = ({x,z,w,h,color,name})=>{
+  const wall=useMemo(()=>stoneHD("havenwood-wall-"+color,[color,"#d5c5a8","#bca98c",color]),[color]);
+  const timber=useMemo(()=>beamHD(),[]);
+  const roof=useMemo(()=>roofHD("#493f3b"),[]);
+  return <group position={[x,0,z]}>
+    <mesh castShadow receiveShadow position={[0,h/2,0]}>
+      <boxGeometry args={[w,h,5]}/>
+      <meshStandardMaterial map={wall} color={color} roughness={.94}/>
+    </mesh>
+    <mesh castShadow position={[0,h+.18,0]}>
+      <boxGeometry args={[w+.5,.38,5.3]}/>
+      <meshStandardMaterial map={timber} color="#594332" roughness={.86}/>
+    </mesh>
+    <mesh castShadow position={[0,h+.48,0]}>
+      <boxGeometry args={[w+.7,.22,5.5]}/>
+      <meshStandardMaterial map={roof} roughness={.92}/>
+    </mesh>
+    {[-1,1].map((s)=> <mesh key={s} castShadow position={[s*w*.25,h*.55,2.53]}>
+      <boxGeometry args={[w*.24,h*.28,.08]}/>
+      <meshStandardMaterial color="#d9c6a2" roughness={.3} metalness={.05} emissive="#d99a3f" emissiveIntensity={.08}/>
+    </mesh>)}
+    <mesh position={[0,h*.25,2.55]}>
+      <boxGeometry args={[w*.26,h*.42,.09]}/>
+      <meshStandardMaterial map={timber} color="#624b3e" roughness={.86}/>
+    </mesh>
+    {name&&<group position={[0,h+.43,2.67]}>
+      <mesh><boxGeometry args={[w*.66,.48,.08]}/><meshStandardMaterial color="#315b58" roughness={.72}/></mesh>
+    </group>}
+  </group>;
+};
 
 const Person:React.FC<{x:number;z:number;color:string;scale?:number;walk?:number}> = ({x,z,color,scale=1,walk=0})=>(
   <group position={[x,0,z]} scale={scale}>
@@ -60,14 +89,22 @@ const Person:React.FC<{x:number;z:number;color:string;scale?:number;walk?:number
 const HavenwoodWorld:React.FC=()=>{
   const frame=useCurrentFrame();
   const walk=frame/18;
+  const textures=useMemo(()=>({grass:grassHD(),cobble:cobbleHD()}),[]);
   return <group>
-    <ambientLight intensity={.75}/>
-    <directionalLight castShadow position={[-10,18,8]} intensity={2.1} color="#ffe0b0"/>
+    <ambientLight intensity={.62}/>
+    <directionalLight castShadow position={[-10,22,8]} intensity={2.45} color="#ffe6c7" shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-near={.5} shadow-camera-far={90} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-bias={-.00025} shadow-normalBias={.018}/>
     <hemisphereLight args={["#b9d9ed","#71835d",.7]}/>
-    <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]}><planeGeometry args={[150,150]}/><meshStandardMaterial color="#789269"/></mesh>
+    <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]}><planeGeometry args={[150,150]}/><meshStandardMaterial map={textures.grass} color="#a3b28a" roughness={1}/></mesh>
+    {/* Subtle atmospheric shafts from the morning sun */}
+    <group position={[-5,7,-9]} rotation={[0,0,-.22]}>
+      <mesh><coneGeometry args={[2.2,12,24,1,true]}/><meshBasicMaterial color="#fff0d5" transparent opacity={.045} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+    </group>
+    <group position={[8,6,-14]} rotation={[0,0,.2]}>
+      <mesh><coneGeometry args={[1.6,10,24,1,true]}/><meshBasicMaterial color="#dcecff" transparent opacity={.035} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+    </group>
     {/* Main Street roadway and sidewalks */}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,.01,0]}><planeGeometry args={[12,100]}/><meshStandardMaterial color="#55595a" roughness={1}/></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[-8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial color="#c9c4b6"/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial map={textures.cobble} color="#c9c4b6" roughness={.95}/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial color="#c9c4b6"/></mesh>
     {[-2,2].map(x=><mesh key={x} rotation={[-Math.PI/2,0,0]} position={[x,.025,0]}><planeGeometry args={[.12,100]}/><meshStandardMaterial color="#e7d9a8"/></mesh>)}
     {/* Warm shopfronts */}
@@ -87,7 +124,7 @@ const HavenwoodWorld:React.FC=()=>{
     </group>
     {/* Park corner, bench and trees */}
     <group position={[-17,0,18]}>
-      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.03,0]}><circleGeometry args={[10,32]}/><meshStandardMaterial color="#8da878"/></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.03,0]}><circleGeometry args={[10,32]}/><meshStandardMaterial map={textures.grass} color="#91a878" roughness={1}/></mesh>
       {[-7,7].map((x)=><group key={x} position={[x,0,-4]}><mesh castShadow position={[0,2,0]}><cylinderGeometry args={[.25,.38,4,8]}/><meshStandardMaterial color="#72533c"/></mesh><mesh castShadow position={[0,5,0]}><sphereGeometry args={[2.3,16,12]}/><meshStandardMaterial color="#5e8058"/></mesh></group>)}
       <mesh castShadow position={[0,.75,2]}><boxGeometry args={[3,.25,.7]}/><meshStandardMaterial color="#805c42"/></mesh>
       <mesh castShadow position={[0,1.3,1.7]}><boxGeometry args={[3,.9,.22]}/><meshStandardMaterial color="#805c42"/></mesh>
@@ -105,6 +142,10 @@ const HavenwoodWorld:React.FC=()=>{
     <group position={[0,0,6]} scale={1.05}>
       <HeroRig frame={frame} turntable={false}/>
     </group>
+    {/* Fine drifting dust motes in the morning light */}
+    {Array.from({length:34},(_,i)=><mesh key={"mote"+i} position={[Math.sin(i*12.989+frame*.006)*13,1.2+(i%7)*.62,Math.cos(i*7.31+frame*.004)*18-5]}>
+      <sphereGeometry args={[.025+(i%3)*.009,6,6]}/><meshBasicMaterial color="#fff0cf" transparent opacity={.18} depthWrite={false}/>
+    </mesh>)}
     {/* A few parked cars */}
     {[-1,1].map((s,i)=><group key={s} position={[s*5.5,.55,12+i*7]}><mesh castShadow><boxGeometry args={[2.2,.8,3.8]}/><meshStandardMaterial color={i===0?"#66869a":"#b66d59"}/></mesh><mesh position={[0,.48,-.2]}><boxGeometry args={[1.65,.65,1.8]}/><meshStandardMaterial color="#a9c4cc" metalness={.1} roughness={.25}/></mesh></group>)}
     {/* Distant street lamps */}
@@ -112,12 +153,44 @@ const HavenwoodWorld:React.FC=()=>{
   </group>;
 };
 
+const HavenwoodScene:React.FC<{frame:number}> = ({frame})=>{
+  const {scene,camera}=useThree();
+  const fx=useMemo(()=>{
+    const ink=new InkPass(scene,camera as THREE.PerspectiveCamera,{strength:.58,widthNear:3.2,widthFar:1.9,creaseScale:.72,farOpacity:.72,fadeNear:75,fadeFar:180});
+    const lens=new LensBlur({maxCoC:10,nearScale:1.05});
+    const bloom=new BloomEffect({intensity:.20,luminanceThreshold:.88,luminanceSmoothing:.18,mipmapBlur:true});
+    const tone=new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL});
+    const grade=new GradeEffect(GRADES.day,.30);
+    const grain=new GrainEffect({amount:.006,cellPx:1.5});
+    return {ink,lens,bloom,tone,grade,grain};
+  },[camera,scene]);
+  useEffect(()=>()=>{fx.ink.dispose();fx.lens.dispose();fx.bloom.dispose();fx.tone.dispose();fx.grade.dispose();fx.grain.dispose();},[fx]);
+  fx.grain.seed=frame;
+  fx.lens.focus=9.5;
+  fx.lens.cInf=1.2;
+  noInkFallback(scene);
+  return <>
+    <color attach="background" args={["#b8c9c8"]}/>
+    <fog attach="fog" args={["#b8c9c8",28,105]}/>
+    <HavenwoodWorld/>
+    <EffectComposer multisampling={4}>
+      <primitive object={fx.ink} dispose={null}/>
+      <primitive object={fx.lens.pre} dispose={null}/>
+      <primitive object={fx.lens.main} dispose={null}/>
+      <primitive object={fx.bloom} dispose={null}/>
+      <primitive object={fx.tone} dispose={null}/>
+      <primitive object={fx.grade} dispose={null}/>
+      <primitive object={fx.grain} dispose={null}/>
+    </EffectComposer>
+  </>;
+};
+
 export const HavenwoodFilmPreview:React.FC=()=>{
   const frame=useCurrentFrame();
   return <AbsoluteFill style={{background:"#b8c6c4"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,4.2,10],fov:60}} shadows>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,3.8,14.5],fov:46,near:.1,far:180}} shadows gl={{antialias:true,powerPreference:"high-performance"}}>
       <TownCamera/>
-      <HavenwoodWorld/>
+      <HavenwoodScene frame={frame}/>
     </ThreeCanvas>
     <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",paddingBottom:210,pointerEvents:"none"}}>
       <div style={{fontFamily:"Arial,sans-serif",fontWeight:800,letterSpacing:2,color:"white",fontSize:42,textShadow:"0 2px 7px rgba(0,0,0,.85)"}}>
