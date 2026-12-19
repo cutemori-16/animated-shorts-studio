@@ -1,0 +1,26 @@
+name: Validate Production Opening Redesign
+
+on:
+  push:
+    branches:
+      - production/first-30s-redesign
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: TypeScript validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out production branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check source
+        run: npx tsc --noEmit
