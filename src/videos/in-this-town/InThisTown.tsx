@@ -6,20 +6,60 @@ import {useThree} from "@react-three/fiber";
 // Four connected story chapters, paced across a complete 45-second short at 30 fps.
 export const IN_THIS_TOWN_FRAMES = 1350;
 
-/** Story camera: follows the two leads as they enter the town together. */
+/** Cinematic story camera: each chapter has a distinct, eased camera move. */
 const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const {camera} = useThree();
-  const push = interpolate(frame,[0,337.5],[0,1],clamp);
-  if (scene === 1) {
-    // Basketball sequence: tighter portrait composition, with the court filling the frame.
-    camera.position.set(Math.sin(frame*.022)*1.1,13.5+Math.sin(frame*.04)*.45,31.5-interpolate(frame,[0,337.5],[0,2.2],clamp));
-    camera.lookAt(Math.sin(frame*.018)*.8,1.8,-9.0+Math.sin(frame*.03)*.55);
-    (camera as import("three").PerspectiveCamera).fov = 62;
+  const smooth = (value:number) => {
+    const t = Math.max(0,Math.min(1,value));
+    return t*t*(3-2*t);
+  };
+  const move = (from:number,to:number,start:number,end:number) =>
+    interpolate(smooth((frame-start)/(end-start)),[0,1],[from,to],clamp);
+  let x=0, y=7, z=31.5, tx=0, ty=3.2, tz=-2, fov=70;
+
+  if (scene===0) {
+    // Opening: begin as an establishing wide shot, then glide forward and gently arc
+    // toward the two leads as the town architecture reveals itself behind them.
+    x=move(-2.8,1.0,0,337.5);
+    y=move(8.8,6.1,0,337.5)+Math.sin(frame/337.5*Math.PI)*.16;
+    z=move(35.5,27.0,0,337.5);
+    tx=move(-.6,.4,0,337.5);
+    ty=move(3.5,3.0,0,337.5);
+    tz=move(-3.0,-1.0,0,337.5);
+    fov=move(74,64,0,337.5);
+  } else if (scene===1) {
+    // Basketball: lower, lateral tracking move with a controlled push toward the play.
+    x=move(-7.0,6.2,0,337.5)+Math.sin(frame/337.5*Math.PI)*.45;
+    y=move(10.2,8.0,0,337.5);
+    z=move(29.5,25.5,0,337.5);
+    tx=move(-1.8,1.8,0,337.5);
+    ty=move(2.0,2.3,0,337.5);
+    tz=move(-8.0,-7.0,0,337.5);
+    fov=move(66,58,0,337.5);
+  } else if (scene===2) {
+    // Celebration: sweep in from a three-quarter angle, then rise slightly to reveal
+    // the stage, decorations and crowd as one composed event shot.
+    x=move(7.5,-3.8,0,337.5);
+    y=move(6.8,10.0,0,337.5);
+    z=move(30.5,26.5,0,337.5);
+    tx=move(1.8,0,0,337.5);
+    ty=move(2.4,3.7,0,337.5);
+    tz=move(-5.5,-6.5,0,337.5);
+    fov=move(72,62,0,337.5);
   } else {
-    camera.position.set(Math.sin(frame*.014)*.75,7.0-push*.45+Math.sin(frame*.025)*.12,31.5-push*2.7);
-    camera.lookAt(Math.sin(frame*.010)*1.2,4.0+Math.sin(frame*.018)*.18,-1.0+push*.7);
-    (camera as import("three").PerspectiveCamera).fov = 70;
+    // Closing: a slow, stable pull-back and crane-up gives the town a warm final reveal.
+    x=move(-1.0,1.8,0,337.5);
+    y=move(6.2,10.2,0,337.5);
+    z=move(27.0,36.5,0,337.5);
+    tx=move(0,.2,0,337.5);
+    ty=move(3.0,3.8,0,337.5);
+    tz=move(-1.0,-3.0,0,337.5);
+    fov=move(66,74,0,337.5);
   }
+
+  camera.position.set(x,y,z);
+  camera.lookAt(tx,ty,tz);
+  (camera as import("three").PerspectiveCamera).fov=fov;
   camera.updateProjectionMatrix();
   return null;
 };
