@@ -244,7 +244,7 @@ const OpeningRain: React.FC<{ frame: number }> = ({ frame }) => (
       );
     })}
   </group>
-};
+);
 
 const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
   const drift = Math.sin(frame * 0.012) * 0.018;
