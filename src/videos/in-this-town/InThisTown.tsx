@@ -7,26 +7,46 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
 const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
-  const walk = Math.sin(frame * 0.13) * 0.22;
-  const bob = Math.abs(Math.sin(frame * 0.13)) * 0.08;
+  // Classic Roblox R6 proportions: one block torso, square head, and four
+  // independently pivoting limbs, with the face on the front of the head.
+  const stride = Math.sin(frame * 0.105) * 0.42;
+  const bob = Math.abs(Math.sin(frame * 0.105)) * 0.055;
+  const skin = color;
   return <group position={[x,0,0]} scale={scale}>
-    <group position={[0, bob + 1.15, 0]} rotation={[0,0,hero ? Math.sin(frame*.035)*.035 : 0]}>
-      <mesh castShadow position={[0,0,0]}><boxGeometry args={[.82,.88,.62]}/><meshStandardMaterial color={color} roughness={.58}/></mesh>
-      <mesh castShadow position={[0,.55,0]}><boxGeometry args={[.86,.8,.72]} /><meshStandardMaterial color="#ffd9ad" roughness={.65}/></mesh>
-      <mesh castShadow position={[0,.96,-.015]}><boxGeometry args={[.88,.24,.75]}/><meshStandardMaterial color={hair} roughness={.8}/></mesh>
-      <mesh castShadow position={[-.23,.61,.37]}><sphereGeometry args={[.055,12,12]}/><meshStandardMaterial color="#29242b"/></mesh>
-      <mesh castShadow position={[.23,.61,.37]}><sphereGeometry args={[.055,12,12]}/><meshStandardMaterial color="#29242b"/></mesh>
-      <mesh position={[0,.4,.374]}><boxGeometry args={[.22,.045,.025]}/><meshStandardMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
-      <mesh castShadow position={[-.52,-.03,0]} rotation={[0,0,walk]}><boxGeometry args={[.22,.78,.28]}/><meshStandardMaterial color={shirt}/></mesh>
-      <mesh castShadow position={[.52,-.03,0]} rotation={[0,0,-walk]}><boxGeometry args={[.22,.78,.28]}/><meshStandardMaterial color={shirt}/></mesh>
+    <group position={[0,bob,0]} rotation={[0,hero ? Math.sin(frame*.025)*.045 : 0,0]}>
+      {/* legs pivot at the hips */}
+      <group position={[-.255,1.05,0]} rotation={[stride,0,0]}>
+        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color="#263b58" roughness={.82}/></mesh>
+        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color="#f3f0e9" roughness={.72}/></mesh>
+      </group>
+      <group position={[.255,1.05,0]} rotation={[-stride,0,0]}>
+        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color="#263b58" roughness={.82}/></mesh>
+        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color="#f3f0e9" roughness={.72}/></mesh>
+      </group>
+      {/* classic square torso */}
+      <mesh castShadow position={[0,1.72,0]}><boxGeometry args={[1.02,1.18,.54]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+      {/* arms rotate from shoulder pivots */}
+      <group position={[-.76,2.18,0]} rotation={[0,0,Math.sin(frame*.105)*.34]}>
+        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+      </group>
+      <group position={[.76,2.18,0]} rotation={[0,0,-Math.sin(frame*.105)*.34]}>
+        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+      </group>
+      {/* square Roblox head and recognizable face */}
+      <group position={[0,2.72,0]}>
+        <mesh castShadow><boxGeometry args={[.94,.94,.9]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+        <mesh castShadow position={[0,.47,-.015]}><boxGeometry args={[.98,.18,.94]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+        <mesh castShadow position={[-.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+        <mesh castShadow position={[.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+        <mesh position={[-.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+        <mesh position={[.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+        <mesh position={[0,-.19,.46]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
+      </group>
     </group>
-    <mesh castShadow position={[-.2,.35,0]} rotation={[walk,0,0]}><boxGeometry args={[.27,.72,.32]}/><meshStandardMaterial color="#263b58"/></mesh>
-    <mesh castShadow position={[.2,.35,0]} rotation={[-walk,0,0]}><boxGeometry args={[.27,.72,.32]}/><meshStandardMaterial color="#263b58"/></mesh>
-    <mesh castShadow position={[-.2,-.04,.1]}><boxGeometry args={[.34,.16,.48]}/><meshStandardMaterial color="#f5f0e8"/></mesh>
-    <mesh castShadow position={[.2,-.04,.1]}><boxGeometry args={[.34,.16,.48]}/><meshStandardMaterial color="#f5f0e8"/></mesh>
   </group>;
 };
-
 const Palm: React.FC<{x:number;z:number;scale?:number}> = ({x,z,scale=1}) => <group position={[x,0,z]} scale={scale}>
   <mesh castShadow position={[0,1.55,0]} rotation={[0,0,-.06]}><cylinderGeometry args={[.13,.2,3.1,8]}/><meshStandardMaterial color="#80553a"/></mesh>
   {Array.from({length:7}).map((_,i)=><mesh key={i} castShadow position={[Math.cos(i*Math.PI*2/7)*.7,3.03+Math.sin(i*2.4)*.15,Math.sin(i*Math.PI*2/7)*.7]} rotation={[0,0,Math.cos(i*2.1)*.35]}><boxGeometry args={[1.45,.08,.24]}/><meshStandardMaterial color={i%2?"#277e55":"#39945d"}/></mesh>)}
