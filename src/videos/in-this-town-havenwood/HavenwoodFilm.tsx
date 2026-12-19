@@ -59,10 +59,27 @@ const Building:React.FC<{x:number;z:number;w:number;h:number;color:string;name?:
       <boxGeometry args={[w+.5,.38,5.3]}/>
       <meshStandardMaterial map={timber} color="#594332" roughness={.86}/>
     </mesh>
+    <mesh castShadow position={[0,.14,0]} receiveShadow>
+      <boxGeometry args={[w+.38,.28,5.35]}/>
+      <meshStandardMaterial color="#796957" roughness={1}/>
+    </mesh>
     <mesh castShadow position={[0,h+.48,0]}>
       <boxGeometry args={[w+.7,.22,5.5]}/>
       <meshStandardMaterial map={roof} roughness={.92}/>
     </mesh>
+    {/* Pitched roof planes, ridge cap and exposed corner timbers give each shop a crafted silhouette. */}
+    {[-1,1].map(s=><mesh key={"roof-slope"+s} castShadow position={[s*w*.235,h+.72,0]} rotation={[0,0,-s*.38]}>
+      <boxGeometry args={[w*.56,.18,5.72]}/>
+      <meshStandardMaterial map={roof} color="#51433b" roughness={.94}/>
+    </mesh>)}
+    <mesh castShadow position={[0,h+.91,0]}>
+      <boxGeometry args={[.2,.18,5.82]}/>
+      <meshStandardMaterial map={timber} color="#4b3930" roughness={.9}/>
+    </mesh>
+    {[-1,1].map(s=><mesh key={"corner"+s} castShadow position={[s*(w/2-.16),h*.5,2.57]}>
+      <boxGeometry args={[.24,h,.2]}/>
+      <meshStandardMaterial map={timber} color="#604735" roughness={.9}/>
+    </mesh>)}
     {/* Deep-set shop windows, timber mullions and a projecting awning add facade depth. */}
     {[-1,1].map((s)=><group key={"window"+s} position={[s*w*.27,h*.53,2.57]}>
       <mesh castShadow><boxGeometry args={[w*.29,h*.31,.12]}/><meshStandardMaterial color="#493f37" roughness={.88}/></mesh>
@@ -137,11 +154,34 @@ const HavenwoodWorld:React.FC=()=>{
     <mesh position={[-28,3,-28]} scale={[18,7,9]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#718d68"/></mesh>
     <mesh position={[27,4,-33]} scale={[20,9,10]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#849b73"/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.03,-43]}><planeGeometry args={[22,70]}/><meshStandardMaterial color="#6097a3" roughness={.28}/></mesh>
-    {/* Elevated community shelter visible on the hill */}
-    <group position={[2,9,-38]}>
-      <mesh castShadow position={[0,2,0]}><boxGeometry args={[10,4,7]}/><meshStandardMaterial color="#e7d7bd"/></mesh>
-      <mesh position={[0,4.2,0]}><coneGeometry args={[6,.9,4]}/><meshStandardMaterial color="#7c6554"/></mesh>
-      <mesh position={[0,2,3.56]}><boxGeometry args={[2.4,2.5,.08]}/><meshStandardMaterial color="#e6b968" emissive="#c58c40" emissiveIntensity={.2}/></mesh>
+    {/* Hillside community shelter: the raised site, retaining plinth, piers and access stair visibly connect it to the terrain. */}
+    <group position={[2,0,-38]}>
+      <mesh castShadow receiveShadow position={[0,4.0,0]} scale={[11,4.1,9]}>
+        <sphereGeometry args={[1,32,20]}/><meshStandardMaterial color="#718d68" roughness={1}/>
+      </mesh>
+      <mesh castShadow receiveShadow position={[0,8.05,0]}>
+        <boxGeometry args={[12,.55,9]}/><meshStandardMaterial color="#a99c85" roughness={.95}/>
+      </mesh>
+      {[-4.8,4.8].map(x=>[-3.2,3.2].map(z=><mesh key={"pier"+x+"-"+z} castShadow position={[x,6.65,z]}>
+        <boxGeometry args={[.48,2.25,.48]}/><meshStandardMaterial color="#8b7965" roughness={.95}/>
+      </mesh>))}
+      <mesh castShadow receiveShadow position={[0,10.15,0]}>
+        <boxGeometry args={[10.2,3.65,7]}/><meshStandardMaterial color="#e7d7bd" roughness={.9}/>
+      </mesh>
+      {[-3.2,3.2].map(x=><mesh key={"shelter-post"+x} castShadow position={[x,10.1,3.56]}>
+        <boxGeometry args={[.24,3.5,.24]}/><meshStandardMaterial map={timber} color="#654b39" roughness={.9}/>
+      </mesh>)}
+      <mesh castShadow position={[0,12.15,0]} rotation={[0,0,0]}>
+        <coneGeometry args={[6,.95,4]}/><meshStandardMaterial color="#665246" roughness={.95}/>
+      </mesh>
+      <mesh castShadow position={[0,10.15,3.58]}>
+        <boxGeometry args={[2.4,2.5,.08]}/><meshStandardMaterial color="#e6b968" emissive="#c58c40" emissiveIntensity={.2}/>
+      </mesh>
+      <group position={[0,8.45,5.2]}>
+        {Array.from({length:7},(_,i)=><mesh key={"step"+i} castShadow position={[0,0,-i*.48]}>
+          <boxGeometry args={[3.2,.18,.48]}/><meshStandardMaterial color="#b9aa91" roughness={1}/>
+        </mesh>)}
+      </group>
     </group>
     {/* Park corner, bench and trees */}
     <group position={[-17,0,18]}>
