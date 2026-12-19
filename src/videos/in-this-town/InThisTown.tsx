@@ -9,11 +9,11 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const OrbitCamera: React.FC<{frame:number}> = ({frame}) => {
   const {camera} = useThree();
   const angle = (frame / 240) * Math.PI * 2;
-  const radius = 19;
+  const radius = 16;
   const targetX = 0;
-  const targetY = 3.35;
+  const targetY = 4.25;
   const targetZ = -1.15;
-  camera.position.set(targetX + Math.sin(angle) * radius, 5.35, targetZ + Math.cos(angle) * radius);
+  camera.position.set(targetX + Math.sin(angle) * radius, 5.8, targetZ + Math.cos(angle) * radius);
   camera.lookAt(targetX, targetY, targetZ);
   return null;
 };
@@ -115,14 +115,22 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
   const accent = ["#2c5b65","#80516a","#456c83"][variant%3];
   const glass = night ? "#f7c96a" : "#a5dce5";
   const warmGlow = night ? 1.0 : .16;
-  return <group position={[x,0,z]} scale={[1.22,1.5,1.22]}>
+  return <group position={[x,0,z]} scale={[1.48,1.78,1.48]}>
     {/* Two-storey masonry shell, stepped parapet and deep cornice */}
     <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.94}/></mesh>
     {/* Fine masonry courses and stone belt moulding add scale to the facade. */}
     {[.62,3.08,4.72].map((yy,i)=><mesh key={i} position={[0,yy,.738]}><boxGeometry args={[4.48,.035,.035]}/><meshStandardMaterial color={i===1?"#b89b7b":"#f1dfc2"} roughness={.9}/></mesh>)}
     {[-1.72,-.58,.58,1.72].map((xx,i)=><mesh key={i} position={[xx,2.78,.739]}><boxGeometry args={[.025,1.15,.035]}/><meshStandardMaterial color="#c5a985" roughness={.95}/></mesh>)}
     <mesh castShadow position={[0,5.18,.02]}><boxGeometry args={[4.92,.24,1.62]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
-    <mesh castShadow position={[0,5.38,-.10]}><boxGeometry args={[4.55,.22,1.25]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
+    <mesh castShadow receiveShadow position={[0,5.38,-.10]}><boxGeometry args={[4.55,.22,1.25]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
+    {/* Taller stepped roofline and corner towers give each shop a stronger town silhouette. */}
+    <mesh castShadow receiveShadow position={[0,5.72,-.02]}><boxGeometry args={[2.35,.48,1.72]}/><meshStandardMaterial color={accent} roughness={.78}/></mesh>
+    <mesh castShadow position={[0,6.02,-.02]}><boxGeometry args={[1.72,.20,1.38]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
+    {[-2.02,2.02].map((tx,i)=><group key={"roof-tower-"+i} position={[tx,5.78,-.02]}>
+      <mesh castShadow><boxGeometry args={[.58,.82,1.52]}/><meshStandardMaterial color={accent} roughness={.78}/></mesh>
+      <mesh castShadow position={[0,.48,0]}><boxGeometry args={[.78,.14,1.70]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
+      <mesh castShadow position={[0,.66,0]}><coneGeometry args={[.48,.48,4]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
+    </group>)}
     <mesh position={[0,4.95,.76]}><boxGeometry args={[4.55,.10,.08]}/><meshStandardMaterial color="#f7e8c8"/></mesh>
     {/* Upper windows with surrounds, mullions, lintels and projecting sills */}
     {[-1.35,0,1.35].map((wx,i)=><group key={i} position={[wx,3.95,.755]}>
@@ -160,6 +168,30 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
     {[-2.20,2.20].map(px=><mesh key={px} position={[px,4.1,.78]}><boxGeometry args={[.16,1.55,.14]}/><meshStandardMaterial color="#f5e5c8"/></mesh>)}
   </group>;
 };
+
+
+/** Small stylized birds circling overhead so they remain visible throughout the 360° orbit. */
+const Bird: React.FC<{frame:number;phase:number;radius:number;height:number}> = ({frame,phase,radius,height}) => {
+  const angle = frame/240*Math.PI*2 + phase;
+  const flap = Math.sin(frame*.32 + phase)*.62;
+  const x = Math.cos(angle)*radius;
+  const z = Math.sin(angle)*radius;
+  return <group position={[x,height+Math.sin(frame*.045+phase)*.22,z]} rotation={[0,-angle+Math.PI/2,0]}>
+    <mesh><sphereGeometry args={[.105,.0+10,8]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
+    <group position={[-.04,.025,0]} rotation={[0,0,flap]}>
+      <mesh position={[-.24,0,0]} rotation={[0,0,.10]}><boxGeometry args={[.52,.045,.13]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
+    </group>
+    <group position={[.04,.025,0]} rotation={[0,0,-flap]}>
+      <mesh position={[.24,0,0]} rotation={[0,0,-.10]}><boxGeometry args={[.52,.045,.13]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
+    </group>
+    <mesh position={[0,-.015,.12]} rotation={[Math.PI/2,0,0]}><coneGeometry args={[.07,.22,5]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
+  </group>;
+};
+const BirdFlock: React.FC<{frame:number}> = ({frame}) => <group>
+  <Bird frame={frame} phase={0} radius={11.5} height={9.4}/>
+  <Bird frame={frame} phase={2.1} radius={10.2} height={8.5}/>
+  <Bird frame={frame} phase={4.2} radius={12.6} height={10.2}/>
+</group>;
 
 const StreetLamp: React.FC<{x:number;z:number;night:boolean}> = ({x,z,night}) => <group position={[x,0,z]}>
   <mesh castShadow position={[0,1.75,0]}><cylinderGeometry args={[.075,.12,3.5,10]}/><meshStandardMaterial color="#303c4a" metalness={.55} roughness={.38}/></mesh>
@@ -209,8 +241,9 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       })}
       {scene===3 && Array.from({length:18}).map((_,i)=><mesh key={"star-"+i} position={[(i%6-2.5)*2.25,7.3+Math.floor(i/6)*1.25,-.05]}><sphereGeometry args={[.035+(i%3)*.012,8,8]}/><meshBasicMaterial color="#fff4d6"/></mesh>)}
     </group>
-    <ambientLight intensity={night ? 0.42 : 0.95}/>
-    <directionalLight castShadow position={[-5,10,7]} intensity={night ? 1.15 : 1.85} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
+    <BirdFlock frame={frame}/>
+    <ambientLight intensity={night ? 0.42 : 0.82}/>
+    <directionalLight castShadow position={[-7,13,8]} intensity={night ? 1.35 : 2.0} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-0.00018} shadow-normalBias={0.025}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
@@ -241,7 +274,7 @@ export const InThisTown: React.FC = () => {
   const zoom = interpolate(localFrame,[0,300],[1,1.1],clamp);
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,5.35,17.85],fov:52}} shadows>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,5.8,14.85],fov:48}} shadows>
       <SceneWorld frame={frame} scene={scene}/>
     </ThreeCanvas>
     <AbsoluteFill style={{opacity:fade, transform:`scale(${zoom})`, pointerEvents:"none"}}>
