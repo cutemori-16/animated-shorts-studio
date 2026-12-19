@@ -104,6 +104,148 @@ const PublicHall: React.FC<{ chamber: boolean }> = ({ chamber }) => (
   </group>
 );
 
+
+const SenateExterior: React.FC<{ frame: number }> = ({ frame }) => {
+  const approach = THREE.MathUtils.smoothstep(frame, 0, 420);
+  const doorGlow = 0.22 + Math.sin(frame * 0.045) * 0.035;
+  const pediment = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-6.2, 0);
+    shape.lineTo(0, 2.35);
+    shape.lineTo(6.2, 0);
+    shape.closePath();
+    return new THREE.ShapeGeometry(shape);
+  }, []);
+  return (
+    <group>
+      <ColumnFacade width={12.2} height={5.7} depth={1.55} color="#777064" count={8} />
+      <mesh geometry={pediment} position={[0, 5.55, -3.0]}>
+        <meshStandardMaterial color="#c6b99f" roughness={0.88} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 5.62, -2.91]}>
+        <boxGeometry args={[12.7, 0.2, 1.95]} />
+        <meshStandardMaterial color="#d3c3a4" roughness={0.78} />
+      </mesh>
+      <mesh position={[0, 2.45, -2.92]}>
+        <boxGeometry args={[2.5, 2.65, 0.16]} />
+        <meshStandardMaterial color="#302f31" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 2.45, -2.81]}>
+        <boxGeometry args={[2.25, 2.42, 0.04]} />
+        <meshStandardMaterial color="#705c49" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 3.15, -2.77]}>
+        <boxGeometry args={[0.055, 1.8, 0.03]} />
+        <meshBasicMaterial color="#c9b48c" />
+      </mesh>
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={"senate-window-" + i} position={[-4.65 + i * 1.86, 3.2, -2.83]}>
+          <boxGeometry args={[0.72, 1.28, 0.06]} />
+          <meshStandardMaterial color="#303e4a" emissive="#b58c58" emissiveIntensity={doorGlow} roughness={0.45} />
+        </mesh>
+      ))}
+      {Array.from({ length: 5 }, (_, i) => (
+        <mesh key={"senate-step-" + i} position={[0, 0.12 + i * 0.18, 2.35 - i * 0.56]}>
+          <boxGeometry args={[10.2 - i * 0.68, 0.24, 0.62]} />
+          <meshStandardMaterial color={i % 2 ? "#918675" : "#b4a68e"} roughness={0.94} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.05, 3.2]}>
+        <boxGeometry args={[13.2, 0.1, 1.0]} />
+        <meshStandardMaterial color="#4c555a" roughness={0.96} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={"senate-lamp-" + side} position={[side * 6.2, 0, 1.4]}>
+          <mesh position={[0, 1.5, 0]}>
+            <cylinderGeometry args={[0.055, 0.09, 2.8, 8]} />
+            <meshStandardMaterial color="#343b40" metalness={0.55} roughness={0.42} />
+          </mesh>
+          <mesh position={[0, 2.98, 0]}>
+            <sphereGeometry args={[0.22, 10, 8]} />
+            <meshBasicMaterial color="#f0d8a9" />
+          </mesh>
+          <pointLight position={[0, 2.8, 0]} intensity={0.45 + approach * 0.25} color="#e7c994" distance={5} />
+        </group>
+      ))}
+    </group>
+  );
+};
+
+const SupremeCourtExterior: React.FC<{ frame: number }> = ({ frame }) => {
+  const approach = THREE.MathUtils.smoothstep(frame - 450, 0, 440);
+  return (
+    <group>
+      <ColumnFacade width={12.4} height={5.35} depth={1.5} color="#c0b49c" count={8} />
+      <mesh position={[0, 6.45, -3.8]} scale={[3.25, 1.45, 2.1]}>
+        <sphereGeometry args={[1, 32, 20]} />
+        <meshStandardMaterial color="#a89c86" roughness={0.86} />
+      </mesh>
+      <mesh position={[0, 7.55, -3.8]}>
+        <cylinderGeometry args={[0.32, 0.5, 0.42, 12]} />
+        <meshStandardMaterial color="#bcae93" roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 5.48, -3.0]}>
+        <boxGeometry args={[13.1, 0.22, 2.0]} />
+        <meshStandardMaterial color="#d7c9ae" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 2.35, -2.88]}>
+        <boxGeometry args={[2.1, 2.5, 0.14]} />
+        <meshStandardMaterial color="#35414a" roughness={0.68} />
+      </mesh>
+      {Array.from({ length: 5 }, (_, i) => (
+        <mesh key={"court-step-" + i} position={[0, 0.11 + i * 0.19, 2.25 - i * 0.58]}>
+          <boxGeometry args={[10.8 - i * 0.7, 0.22, 0.66]} />
+          <meshStandardMaterial color={i % 2 ? "#a99c85" : "#d1c4ac"} roughness={0.92} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.02, 3.25]}>
+        <boxGeometry args={[13.6, 0.08, 1.1]} />
+        <meshStandardMaterial color="#626d70" roughness={0.95} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={"court-wing-" + side} position={[side * 6.7, 2.0, -3.7]}>
+          <mesh>
+            <boxGeometry args={[1.15, 4.0, 1.8]} />
+            <meshStandardMaterial color="#9d927e" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0, 0.94]}>
+            <boxGeometry args={[0.72, 2.2, 0.04]} />
+            <meshStandardMaterial color="#43505b" emissive="#9b8058" emissiveIntensity={0.12 + approach * 0.12} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
+
+const OpeningRain: React.FC<{ frame: number }> = ({ frame }) => (
+  <group>
+    {Array.from({ length: 112 }, (_, i) => {
+      const x = ((i * 173) % 1800) / 100 - 9;
+      const z = -7 + ((i * 67) % 1500) / 100;
+      const speed = 0.13 + (i % 5) * 0.035;
+      const y = 8.2 - ((i * 0.71 + frame * speed) % 9.2);
+      const length = 0.32 + (i % 4) * 0.11;
+      return (
+        <mesh key={"rain-" + i} position={[x - frame * 0.002, y, z]} rotation={[0, 0, -0.22]}>
+          <boxGeometry args={[0.018 + (i % 3) * 0.004, length, 0.018]} />
+          <meshBasicMaterial color="#dce5e8" transparent opacity={0.16 + (i % 4) * 0.045} />
+        </mesh>
+      );
+    })}
+    {Array.from({ length: 8 }, (_, i) => {
+      const phase = (frame * 0.08 + i * 0.73) % 1;
+      const radius = 0.12 + phase * 0.58;
+      return (
+        <mesh key={"puddle-ripple-" + i} position={[-4.2 + i * 1.2, 0.018, 2.2 + (i % 3) * 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[radius, 0.012, 5, 28]} />
+          <meshBasicMaterial color="#dbe2df" transparent opacity={0.3 * (1 - phase)} />
+        </mesh>
+      );
+    })}
+  </group>
+);
+
 const SenateChamberSet: React.FC<{ frame: number }> = ({ frame }) => {
   const drift = Math.sin(frame * 0.012) * 0.018;
   const surfaces = useMemo(() => {
@@ -426,7 +568,6 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const palette = paletteForBeat(beatId);
   const chamber = ["04", "05"].includes(beatId);
   const city = beatId === "01" || beatId === "06";
-  const facade = beatId === "02" || beatId === "03";
   const article = beatId === "04";
   const vote = beatId === "05";
   const judgment = beatId === "06";
@@ -444,14 +585,34 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   }, [chamber]);
   const voteLocal = frame - 1800;
   const closeup = vote ? Math.max(0, Math.min(1, (voteLocal - 150) / 24, (225 - voteLocal) / 24)) : 0;
-  const cameraPosition = new THREE.Vector3(
-    vote ? Math.sin(t * 0.12) * (0.28 - closeup * 0.2) : Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
-    city ? 3.55 : chamber ? 2.65 : 3.0 - closeup * 0.28,
-    (city ? 14.2 : vote ? 10.2 - closeup * 1.2 : chamber ? 13.8 : 10.4) - pushIn,
-  );
+  const opening01 = beatId === "01";
+  const opening02 = beatId === "02";
+  const openingLocal = opening01 ? frame : opening02 ? frame - 450 : 0;
+  const openingProgress = THREE.MathUtils.smoothstep(openingLocal, 0, 449);
+  const cameraPosition = opening01
+    ? new THREE.Vector3(
+        THREE.MathUtils.lerp(-3.1, 0.25, openingProgress) + Math.sin(t * 0.32) * 0.12,
+        THREE.MathUtils.lerp(5.15, 2.75, openingProgress),
+        THREE.MathUtils.lerp(17.5, 10.4, openingProgress),
+      )
+    : opening02
+      ? new THREE.Vector3(
+          THREE.MathUtils.lerp(2.6, -0.35, openingProgress) + Math.sin(t * 0.24) * 0.08,
+          THREE.MathUtils.lerp(3.7, 2.35, openingProgress),
+          THREE.MathUtils.lerp(15.4, 10.8, openingProgress),
+        )
+      : new THREE.Vector3(
+          vote ? Math.sin(t * 0.12) * (0.28 - closeup * 0.2) : Math.sin(t * 0.24) * (city ? 1.1 : 0.62),
+          city ? 3.55 : chamber ? 2.65 : 3.0 - closeup * 0.28,
+          (city ? 14.2 : vote ? 10.2 - closeup * 1.2 : chamber ? 13.8 : 10.4) - pushIn,
+        );
   camera.position.copy(cameraPosition);
-  (camera as THREE.PerspectiveCamera).fov = vote ? 42 - closeup * 4 : chamber ? 50 : beatId === "02" ? 36 : 39;
-  camera.lookAt(target);
+  (camera as THREE.PerspectiveCamera).fov = opening01
+    ? THREE.MathUtils.lerp(48, 37, openingProgress)
+    : opening02
+      ? THREE.MathUtils.lerp(43, 35, openingProgress)
+      : vote ? 42 - closeup * 4 : chamber ? 50 : 39;
+  camera.lookAt(opening01 ? new THREE.Vector3(0, 2.15, -2.4) : opening02 ? new THREE.Vector3(0, 2.1, -2.9) : target);
   camera.updateProjectionMatrix();
 
   return (
@@ -507,7 +668,10 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
         </group>
       )}
 
-      {facade && <PublicHall chamber={false} />}
+      {beatId === "01" && <SenateExterior frame={frame} />}
+      {beatId === "02" && <SupremeCourtExterior frame={frame} />}
+      {beatId === "01" && <OpeningRain frame={frame} />}
+      {beatId === "03" && <PublicHall chamber={false} />}
       {chamber && <PublicHall chamber />}
       {chamber && <SenateChamberSet frame={frame} />}
       {article && <ArticlePanels />}
@@ -517,22 +681,6 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       {judgment && frame >= 2250 && <ClosingCelebration frame={frame} />}
       <ArchitecturalFinish beatId={beatId} />
       <AtmosphericDust frame={frame} />
-      {beatId === "02" && (
-        <group position={[0, 0, -2]}>
-          <mesh position={[-2.8, 1.0, 0]}>
-            <boxGeometry args={[3.0, 2.0, 0.8]} />
-            <meshStandardMaterial color="#4f5967" />
-          </mesh>
-          <mesh position={[2.8, 1.0, 0]}>
-            <boxGeometry args={[3.0, 2.0, 0.8]} />
-            <meshStandardMaterial color="#786b60" />
-          </mesh>
-          <mesh position={[0, 2.4, -0.2]}>
-            <boxGeometry args={[0.18, 3.6, 0.18]} />
-            <meshStandardMaterial color="#b8a47f" />
-          </mesh>
-        </group>
-      )}
     </>
   );
 };
@@ -591,6 +739,36 @@ const Scene: React.FC<{ frame: number; beatId: string }> = ({ frame, beatId }) =
         <primitive object={fx.grain} dispose={null} />
       </EffectComposer>
     </>
+  );
+};
+
+
+const OpeningTitle: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame >= 66) return null;
+  const holdFrames = 45; // 1.5 seconds at 30 fps, fully readable before fading.
+  const opacity = frame <= holdFrames ? 1 : 1 - THREE.MathUtils.smoothstep(frame, holdFrames, 66);
+  const entrance = THREE.MathUtils.smoothstep(frame, 0, 10);
+  const scale = THREE.MathUtils.lerp(1.08, 1, entrance);
+  return (
+    <AbsoluteFill style={{
+      zIndex: 24, justifyContent: "center", alignItems: "center", textAlign: "center",
+      padding: "0 58px", pointerEvents: "none", opacity,
+    }}>
+      <div style={{
+        width: "100%", padding: "48px 28px 52px",
+        background: "linear-gradient(180deg, rgba(9,16,24,0.82), rgba(9,16,24,0.52))",
+        borderTop: "4px solid #d5b77a", borderBottom: "4px solid #d5b77a",
+        transform: "translateY(" + ((1 - entrance) * 32) + "px) scale(" + scale + ")",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.28)",
+      }}>
+        <div style={{ color: "#e4cfaa", fontFamily: "Arial, sans-serif", fontSize: 24, fontWeight: 800, letterSpacing: 8 }}>
+          THE LAST VOTE
+        </div>
+        <div style={{ color: "#fffaf0", fontFamily: "Arial, sans-serif", fontSize: 70, lineHeight: 1.08, fontWeight: 900, marginTop: 20, textShadow: "0 8px 30px rgba(0,0,0,0.72)" }}>
+          ANG HULING BOTO
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 };
 
@@ -704,8 +882,9 @@ export const TheLastVote: React.FC = () => {
         camera={{ fov: 38, near: 0.1, far: 100 }}>
         <Scene frame={frame} beatId={beat.id} />
       </ThreeCanvas>
-      <AbsoluteFill style={{ pointerEvents: "none", background: "linear-gradient(180deg, rgba(8,13,20,0.48) 0%, transparent 22%, transparent 58%, rgba(5,9,15,0.78) 100%), radial-gradient(ellipse at center, transparent 42%, rgba(3,7,12,0.34) 100%)" }} />
-      <AbsoluteFill style={{ justifyContent: "space-between", padding: "58px 64px 74px", pointerEvents: "none" }}>
+      <AbsoluteFill style={{ pointerEvents: "none", background: "linear-gradient(180deg, rgba(8,13,20,0.38) 0%, transparent 26%, transparent 58%, rgba(5,9,15,0.72) 100%), radial-gradient(ellipse at center, transparent 42%, rgba(3,7,12,0.30) 100%)" }} />
+      <OpeningTitle frame={frame} />
+      <AbsoluteFill style={{ justifyContent: "space-between", padding: "58px 64px 74px", pointerEvents: "none", opacity: frame < 75 ? 0 : 1 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ color: "#e0c99e", fontFamily: "Arial, sans-serif", fontSize: 19, letterSpacing: 4, fontWeight: 700 }}>
             THE LAST VOTE
