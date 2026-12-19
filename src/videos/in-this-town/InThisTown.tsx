@@ -26,12 +26,19 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
       {/* torso */}
       <mesh castShadow position={[0,1.79,0]}><boxGeometry args={[1.08,1.28,.56]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
       {hero && <>
-        <mesh position={[0,1.83,.286]}><boxGeometry args={[.34,.88,.025]}/><meshStandardMaterial color="#c9c9c9" roughness={.85}/></mesh>
-        <mesh position={[0,1.56,.31]} rotation={[0,0,Math.PI]}><coneGeometry args={[.13,.42,4]}/><meshStandardMaterial color="#050505" roughness={.6}/></mesh>
+        <mesh position={[0,1.83,.286]}><boxGeometry args={[.34,.88,.025]}/><meshStandardMaterial color="#dedede" roughness={.82}/></mesh>
+        <mesh position={[-.19,2.36,.315]} rotation={[0,0,-.28]}><boxGeometry args={[.28,.25,.035]}/><meshStandardMaterial color="#f1f1f1" roughness={.82}/></mesh>
+        <mesh position={[.19,2.36,.315]} rotation={[0,0,.28]}><boxGeometry args={[.28,.25,.035]}/><meshStandardMaterial color="#f1f1f1" roughness={.82}/></mesh>
+        <mesh position={[0,1.56,.326]}><coneGeometry args={[.12,.46,4]}/><meshStandardMaterial color="#050505" roughness={.58}/></mesh>
+        <mesh position={[0,2.19,.326]}><sphereGeometry args={[.075,12,10]}/><meshStandardMaterial color="#151515" roughness={.42}/></mesh>
+        <mesh position={[-.42,1.91,.294]} rotation={[0,0,-.20]}><boxGeometry args={[.16,.88,.035]}/><meshStandardMaterial color="#171717" roughness={.75}/></mesh>
+        <mesh position={[.42,1.91,.294]} rotation={[0,0,.20]}><boxGeometry args={[.16,.88,.035]}/><meshStandardMaterial color="#171717" roughness={.75}/></mesh>
+        {[-.24,-.02,.20].map((y,i)=><mesh key={i} position={[.31,y,.294]}><sphereGeometry args={[.027,10,8]}/><meshStandardMaterial color="#b8a16b" metalness={.45} roughness={.4}/></mesh>)}
       </>}
       {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
       {[-1,1].map((side,i)=><group key={i} position={[side*.74,2.30,0]} rotation={[0,0,side*(armSwing)]}>
         <mesh castShadow position={[0,-.50,0]}><boxGeometry args={[.48,1.02,.52]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+        {hero && <mesh position={[0,-.88,.012]}><boxGeometry args={[.49,.12,.54]}/><meshStandardMaterial color="#252525" roughness={.62}/></mesh>}
         <mesh castShadow position={[0,-1.00,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
       </group>)}
       {/* square Roblox head */}
@@ -60,6 +67,7 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
           <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.78,.78,.13,32]}/><meshStandardMaterial color="#050505" roughness={.38}/></mesh>
           <mesh castShadow position={[0,.91,0]}><cylinderGeometry args={[.49,.53,.66,24]}/><meshStandardMaterial color="#080808" roughness={.42}/></mesh>
           <mesh position={[0,.76,.015]}><cylinderGeometry args={[.535,.535,.12,24]}/><meshStandardMaterial color="#777777" roughness={.48} metalness={.2}/></mesh>
+          <mesh position={[0,.565,.015]}><torusGeometry args={[.70,.018,8,32]}/><meshStandardMaterial color="#292929" roughness={.4}/></mesh>
           {/* outward swept horn silhouettes */}
           <mesh castShadow position={[-.72,.76,0]} rotation={[0,0,-1.12]}><coneGeometry args={[.13,.86,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
           <mesh castShadow position={[.72,.76,0]} rotation={[0,0,1.12]}><coneGeometry args={[.13,.86,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
