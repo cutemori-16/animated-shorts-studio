@@ -124,6 +124,9 @@ const HavenwoodWorld:React.FC=()=>{
   const walk=frame/18;
   const textures=useMemo(()=>({grass:grassHD(),cobble:cobbleHD()}),[]);
   const shelterTimber=useMemo(()=>beamHD(),[]);
+  const shelterRoof=useMemo(()=>roofHD("#b8644f"),[]);
+  const shelterStone=useMemo(()=>stoneHD("havenwood-shelter-stone",["#d7cbbb","#c9bca9","#e1d5c4","#bfb19e"],"#998d7e"),[]);
+  const shelterGable=useMemo(()=>{const shape=new THREE.Shape();shape.moveTo(-5.1,0);shape.lineTo(5.1,0);shape.lineTo(0,1.5);shape.closePath();return shape;},[]);
   return <group>
     <ambientLight intensity={.62}/>
     <directionalLight castShadow position={[-10,22,8]} intensity={2.45} color="#ffe6c7" shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-near={.5} shadow-camera-far={90} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-bias={-.00025} shadow-normalBias={.018}/>
@@ -157,34 +160,119 @@ const HavenwoodWorld:React.FC=()=>{
     <mesh position={[-28,3,-28]} scale={[18,7,9]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#718d68"/></mesh>
     <mesh position={[27,4,-33]} scale={[20,9,10]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#849b73"/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.03,-43]}><planeGeometry args={[22,70]}/><meshStandardMaterial color="#6097a3" roughness={.28}/></mesh>
-    {/* Hillside community shelter: the raised site, retaining plinth, piers and access stair visibly connect it to the terrain. */}
+    {/* Elevated community shelter on a sloped, terraced hill. The hill is a broad frustum, not a flattened log-shaped sphere. */}
     <group position={[2,0,-38]}>
-      <mesh castShadow receiveShadow position={[0,4.0,0]} scale={[11,4.1,9]}>
-        <sphereGeometry args={[1,32,20]}/><meshStandardMaterial color="#718d68" roughness={1}/>
+      <mesh castShadow receiveShadow position={[0,3.1,-4.5]}>
+        <cylinderGeometry args={[8.2,15.5,6.2,32,5]}/>
+        <meshStandardMaterial map={textures.grass} color="#86a66d" roughness={1}/>
       </mesh>
-      <mesh castShadow receiveShadow position={[0,8.05,0]}>
-        <boxGeometry args={[12,.55,9]}/><meshStandardMaterial color="#a99c85" roughness={.95}/>
+      {/* Stone retaining course defines the level building pad and ties the platform into the hillside. */}
+      <mesh castShadow receiveShadow position={[0,6.08,0]}>
+        <boxGeometry args={[12.5,.42,9.5]}/>
+        <meshStandardMaterial map={shelterStone} roughness={.96}/>
       </mesh>
-      {[-4.8,4.8].map(x=>[-3.2,3.2].map(z=><mesh key={"pier"+x+"-"+z} castShadow position={[x,6.65,z]}>
-        <boxGeometry args={[.48,2.25,.48]}/><meshStandardMaterial color="#8b7965" roughness={.95}/>
+      <mesh castShadow receiveShadow position={[0,6.34,0]}>
+        <boxGeometry args={[12.2,.18,9.2]}/>
+        <meshStandardMaterial color="#b6a995" roughness={.92}/>
+      </mesh>
+      {/* Two exposed front piers visibly carry the overhanging edge of the shelter platform. */}
+      {[-1,1].map(s=><group key={"shelter-pier"+s} position={[s*5.35,0,4.15]}>
+        <mesh castShadow receiveShadow position={[0,5.25,0]}>
+          <boxGeometry args={[.62,2.1,.62]}/>
+          <meshStandardMaterial map={shelterStone} roughness={.95}/>
+        </mesh>
+        <mesh castShadow position={[0,6.27,0]}>
+          <boxGeometry args={[.86,.18,.86]}/>
+          <meshStandardMaterial color="#b5a792" roughness={.9}/>
+        </mesh>
+      </group>)}
+      {/* Raised timber-and-plaster shelter with a real entrance, framed windows and a pitched roof. */}
+      <mesh castShadow receiveShadow position={[0,8.22,0]}>
+        <boxGeometry args={[10.2,3.65,7]}/>
+        <meshStandardMaterial color="#e9ddc8" roughness={.94}/>
+      </mesh>
+      <mesh castShadow position={[0,6.62,0]}>
+        <boxGeometry args={[10.55,.28,7.3]}/>
+        <meshStandardMaterial map={shelterStone} roughness={.95}/>
+      </mesh>
+      {[-4.85,4.85].map(x=>[-3.25,3.25].map(z=><mesh key={"shelter-frame"+x+"-"+z} castShadow position={[x,8.25,z]}>
+        <boxGeometry args={[.25,3.35,.25]}/>
+        <meshStandardMaterial map={shelterTimber} color="#80583e" roughness={.9}/>
       </mesh>))}
-      <mesh castShadow receiveShadow position={[0,10.15,0]}>
-        <boxGeometry args={[10.2,3.65,7]}/><meshStandardMaterial color="#e7d7bd" roughness={.9}/>
+      {/* Front window bays: recessed dark surrounds, blue glass, timber mullions, sills and lintels. */}
+      {[-3.05,3.05].map(x=><group key={"shelter-window"+x} position={[x,8.45,3.57]}>
+        <mesh castShadow><boxGeometry args={[1.9,1.72,.16]}/><meshStandardMaterial color="#59483e" roughness={.9}/></mesh>
+        <mesh position={[0,0,.105]}><boxGeometry args={[1.62,1.45,.04]}/><meshStandardMaterial color="#8baeb8" roughness={.3} metalness={.06} emissive="#7c9eaa" emissiveIntensity={.08}/></mesh>
+        <mesh position={[0,0,.14]}><boxGeometry args={[.09,1.48,.06]}/><meshStandardMaterial map={shelterTimber}/></mesh>
+        <mesh position={[0,0,.14]}><boxGeometry args={[1.66,.08,.06]}/><meshStandardMaterial map={shelterTimber}/></mesh>
+        <mesh castShadow position={[0,-.91,.16]}><boxGeometry args={[2.05,.16,.28]}/><meshStandardMaterial map={shelterStone}/></mesh>
+        <mesh castShadow position={[0,.91,.16]}><boxGeometry args={[2.05,.14,.25]}/><meshStandardMaterial map={shelterTimber}/></mesh>
+      </group>)}
+      {/* Central double entry door with a proper frame, threshold and handles. */}
+      <mesh castShadow position={[0,7.9,3.61]}>
+        <boxGeometry args={[1.72,2.48,.18]}/>
+        <meshStandardMaterial color="#654a37" roughness={.88}/>
       </mesh>
-      {[-3.2,3.2].map(x=><mesh key={"shelter-post"+x} castShadow position={[x,10.1,3.56]}>
-        <boxGeometry args={[.24,3.5,.24]}/><meshStandardMaterial map={shelterTimber} color="#654b39" roughness={.9}/>
+      {[-.78,.78].map(x=><mesh key={"door-leaf"+x} castShadow position={[x,7.92,3.72]}>
+        <boxGeometry args={[.72,2.25,.08]}/>
+        <meshStandardMaterial map={shelterTimber} color="#80583e" roughness={.9}/>
       </mesh>)}
-      <mesh castShadow position={[0,12.15,0]} rotation={[0,0,0]}>
-        <coneGeometry args={[6,.95,4]}/><meshStandardMaterial color="#665246" roughness={.95}/>
+      {[-.12,.12].map(x=><mesh key={"door-handle"+x} position={[x,7.9,3.79]}>
+        <sphereGeometry args={[.055,10,8]}/>
+        <meshStandardMaterial color="#c6a36b" metalness={.65} roughness={.35}/>
+      </mesh>)}
+      <mesh castShadow position={[0,6.72,3.95]}>
+        <boxGeometry args={[2.25,.18,.72]}/>
+        <meshStandardMaterial map={shelterStone}/>
       </mesh>
-      <mesh castShadow position={[0,10.15,3.58]}>
-        <boxGeometry args={[2.4,2.5,.08]}/><meshStandardMaterial color="#e6b968" emissive="#c58c40" emissiveIntensity={.2}/>
+      {/* Gable ends close the roof volume instead of leaving a flat box under a floating cap. */}
+      <mesh position={[0,10.045,3.52]}>
+        <shapeGeometry args={[shelterGable]}/>
+        <meshStandardMaterial color="#e9ddc8" roughness={.94} side={THREE.DoubleSide}/>
       </mesh>
-      <group position={[0,8.45,5.2]}>
-        {Array.from({length:7},(_,i)=><mesh key={"step"+i} castShadow position={[0,0,-i*.48]}>
-          <boxGeometry args={[3.2,.18,.48]}/><meshStandardMaterial color="#b9aa91" roughness={1}/>
+      <mesh position={[0,10.045,-3.52]} rotation={[0,Math.PI,0]}>
+        <shapeGeometry args={[shelterGable]}/>
+        <meshStandardMaterial color="#e9ddc8" roughness={.94} side={THREE.DoubleSide}/>
+      </mesh>
+      {/* Two pitched roof planes meet at a continuous ridge; fascia and ridge caps finish the silhouette. */}
+      {[-1,1].map(s=><mesh key={"shelter-roof"+s} castShadow receiveShadow position={[0,10.78,s*1.78]} rotation={[s*.39,0,0]}>
+        <boxGeometry args={[11.05,.24,4.45]}/>
+        <meshStandardMaterial map={shelterRoof} side={THREE.DoubleSide} roughness={.9}/>
+      </mesh>)}
+      <mesh castShadow position={[0,11.62,0]}>
+        <boxGeometry args={[11.2,.24,.3]}/>
+        <meshStandardMaterial map={shelterTimber} color="#694936" roughness={.9}/>
+      </mesh>
+      {[-1,1].map(s=><mesh key={"shelter-eave"+s} castShadow position={[0,9.96,s*3.65]}>
+        <boxGeometry args={[11.2,.24,.24]}/>
+        <meshStandardMaterial map={shelterTimber} color="#694936" roughness={.9}/>
+      </mesh>)}
+      {/* Covered front porch with side guardrails; the central stair remains clear. */}
+      {[-1,1].map(s=><group key={"porch-rail"+s} position={[s*5.55,0,5.15]}>
+        {Array.from({length:3},(_,i)=><mesh key={"rail-post"+i} castShadow position={[0,6.98,4.25+i*.78]}>
+          <boxGeometry args={[.16,.9,.16]}/>
+          <meshStandardMaterial map={shelterTimber}/>
+        </mesh>)}
+        <mesh castShadow position={[0,7.36,5.03]}>
+          <boxGeometry args={[.16,.14,2.25]}/>
+          <meshStandardMaterial map={shelterTimber}/>
+        </mesh>
+        <mesh castShadow position={[0,6.72,5.03]}>
+          <boxGeometry args={[.13,.12,2.25]}/>
+          <meshStandardMaterial map={shelterTimber}/>
+        </mesh>
+      </group>)}
+      {/* Stair treads descend continuously from the porch to the hillside path. */}
+      <group>
+        {Array.from({length:9},(_,i)=><mesh key={"shelter-step"+i} castShadow receiveShadow position={[0,6.36-i*.69,4.8+i*.72]}>
+          <boxGeometry args={[3.5,.18,.78]}/>
+          <meshStandardMaterial map={shelterStone} roughness={.96}/>
         </mesh>)}
       </group>
+      <mesh castShadow receiveShadow position={[0,.12,11.55]}>
+        <boxGeometry args={[4.2,.22,1.8]}/>
+        <meshStandardMaterial map={shelterStone} roughness={.96}/>
+      </mesh>
     </group>
     {/* Park corner, bench and trees */}
     <group position={[-17,0,18]}>
