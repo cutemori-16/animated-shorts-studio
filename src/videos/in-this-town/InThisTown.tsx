@@ -7,42 +7,66 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
 const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
-  // Classic Roblox R6 proportions: one block torso, square head, and four
-  // independently pivoting limbs, with the face on the front of the head.
+  // R6 Roblox avatar proportions, with the reference character's signature
+  // black formal outfit, horned fedora, dark shades and pink smiling muzzle.
   const stride = Math.sin(frame * 0.105) * 0.42;
   const bob = Math.abs(Math.sin(frame * 0.105)) * 0.055;
   const skin = color;
+  const outfit = hero ? "#090909" : shirt;
   return <group position={[x,0,0]} scale={scale}>
     <group position={[0,bob,0]} rotation={[0,hero ? Math.sin(frame*.025)*.045 : 0,0]}>
-      {/* legs pivot at the hips */}
       <group position={[-.255,1.05,0]} rotation={[stride,0,0]}>
-        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color="#263b58" roughness={.82}/></mesh>
-        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color="#f3f0e9" roughness={.72}/></mesh>
+        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color={hero?"#080808":"#263b58"} roughness={.82}/></mesh>
+        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color={hero?"#050505":"#f3f0e9"} roughness={.72}/></mesh>
       </group>
       <group position={[.255,1.05,0]} rotation={[-stride,0,0]}>
-        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color="#263b58" roughness={.82}/></mesh>
-        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color="#f3f0e9" roughness={.72}/></mesh>
+        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color={hero?"#080808":"#263b58"} roughness={.82}/></mesh>
+        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color={hero?"#050505":"#f3f0e9"} roughness={.72}/></mesh>
       </group>
-      {/* classic square torso */}
-      <mesh castShadow position={[0,1.72,0]}><boxGeometry args={[1.02,1.18,.54]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
-      {/* arms rotate from shoulder pivots */}
+      <mesh castShadow position={[0,1.72,0]}><boxGeometry args={[1.02,1.18,.54]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+      {hero && <>
+        <mesh position={[0,1.78,.279]}><boxGeometry args={[.36,.82,.025]}/><meshStandardMaterial color="#c9c9c9" roughness={.85}/></mesh>
+        <mesh position={[0,1.55,.30]}><coneGeometry args={[.13,.52,4]}/><meshStandardMaterial color="#050505" roughness={.6}/></mesh>
+      </>}
       <group position={[-.76,2.18,0]} rotation={[0,0,Math.sin(frame*.105)*.34]}>
-        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
         <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
       </group>
       <group position={[.76,2.18,0]} rotation={[0,0,-Math.sin(frame*.105)*.34]}>
-        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
         <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
       </group>
-      {/* square Roblox head and recognizable face */}
       <group position={[0,2.72,0]}>
         <mesh castShadow><boxGeometry args={[.94,.94,.9]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
-        <mesh castShadow position={[0,.47,-.015]}><boxGeometry args={[.98,.18,.94]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-        <mesh castShadow position={[-.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-        <mesh castShadow position={[.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-        <mesh position={[-.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-        <mesh position={[.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-        <mesh position={[0,-.19,.46]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
+        {!hero && <>
+          <mesh castShadow position={[0,.47,-.015]}><boxGeometry args={[.98,.18,.94]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[-.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh position={[-.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[0,-.19,.46]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
+        </>}
+        {hero && <>
+          {/* long black side hair framing the face */}
+          <mesh castShadow position={[-.46,-.02,.02]}><boxGeometry args={[.18,.72,.72]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
+          <mesh castShadow position={[.46,-.02,.02]}><boxGeometry args={[.18,.72,.72]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
+          {/* pink muzzle and simple nostrils */}
+          <mesh castShadow position={[0,-.12,.49]}><boxGeometry args={[.62,.43,.13]}/><meshStandardMaterial color="#d98591" roughness={.82}/></mesh>
+          <mesh position={[-.18,-.08,.565]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
+          <mesh position={[.18,-.08,.565]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
+          <mesh position={[0,-.24,.57]}><torusGeometry args={[.19,.035,8,24,Math.PI]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.35}/></mesh>
+          {/* black sunglasses */}
+          <mesh castShadow position={[-.22,.19,.49]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
+          <mesh castShadow position={[.22,.19,.49]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
+          <mesh position={[0,.19,.50]}><boxGeometry args={[.10,.06,.08]}/><meshStandardMaterial color="#111111"/></mesh>
+          {/* fedora brim and crown */}
+          <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.78,.78,.13,32]}/><meshStandardMaterial color="#050505" roughness={.38}/></mesh>
+          <mesh castShadow position={[0,.91,0]}><cylinderGeometry args={[.49,.53,.66,24]}/><meshStandardMaterial color="#080808" roughness={.42}/></mesh>
+          <mesh position={[0,.76,.015]}><cylinderGeometry args={[.535,.535,.12,24]}/><meshStandardMaterial color="#777777" roughness={.48} metalness={.2}/></mesh>
+          {/* stylized pale curved horns extending from either side of the hat */}
+          <mesh castShadow position={[-.69,.77,0]} rotation={[0,0,-.92]}><coneGeometry args={[.16,.92,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
+          <mesh castShadow position={[.69,.77,0]} rotation={[0,0,.92]}><coneGeometry args={[.16,.92,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
+        </>}
       </group>
     </group>
   </group>;
