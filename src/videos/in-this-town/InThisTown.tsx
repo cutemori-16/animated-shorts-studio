@@ -5,32 +5,29 @@ import {useThree} from "@react-three/fiber";
 
 export const IN_THIS_TOWN_FRAMES = 1200;
 
-/** Deterministic 360-degree orbit for the dedicated environment-review preview. */
-const OrbitCamera: React.FC<{frame:number}> = ({frame}) => {
+/** Story camera: follows the two leads as they enter the town together. */
+const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
   const {camera} = useThree();
-  const angle = (frame / 240) * Math.PI * 2;
-  const radius = 26;
-  const targetX = 0;
-  const targetY = 4.1;
-  const targetZ = -1.15;
-  camera.position.set(targetX + Math.sin(angle) * radius, 8.3, targetZ + Math.cos(angle) * radius);
-  camera.lookAt(targetX, targetY, targetZ);
+  const push = interpolate(frame,[0,240],[0,1],clamp);
+  camera.position.set(0,6.1-push*.45,20.5-push*2.0);
+  camera.lookAt(0,2.55,-1.25+push*.25);
   return null;
 };
 
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
-const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
+const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
   // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
   // and feet grounded to prevent visible gaps during the walk cycle.
   const stride = Math.sin(frame * 0.075) * 0.16;
   const armSwing = Math.sin(frame * 0.075) * 0.12;
+  const gesture = hero ? interpolate(frame,[72,105,168,198],[0,1.08,1.08,0],clamp) : 0;
   const bob = Math.abs(Math.sin(frame * 0.075)) * 0.025;
   const skin = color;
   const outfit = hero ? "#090909" : shirt;
   const pant = hero ? "#050505" : "#243653";
   const shoe = hero ? "#050505" : "#e9e9e9";
-  return <group position={[x,0,0]} scale={scale}>
+  return <group position={[x,0,z]} scale={scale}>
     <group position={[0,bob,0]}>
       {/* legs: hip pivots, lower edges and shoes all meet without floor penetration */}
       {[-.255,.255].map((side,i)=><group key={i} position={[side,1.14,0]} rotation={[i===0?stride:-stride,0,0]}>
@@ -58,7 +55,7 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
         {[-.24,-.02,.20].map((y,i)=><mesh key={i} position={[.31,y,.294]}><sphereGeometry args={[.027,10,8]}/><meshStandardMaterial color="#b8a16b" metalness={.45} roughness={.4}/></mesh>)}
       </>}
       {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
-      {[-1,1].map((side,i)=><group key={i} position={[side*.74,2.30,0]} rotation={[0,0,side*(armSwing)]}>
+      {[-1,1].map((side,i)=><group key={i} position={[side*.74,2.30,0]} rotation={[0,0,side*(armSwing + (hero && side===1 ? gesture : 0))]}>
         <mesh castShadow position={[0,-.50,0]}><boxGeometry args={[.48,1.02,.52]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
         {hero && <mesh position={[0,-.88,.012]}><boxGeometry args={[.49,.12,.54]}/><meshStandardMaterial color="#252525" roughness={.62}/></mesh>}
         <mesh castShadow position={[0,-1.00,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
@@ -242,7 +239,7 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const night = scene===3;
   const warm = scene===2 || night;
   return <group>
-    <OrbitCamera frame={frame}/>
+    <StoryCamera frame={frame}/>
     <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
     <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
     {/* Layered sky elements sit behind the town, adding depth without crowding the character lane. */}
@@ -292,8 +289,9 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       <mesh position={[0,.1,0]}><boxGeometry args={[7,.06,4]}/><meshStandardMaterial color="#d9a05c"/></mesh>
     </group>}
     {scene===2 && <group position={[0,0,-7.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
-    <Character x={-.9} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
-    <Character x={1.2} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
+    {/* The leads walk into town together; the suited hero gestures toward the shops. */}
+    <Character x={-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
+    <Character x={1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
   </group>;
 };
 
