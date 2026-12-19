@@ -28,7 +28,7 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
       {!hero && <>
         <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color="#d8f1e8" roughness={.8}/></mesh>
         <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color="#f4f0df" roughness={.8}/></mesh>
-        <mesh position={[0,1.53,.31]}><boxGeometry args={[.58,.34,.045]}/><meshStandardMaterial color="#218875" roughness={.8}/></mesh>
+        <mesh position={[0,1.53,.31]}><boxGeometry args={[.58,.34,.045]}/><meshStandardMaterial color="#527d78" roughness={.8}/></mesh>
         <mesh position={[0,1.52,.34]}><boxGeometry args={[.38,.045,.025]}/><meshStandardMaterial color="#f2d37a" roughness={.65}/></mesh>
         <mesh position={[-.41,1.91,.294]} rotation={[0,0,-.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
         <mesh position={[.41,1.91,.294]} rotation={[0,0,.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
@@ -127,7 +127,7 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     </group>}
     {scene===2 && <group position={[0,0,-4]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     <Character x={-.9} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
-    <Character x={1.2} color="#57b7a5" hair="#322a3b" shirt="#36a18e" frame={frame+9} scale={.95}/>
+    <Character x={1.2} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
   </group>;
 };
 
