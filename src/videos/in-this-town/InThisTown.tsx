@@ -66,13 +66,14 @@ const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
 
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
-const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean; winter?:boolean; variant?:number}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false,winter=false,variant=0}) => {
+const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"excited"|"curious"; action?: "walk"|"play"|"cheer"|"wave"|"dance"; frame:number; hero?:boolean; winter?:boolean; variant?:number}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",action="walk",frame,hero=false,winter=false,variant=0}) => {
   // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
   // and feet grounded to prevent visible gaps during the walk cycle.
   const stride = Math.sin(frame * 0.11) * 0.30;
   const armSwing = Math.sin(frame * 0.11) * 0.27;
-  const gesture = hero ? interpolate(frame,[24,52,92,126,176,218],[0,.58,.18,.66,.32,0],clamp) : Math.sin(frame*.032)*.12;
-  const bob = Math.abs(Math.sin(frame * 0.11)) * 0.06;
+  const gesture = action==="cheer" || action==="dance" ? 2.18+Math.sin(frame*.16)*.16 : action==="wave" ? 1.95+Math.sin(frame*.20)*.28 : action==="play" ? .92+Math.sin(frame*.18)*.22 : hero ? interpolate(frame,[24,52,92,126,176,218],[0,.58,.18,.66,.32,0],clamp) : Math.sin(frame*.032)*.12;
+  const lively = action==="cheer" || action==="dance";
+  const bob = Math.abs(Math.sin(frame * 0.11)) * 0.06 + (lively ? Math.abs(Math.sin(frame*.16))*.20 : action==="play" ? Math.abs(Math.sin(frame*.22))*.10 : 0);
   const skin = color;
   const kidPalettes = [
     {coat:"#e45b55",trim:"#ffd36b",pants:"#344c78",shoes:"#f4eee2",hat:"#f2bd48"},
@@ -121,7 +122,7 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
         {[-.24,-.02,.20].map((y,i)=><mesh key={i} position={[.31,y,.294]}><sphereGeometry args={[.027,10,8]}/><meshStandardMaterial color="#b8a16b" metalness={.45} roughness={.4}/></mesh>)}
       </>}
       {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
-      {[-1,1].map((side,i)=><group key={i} position={[side*.54,2.28,0]} rotation={[0,0,side*(armSwing + (hero && side===1 ? gesture : 0))]}>
+      {[-1,1].map((side,i)=><group key={i} position={[side*.54,2.28,0]} rotation={[0,0,side*(armSwing + ((lively || (action==="wave" && side===1) || (action==="play" && side===1) || (hero && side===1)) ? gesture : 0))]}>
         <mesh castShadow position={[0,-.46,0]}><boxGeometry args={winter?[.56,1.04,.62]:[.50,.98,.54]}/><meshStandardMaterial color={winter?coat:outfit} roughness={.88}/></mesh>
         {hero && <mesh position={[0,-.88,.012]}><boxGeometry args={[.49,.12,.54]}/><meshStandardMaterial color="#252525" roughness={.62}/></mesh>}
         {winter && <mesh castShadow position={[0,-.91,.02]}><boxGeometry args={[.50,.22,.56]}/><meshStandardMaterial color={hero?"#20232a":"#273a4c"} roughness={.92}/></mesh>}<mesh castShadow position={[0,-.94,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={winter?(hero?"#20232a":"#273a4c"):skin} roughness={.82}/></mesh>
@@ -140,7 +141,7 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
           <mesh position={[.21,.045,.548]}><sphereGeometry args={[variant%3===2?.030:.039,10,8]}/><meshBasicMaterial color={variant%2===0?"#24212a":"#31536b"}/></mesh>
           <mesh position={[-.2,.19,.48]} rotation={[0,0,.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={variant%2===0?hair:palette.hat}/></mesh>
           <mesh position={[.2,.19,.48]} rotation={[0,0,-.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={variant%2===0?hair:palette.hat}/></mesh>
-          <mesh position={[0,-.19,.49]}><torusGeometry args={[variant%3===0?.13:.10,.025,8,20,Math.PI]}/><meshStandardMaterial color={variant%2===0?"#9b4545":"#7d4b36"} roughness={.8}/></mesh>
+          <mesh position={[0,-.19,.49]} scale={[1.18,1.12,1]}><torusGeometry args={[variant%3===0?.14:.12,.032,8,24,Math.PI]}/><meshStandardMaterial color={variant%2===0?"#9b4545":"#7d4b36"} roughness={.8}/></mesh>
           {variant%3===1 && <><mesh position={[-.31,-.08,.49]}><sphereGeometry args={[.045,10,8]}/><meshBasicMaterial color="#e88b83"/></mesh><mesh position={[.31,-.08,.49]}><sphereGeometry args={[.045,10,8]}/><meshBasicMaterial color="#e88b83"/></mesh></>}
           {variant%3===2 && <>{[-.28,-.12,.04,.20,.30].map((xx,i)=><mesh key={i} position={[xx,-.11,.49]}><sphereGeometry args={[.018,8,6]}/><meshBasicMaterial color="#8c563f"/></mesh>)}</>}
           <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.48,.48,.12,24]}/><meshStandardMaterial color={palette.hat} roughness={.62}/></mesh>
@@ -447,40 +448,40 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       {Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive="#ff75cf" emissiveIntensity={.25}/></mesh>)}
     </group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
-    <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter scale={1.05}/>
-    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter variant={1} scale={.95}/>
+    <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter action={scene===0?"walk":scene===1?"play":scene===2?"dance":"wave"} scale={1.05}/>
+    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter variant={1} action={scene===0?"wave":scene===1?"play":scene===2?"cheer":"wave"} scale={.95}/>
     {(scene===0 || scene===3) && <>
       {/* Adult neighbours and older residents animate the main street at multiple depths. */}
-      <Character x={-8.2} z={1.4} color="#bd8d68" hair="#3b332d" shirt="#8a5147" frame={frame+21} winter variant={2} scale={.9}/>
-      <Character x={8.4} z={2.0} color="#d5aa88" hair="#4b4035" shirt="#526f7e" frame={frame+39} winter variant={3} scale={.92}/>
+      <Character x={-8.2} z={1.4} color="#bd8d68" hair="#3b332d" shirt="#8a5147" frame={frame+21} winter variant={2} action="wave" scale={.9}/>
+      <Character x={8.4} z={2.0} color="#d5aa88" hair="#4b4035" shirt="#526f7e" frame={frame+39} winter variant={3} action="wave" scale={.92}/>
       <VillageElder x={-11.0} z={-1.0} frame={frame+55} skin="#b98262" coat="#66566b" scale={.78}/>
       <VillageElder x={11.0} z={-1.8} frame={frame+73} skin="#d2a17e" coat="#52665b" scale={.80}/>
-      <Character x={-6.9} z={7.2} color="#d5a17c" hair="#473a32" shirt="#8d704c" frame={frame+92} winter variant={4} scale={.82}/>
-      <Character x={7.1} z={7.8} color="#aa795e" hair="#39302a" shirt="#735b79" frame={frame+111} winter variant={5} scale={.84}/>
+      <Character x={-6.9} z={7.2} color="#d5a17c" hair="#473a32" shirt="#8d704c" frame={frame+92} winter variant={4} action="cheer" scale={.82}/>
+      <Character x={7.1} z={7.8} color="#aa795e" hair="#39302a" shirt="#735b79" frame={frame+111} winter variant={5} action="wave" scale={.84}/>
     </>}
     {scene===1 && <>
-      <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter variant={0} scale={.78}/>
-      <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter variant={1} scale={.78}/>
-      <Character x={-10.8} z={7.5} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter variant={2} scale={.72}/>
-      <Character x={10.6} z={8} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter variant={3} scale={.72}/>
-      <Character x={-6.8} z={-12} color="#d5a17c" hair="#342820" shirt="#b16b45" frame={frame+70} winter variant={4} scale={.76}/>
-      <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter variant={5} scale={.76}/>
+      <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter variant={0} action="cheer" scale={.78}/>
+      <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter variant={1} action="cheer" scale={.78}/>
+      <Character x={-10.8} z={7.5} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter variant={2} action="wave" scale={.72}/>
+      <Character x={10.6} z={8} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter variant={3} action="cheer" scale={.72}/>
+      <Character x={-6.8} z={-12} color="#d5a17c" hair="#342820" shirt="#b16b45" frame={frame+70} winter variant={4} action="cheer" scale={.76}/>
+      <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter variant={5} action="wave" scale={.76}/>
     </>}
     {scene===2 && <>
-      <Character x={-4.8+Math.sin(frame*.045)*1.4} z={-3.8+Math.cos(frame*.032)*1.2} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.76}/>
-      <Character x={4.7-Math.sin(frame*.045)*1.4} z={-3.9+Math.cos(frame*.034)*1.2} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.76}/>
-      <Character x={-3.8+Math.sin(frame*.04)} z={1.8+Math.sin(frame*.03)} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
-      <Character x={3.9-Math.sin(frame*.04)} z={1.9+Math.sin(frame*.03)} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
+      <Character x={-4.8+Math.sin(frame*.045)*1.4} z={-3.8+Math.cos(frame*.032)*1.2} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter action="dance" scale={.76}/>
+      <Character x={4.7-Math.sin(frame*.045)*1.4} z={-3.9+Math.cos(frame*.034)*1.2} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter action="dance" scale={.76}/>
+      <Character x={-3.8+Math.sin(frame*.04)} z={1.8+Math.sin(frame*.03)} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter action="cheer" scale={.72}/>
+      <Character x={3.9-Math.sin(frame*.04)} z={1.9+Math.sin(frame*.03)} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter action="dance" scale={.72}/>
     </>}
   </group>;
 };
 
-const StoryOverlay: React.FC<{fade:number;label:string}> = ({fade,label}) => (
+const StoryOverlay: React.FC<{fade:number;label:string;story:string}> = ({fade,label,story}) => (
   <AbsoluteFill style={{opacity:fade,pointerEvents:"none"}}>
     <div style={{position:"absolute",top:92,left:56,right:56,display:"flex",justifyContent:"center"}}>
       <div style={{fontFamily:"Arial, sans-serif",fontSize:34,fontWeight:900,letterSpacing:7,color:"#fff4d6",textShadow:"0 3px 16px #17213c",textTransform:"uppercase"}}>IN THIS TOWN</div>
     </div>
-    <div style={{position:"absolute",bottom:110,left:60,right:60,textAlign:"center",fontFamily:"Arial, sans-serif",fontSize:25,fontWeight:800,letterSpacing:3,color:"#fff",textShadow:"0 3px 12px #101426"}}>{label}</div>
+    <div style={{position:"absolute",bottom:104,left:60,right:60,textAlign:"center",fontFamily:"Arial, sans-serif",fontSize:25,fontWeight:800,letterSpacing:3,color:"#fff",textShadow:"0 3px 12px #101426"}}><div>{label}</div><div style={{marginTop:14,fontSize:18,fontWeight:600,letterSpacing:1.2,color:"#fff4d6"}}>{story}</div></div>
   </AbsoluteFill>
 );
 
@@ -489,12 +490,13 @@ export const InThisTown: React.FC = () => {
   const scene = frame<338?0:frame<675?1:frame<1012?2:3;
   const localFrame = scene===0?frame:scene===1?frame-338:scene===2?frame-675:frame-1012;
   const fade = interpolate(frame,[0,18,1332,1350],[0,1,1,0],clamp);
-  const labels = ["A TOWN TOGETHER","THE WINTER GAME","ONE BIG CELEBRATION","LIGHTS OF HOME"];
+  const labels = ["EVERYONE HAS A PLACE","FRIENDS PLAY TOGETHER","THE WHOLE TOWN CELEBRATES","A HOME WE SHARE"];
+  const story = ["Neighbors greet one another as a new day begins.","Every pass, cheer, and laugh brings friends closer.","The whole community gathers to share the joy.","Different stories. One town. A place to belong."];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
     <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
       <SceneWorld frame={localFrame} scene={scene}/>
     </ThreeCanvas>
-    <StoryOverlay fade={fade} label={labels[scene]}/>
+    <StoryOverlay fade={fade} label={labels[scene]} story={story[scene]}/>
   </AbsoluteFill>;
 };
 
@@ -503,11 +505,12 @@ export const InThisTownReview: React.FC = () => {
   const scene=Math.min(3,Math.floor(frame/60));
   const localFrame=(frame%60)*(337.5/60);
   const fadeIn=interpolate(frame%60,[0,5,54,59],[0,1,1,0],clamp);
-  const labels=["A TOWN TOGETHER","THE WINTER GAME","ONE BIG CELEBRATION","LIGHTS OF HOME"];
+  const labels=["EVERYONE HAS A PLACE","FRIENDS PLAY TOGETHER","THE WHOLE TOWN CELEBRATES","A HOME WE SHARE"];
+  const story=["Neighbors greet one another as a new day begins.","Every pass, cheer, and laugh brings friends closer.","The whole community gathers to share the joy.","Different stories. One town. A place to belong."];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
     <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
       <SceneWorld frame={localFrame} scene={scene}/>
     </ThreeCanvas>
-    <StoryOverlay fade={fadeIn} label={labels[scene]}/>
+    <StoryOverlay fade={fadeIn} label={labels[scene]} story={story[scene]}/>
   </AbsoluteFill>;
 };
