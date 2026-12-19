@@ -168,6 +168,32 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   return <group>
     <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
     <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
+    {/* Layered sky elements sit behind the town, adding depth without crowding the character lane. */}
+    <group position={[0,0,-19]}>
+      {scene===0 && <>
+        <mesh position={[-5.8,9.2,-.2]}><sphereGeometry args={[1.05,20,14]}/><meshBasicMaterial color="#fff3d9"/></mesh>
+        <mesh position={[-5.8,9.2,-.15]}><sphereGeometry args={[.82,20,14]}/><meshBasicMaterial color="#fff9e9"/></mesh>
+      </>}
+      {scene===1 && <>
+        <mesh position={[5.5,7.9,-.2]}><sphereGeometry args={[1.18,24,16]}/><meshBasicMaterial color="#ffd18b"/></mesh>
+        <mesh position={[5.5,7.9,-.1]}><sphereGeometry args={[.92,24,16]}/><meshBasicMaterial color="#fff0bd"/></mesh>
+      </>}
+      {scene===3 && <>
+        <mesh position={[5.6,9.0,-.2]}><sphereGeometry args={[.72,20,14]}/><meshBasicMaterial color="#e4e9ff"/></mesh>
+      </>}
+      {[-1,0,1,2].map((n)=>{
+        const cloudX=n*4.5-2.0;
+        const cloudY= n%2===0 ? 8.1 : 9.15;
+        const cloudColor=scene===0?"#fff8ec":scene===1?"#ffd0ad":scene===2?"#d9c6ed":"#9ba9d8";
+        const cloudOpacity=scene===3?.48:scene===2?.66:.82;
+        return <group key={n} position={[cloudX,cloudY,0]}>
+          <mesh position={[0,0,0]} scale={[1.9,.42,.18]}><sphereGeometry args={[1,18,12]}/><meshBasicMaterial color={cloudColor} transparent opacity={cloudOpacity} depthWrite={false}/></mesh>
+          <mesh position={[-.78,.18,.02]} scale={[.82,.48,.16]}><sphereGeometry args={[1,18,12]}/><meshBasicMaterial color={cloudColor} transparent opacity={cloudOpacity} depthWrite={false}/></mesh>
+          <mesh position={[.68,.15,.03]} scale={[.94,.52,.16]}><sphereGeometry args={[1,18,12]}/><meshBasicMaterial color={cloudColor} transparent opacity={cloudOpacity} depthWrite={false}/></mesh>
+        </group>;
+      })}
+      {scene===3 && Array.from({length:18}).map((_,i)=><mesh key={"star-"+i} position={[(i%6-2.5)*2.25,7.3+Math.floor(i/6)*1.25,-.05]}><sphereGeometry args={[.035+(i%3)*.012,8,8]}/><meshBasicMaterial color="#fff4d6"/></mesh>)}
+    </group>
     <ambientLight intensity={night ? 0.42 : 0.95}/>
     <directionalLight castShadow position={[-5,10,7]} intensity={night ? 1.15 : 1.85} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
