@@ -9,8 +9,10 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
   const {camera} = useThree();
   const push = interpolate(frame,[0,240],[0,1],clamp);
-  camera.position.set(0,6.1-push*.45,20.5-push*2.0);
-  camera.lookAt(0,2.55,-1.25+push*.25);
+  camera.position.set(0,7.0-push*.25,31.5-push*1.5);
+  camera.lookAt(0,4.0,-1.0+push*.2);
+  camera.fov = 70;
+  camera.updateProjectionMatrix();
   return null;
 };
 
@@ -21,7 +23,7 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
   // and feet grounded to prevent visible gaps during the walk cycle.
   const stride = Math.sin(frame * 0.075) * 0.16;
   const armSwing = Math.sin(frame * 0.075) * 0.12;
-  const gesture = hero ? interpolate(frame,[72,105,168,198],[0,1.08,1.08,0],clamp) : 0;
+  const gesture = hero ? interpolate(frame,[72,105,168,198],[0,.34,.34,0],clamp) : 0;
   const bob = Math.abs(Math.sin(frame * 0.075)) * 0.025;
   const skin = color;
   const outfit = hero ? "#090909" : shirt;
@@ -55,10 +57,10 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
         {[-.24,-.02,.20].map((y,i)=><mesh key={i} position={[.31,y,.294]}><sphereGeometry args={[.027,10,8]}/><meshStandardMaterial color="#b8a16b" metalness={.45} roughness={.4}/></mesh>)}
       </>}
       {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
-      {[-1,1].map((side,i)=><group key={i} position={[side*.74,2.30,0]} rotation={[0,0,side*(armSwing + (hero && side===1 ? gesture : 0))]}>
-        <mesh castShadow position={[0,-.50,0]}><boxGeometry args={[.48,1.02,.52]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+      {[-1,1].map((side,i)=><group key={i} position={[side*.54,2.28,0]} rotation={[0,0,side*(armSwing + (hero && side===1 ? gesture : 0))]}>
+        <mesh castShadow position={[0,-.46,0]}><boxGeometry args={[.50,.98,.54]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
         {hero && <mesh position={[0,-.88,.012]}><boxGeometry args={[.49,.12,.54]}/><meshStandardMaterial color="#252525" roughness={.62}/></mesh>}
-        <mesh castShadow position={[0,-1.00,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+        <mesh castShadow position={[0,-.94,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
       </group>)}
       {/* square Roblox head */}
       <group position={[0,2.82,0]}>
@@ -275,41 +277,65 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
-    <Storefront x={-5.35} z={-2.9} night={night} variant={0}/>
-    <Storefront x={5.35} z={-2.9} night={night} variant={1}/>
-    <Palm x={-7.4} z={-3.3} scale={1.05}/><Palm x={7.4} z={-3.5} scale={.98}/>
+    {(scene===0 || scene===3) && <>
+      <Storefront x={-5.35} z={-2.9} night={night} variant={0}/>
+      <Storefront x={5.35} z={-2.9} night={night} variant={1}/>
+      <Palm x={-7.4} z={-3.3} scale={1.05}/><Palm x={7.4} z={-3.5} scale={.98}/>
+    </>}
     {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
     <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
     <mesh position={[0,.10,-2.18]}><boxGeometry args={[15,.10,.10]}/><meshStandardMaterial color="#eee0c8"/></mesh>
-    <StreetLamp x={-6.35} z={-1.55} night={night}/><StreetLamp x={6.35} z={-1.55} night={night}/>
-    <StreetBench x={-5.15} z={-2.05}/><StreetBench x={5.15} z={-2.05}/>
-    {scene===1 && <group position={[0,0,-8.2]}>
+    {(scene===0 || scene===3) && <>
+      <StreetLamp x={-6.35} z={-1.55} night={night}/><StreetLamp x={6.35} z={-1.55} night={night}/>
+      <StreetBench x={-5.15} z={-2.05}/><StreetBench x={5.15} z={-2.05}/>
+    </>}
+    {scene===1 && <group position={[0,0,-5.8]}>
       <mesh castShadow position={[0,1.6,0]}><boxGeometry args={[8,.18,5]}/><meshStandardMaterial color="#c96e48"/></mesh>
       {[-3.7,3.7].map(x=><group key={x} position={[x,0,0]}><mesh position={[0,2.4,0]}><boxGeometry args={[.15,4.8,.15]}/><meshStandardMaterial color="#eeeeee"/></mesh><mesh position={[0,4.8,0]}><boxGeometry args={[.15,.15,5]}/><meshStandardMaterial color="#eeeeee"/></mesh></group>)}
       <mesh position={[0,.1,0]}><boxGeometry args={[7,.06,4]}/><meshStandardMaterial color="#d9a05c"/></mesh>
+      <mesh castShadow position={[0,3.05,-1.95]}><boxGeometry args={[1.65,1.05,.12]}/><meshStandardMaterial color="#f2eee5" roughness={.35}/></mesh>
+      <mesh position={[0,2.38,-1.72]}><torusGeometry args={[.42,.055,10,24]}/><meshStandardMaterial color="#e8a64c" metalness={.45}/></mesh>
     </group>}
-    {scene===2 && <group position={[0,0,-7.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
+    {scene===2 && <group position={[0,0,-5.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
     <Character x={-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
     <Character x={1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
   </group>;
 };
 
+const StoryOverlay: React.FC<{fade:number;label:string}> = ({fade,label}) => (
+  <AbsoluteFill style={{opacity:fade,pointerEvents:"none"}}>
+    <div style={{position:"absolute",top:92,left:56,right:56,display:"flex",justifyContent:"center"}}>
+      <div style={{fontFamily:"Arial, sans-serif",fontSize:34,fontWeight:900,letterSpacing:7,color:"#fff4d6",textShadow:"0 3px 16px #17213c",textTransform:"uppercase"}}>IN THIS TOWN</div>
+    </div>
+    <div style={{position:"absolute",bottom:110,left:60,right:60,textAlign:"center",fontFamily:"Arial, sans-serif",fontSize:25,fontWeight:800,letterSpacing:3,color:"#fff",textShadow:"0 3px 12px #101426"}}>{label}</div>
+  </AbsoluteFill>
+);
+
 export const InThisTown: React.FC = () => {
   const frame=useCurrentFrame();
   const scene = frame<300?0:frame<600?1:frame<900?2:3;
   const localFrame = frame%300;
-  const zoom = interpolate(localFrame,[0,300],[1,1.1],clamp);
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
+  const labels = ["THE TOWN","THE GAME","THE CELEBRATION","AFTER DARK"];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,8.3,24.85],fov:50}} shadows>
-      <SceneWorld frame={frame} scene={scene}/>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
+      <SceneWorld frame={localFrame} scene={scene}/>
     </ThreeCanvas>
-    <AbsoluteFill style={{opacity:fade, transform:`scale(${zoom})`, pointerEvents:"none"}}>
-      <div style={{position:"absolute",top:92,left:56,right:56,display:"flex",justifyContent:"center"}}>
-        <div style={{fontFamily:"Arial, sans-serif",fontSize:34,fontWeight:900,letterSpacing:7,color:"#fff4d6",textShadow:"0 3px 16px #17213c",textTransform:"uppercase"}}>IN THIS TOWN</div>
-      </div>
-      <div style={{position:"absolute",bottom:110,left:60,right:60,textAlign:"center",fontFamily:"Arial, sans-serif",fontSize:24,fontWeight:700,letterSpacing:2,color:"#fff",textShadow:"0 3px 12px #101426"}}>A ROBLOX CINEMATIC SHORT</div>
-    </AbsoluteFill>
+    <StoryOverlay fade={fade} label={labels[scene]}/>
+  </AbsoluteFill>;
+};
+
+export const InThisTownReview: React.FC = () => {
+  const frame=useCurrentFrame();
+  const scene=Math.min(3,Math.floor(frame/60));
+  const localFrame=(frame%60)*5;
+  const fadeIn=interpolate(frame%60,[0,5,54,59],[0,1,1,0],clamp);
+  const labels=["THE TOWN","THE GAME","THE CELEBRATION","AFTER DARK"];
+  return <AbsoluteFill style={{backgroundColor:"#101426"}}>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
+      <SceneWorld frame={localFrame} scene={scene}/>
+    </ThreeCanvas>
+    <StoryOverlay fade={fadeIn} label={labels[scene]}/>
   </AbsoluteFill>;
 };
