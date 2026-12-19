@@ -85,8 +85,8 @@ const Building:React.FC<{x:number;z:number;w:number;h:number;color:string;name?:
       <mesh castShadow><boxGeometry args={[w*.29,h*.31,.12]}/><meshStandardMaterial color="#493f37" roughness={.88}/></mesh>
       <mesh position={[0,0,.075]}><boxGeometry args={[w*.255,h*.275,.035]}/><meshStandardMaterial color="#83a6aa" metalness={.08} roughness={.28} emissive="#9ab9b5" emissiveIntensity={.12}/></mesh>
       <mesh position={[0,0,.105]}><boxGeometry args={[.07,h*.28,.04]}/><meshStandardMaterial map={timber}/></mesh>
-      <mesh castShadow position={[0,h*.155,.12]}><boxGeometry args={[w*.30,.12,.18]}/><meshStandardMaterial map={timber} color="#594332" roughness:.9/></mesh>
-      <mesh castShadow position={[0,-h*.155,.12]}><boxGeometry args={[w*.30,.14,.2]}/><meshStandardMaterial map={timber} color="#594332" roughness:.9/></mesh>
+      <mesh castShadow position={[0,h*.155,.12]}><boxGeometry args={[w*.30,.12,.18]}/><meshStandardMaterial map={timber} color="#594332" roughness={.9}/></mesh>
+      <mesh castShadow position={[0,-h*.155,.12]}><boxGeometry args={[w*.30,.14,.2]}/><meshStandardMaterial map={timber} color="#594332" roughness={.9}/></mesh>
     </group>)}
     <mesh castShadow position={[0,h*.37,2.95]}>
       <boxGeometry args={[w*.76,.22,.85]}/>
@@ -211,12 +211,12 @@ const HavenwoodWorld:React.FC=()=>{
     {[-1,1].map((s,i)=><group key={s} position={[s*5.5,.55,12+i*7]}><mesh castShadow><boxGeometry args={[2.2,.8,3.8]}/><meshStandardMaterial color={i===0?"#66869a":"#b66d59"}/></mesh><mesh position={[0,.48,-.2]}><boxGeometry args={[1.65,.65,1.8]}/><meshStandardMaterial color="#a9c4cc" metalness={.1} roughness={.25}/></mesh></group>)}
     {/* Street lamps placed on the near sidewalks inside the portrait camera frame, with visible bases, curved arms and lantern housings. */}
     {[-1,1].map(s=><group key={"lamp"+s} position={[s*7.15,0,5.2]}>
-      <mesh castShadow position={[0,.18,0]}><cylinderGeometry args={[.32,.38,.36,12]}/><meshStandardMaterial color="#55564f" metalness:.55 roughness:.48/></mesh>
-      <mesh castShadow position={[0,2.45,0]}><cylinderGeometry args={[.085,.13,4.55,10]}/><meshStandardMaterial color="#3f4947" metalness:.62 roughness:.4/></mesh>
-      <mesh castShadow position={[s*.42,4.72,0]} rotation={[0,0,-s*.32]}><cylinderGeometry args={[.075,.09,1.05,8]}/><meshStandardMaterial color="#3f4947" metalness:.62 roughness:.4/></mesh>
-      <mesh castShadow position={[s*.82,4.88,0]}><boxGeometry args={[.58,.18,.42]}/><meshStandardMaterial color="#394541" metalness:.55 roughness:.42/></mesh>
-      <mesh castShadow position={[s*.82,4.68,0]}><boxGeometry args={[.42,.22,.3]}/><meshStandardMaterial color="#f5dba5" emissive="#f2c778" emissiveIntensity:.65 transparent opacity:.94/></mesh>
-      <mesh position={[s*.82,4.54,0]}><boxGeometry args={[.5,.045,.36]}/><meshStandardMaterial color="#303b37" metalness:.45 roughness:.5/></mesh>
+      <mesh castShadow position={[0,.18,0]}><cylinderGeometry args={[.32,.38,.36,12]}/><meshStandardMaterial color="#55564f" metalness={.55} roughness={.48}/></mesh>
+      <mesh castShadow position={[0,2.45,0]}><cylinderGeometry args={[.085,.13,4.55,10]}/><meshStandardMaterial color="#3f4947" metalness={.62} roughness={.4}/></mesh>
+      <mesh castShadow position={[s*.42,4.72,0]} rotation={[0,0,-s*.32]}><cylinderGeometry args={[.075,.09,1.05,8]}/><meshStandardMaterial color="#3f4947" metalness={.62} roughness={.4}/></mesh>
+      <mesh castShadow position={[s*.82,4.88,0]}><boxGeometry args={[.58,.18,.42]}/><meshStandardMaterial color="#394541" metalness={.55} roughness={.4}2/></mesh>
+      <mesh castShadow position={[s*.82,4.68,0]}><boxGeometry args={[.42,.22,.3]}/><meshStandardMaterial color="#f5dba5" emissive="#f2c778" emissiveIntensity={.65} transparent opacity={.94}/></mesh>
+      <mesh position={[s*.82,4.54,0]}><boxGeometry args={[.5,.045,.36]}/><meshStandardMaterial color="#303b37" metalness:.45 roughness={.5}/></mesh>
       <pointLight position={[s*.82,4.55,0]} color="#ffe0a3" intensity={.45} distance={8} decay={2}/>
     </group>)}
   </group>;
