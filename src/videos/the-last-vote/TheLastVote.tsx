@@ -568,7 +568,6 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
   const palette = paletteForBeat(beatId);
   const chamber = ["04", "05"].includes(beatId);
   const city = beatId === "01" || beatId === "06";
-  const facade = beatId === "02" || beatId === "03";
   const article = beatId === "04";
   const vote = beatId === "05";
   const judgment = beatId === "06";
@@ -682,22 +681,6 @@ const InstitutionalEnvironment: React.FC<{ frame: number; beatId: string }> = ({
       {judgment && frame >= 2250 && <ClosingCelebration frame={frame} />}
       <ArchitecturalFinish beatId={beatId} />
       <AtmosphericDust frame={frame} />
-      {beatId === "02" && (
-        <group position={[0, 0, -2]}>
-          <mesh position={[-2.8, 1.0, 0]}>
-            <boxGeometry args={[3.0, 2.0, 0.8]} />
-            <meshStandardMaterial color="#4f5967" />
-          </mesh>
-          <mesh position={[2.8, 1.0, 0]}>
-            <boxGeometry args={[3.0, 2.0, 0.8]} />
-            <meshStandardMaterial color="#786b60" />
-          </mesh>
-          <mesh position={[0, 2.4, -0.2]}>
-            <boxGeometry args={[0.18, 3.6, 0.18]} />
-            <meshStandardMaterial color="#b8a47f" />
-          </mesh>
-        </group>
-      )}
     </>
   );
 };
