@@ -100,7 +100,7 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
   const wall = ["#e8c98b","#d8b6a0","#b8d0c5"][variant%3];
   const accent = ["#2c5b65","#80516a","#456c83"][variant%3];
   const glass = night ? "#f7c96a" : "#8ed9e8";
-  return <group position={[x,0,z]}>
+  return <group position={[x,0,z]} scale={1.22}>
     {/* Two-storey masonry shell, stepped parapet and deep cornice */}
     <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.88}/></mesh>
     <mesh castShadow position={[0,5.18,.02]}><boxGeometry args={[4.92,.24,1.62]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
@@ -167,8 +167,8 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
-    <Storefront x={-4.6} z={-4.4} night={night} variant={0}/>
-    <Storefront x={4.6} z={-4.4} night={night} variant={1}/>
+    <Storefront x={-5.35} z={-2.9} night={night} variant={0}/>
+    <Storefront x={5.35} z={-2.9} night={night} variant={1}/>
     <Palm x={-7.4} z={-3.3} scale={1.05}/><Palm x={7.4} z={-3.5} scale={.98}/>
     {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
     <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
