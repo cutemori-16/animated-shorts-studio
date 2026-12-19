@@ -26,7 +26,7 @@ const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
 
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
-const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean; winter?:boolean}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false,winter=false}) => {
+const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean; winter?:boolean; variant?:number}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false,winter=false,variant=0}) => {
   // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
   // and feet grounded to prevent visible gaps during the walk cycle.
   const stride = Math.sin(frame * 0.11) * 0.30;
@@ -34,11 +34,21 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
   const gesture = hero ? interpolate(frame,[24,52,92,126,176,218],[0,.58,.18,.66,.32,0],clamp) : Math.sin(frame*.032)*.12;
   const bob = Math.abs(Math.sin(frame * 0.11)) * 0.06;
   const skin = color;
-  const outfit = hero ? "#090909" : shirt;
-  const coat = hero ? "#17191f" : (shirt==="#668b83" ? "#315f60" : "#52677c");
-  const scarf = hero ? "#9a2734" : "#d8e5ec";
-  const pant = hero ? "#050505" : "#243653";
-  const shoe = hero ? "#050505" : "#e9e9e9";
+  const kidPalettes = [
+    {coat:"#e45b55",trim:"#ffd36b",pants:"#344c78",shoes:"#f4eee2",hat:"#f2bd48"},
+    {coat:"#397fbd",trim:"#f4d35e",pants:"#303d58",shoes:"#f6f1e8",hat:"#e85f72"},
+    {coat:"#6d9d61",trim:"#f5e7c5",pants:"#6b4b70",shoes:"#e9edf2",hat:"#e6a34f"},
+    {coat:"#a65f9a",trim:"#f6cb70",pants:"#315c63",shoes:"#fff0dc",hat:"#5a91bd"},
+    {coat:"#d18b42",trim:"#f5f0df",pants:"#394b66",shoes:"#f5f0df",hat:"#4d8c82"},
+    {coat:"#4e9a91",trim:"#f3c969",pants:"#75516b",shoes:"#f4eee2",hat:"#d96a54"},
+    {coat:"#6278bd",trim:"#f3d6a0",pants:"#435b48",shoes:"#f7f0e3",hat:"#d77d54"}
+  ];
+  const palette = kidPalettes[((variant%kidPalettes.length)+kidPalettes.length)%kidPalettes.length];
+  const outfit = hero ? "#090909" : palette.coat;
+  const coat = hero ? "#17191f" : palette.coat;
+  const scarf = hero ? "#9a2734" : palette.trim;
+  const pant = hero ? "#050505" : palette.pants;
+  const shoe = hero ? "#050505" : palette.shoes;
   return <group position={[x,0,z]} scale={scale}>
     <group position={[0,bob,0]}>
       {/* legs: hip pivots, lower edges and shoes all meet without floor penetration */}
@@ -50,12 +60,15 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
       <mesh castShadow position={[0,1.79,0]}><boxGeometry args={winter?[1.22,1.38,.68]:[1.08,1.28,.56]}/><meshStandardMaterial color={winter?coat:outfit} roughness={.88}/></mesh>
       {winter && <><mesh castShadow position={[0,2.38,.04]}><boxGeometry args={[.78,.24,.72]}/><meshStandardMaterial color={hero?"#252a32":"#3f7473"} roughness={.9}/></mesh><mesh castShadow position={[0,2.28,.37]}><boxGeometry args={[.22,.62,.075]}/><meshStandardMaterial color={scarf} roughness={.95}/></mesh></>}
       {!hero && <>
-        <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color="#d8f1e8" roughness={.8}/></mesh>
-        <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color="#f4f0df" roughness={.8}/></mesh>
-        <mesh position={[0,1.53,.31]}><boxGeometry args={[.58,.34,.045]}/><meshStandardMaterial color="#527d78" roughness={.8}/></mesh>
-        <mesh position={[0,1.52,.34]}><boxGeometry args={[.38,.045,.025]}/><meshStandardMaterial color="#f2d37a" roughness={.65}/></mesh>
-        <mesh position={[-.41,1.91,.294]} rotation={[0,0,-.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
-        <mesh position={[.41,1.91,.294]} rotation={[0,0,.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
+        <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color={palette.trim} roughness={.8}/></mesh>
+        <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color={palette.hat} roughness={.8}/></mesh>
+        <mesh position={[0,1.53,.31]}><boxGeometry args={[.58,.34,.045]}/><meshStandardMaterial color={palette.coat} roughness={.8}/></mesh>
+        <mesh position={[0,1.52,.34]}><boxGeometry args={[.38,.045,.025]}/><meshStandardMaterial color={palette.trim} roughness={.65}/></mesh>
+        <mesh position={[-.41,1.91,.294]} rotation={[0,0,-.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color={palette.trim} roughness={.7}/></mesh>
+        <mesh position={[.41,1.91,.294]} rotation={[0,0,.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color={palette.trim} roughness={.7}/></mesh>
+        {variant%3===0 && <mesh position={[0,1.82,.34]}><boxGeometry args={[.34,.22,.045]}/><meshStandardMaterial color={palette.hat}/></mesh>}
+        {variant%3===1 && <mesh position={[0,1.88,.35]}><torusGeometry args={[.16,.035,8,20]}/><meshStandardMaterial color={palette.hat}/></mesh>}
+        {variant%3===2 && <mesh position={[0,1.64,.35]}><boxGeometry args={[.32,.08,.04]}/><meshStandardMaterial color={palette.hat}/></mesh>}
       </>}
       {hero && <>
         <mesh position={[0,1.83,.286]}><boxGeometry args={[.34,.88,.025]}/><meshStandardMaterial color="#dedede" roughness={.82}/></mesh>
@@ -81,17 +94,19 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
           <mesh castShadow position={[-.35,.27,.46]} rotation={[0,0,-.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh castShadow position={[.35,.27,.46]} rotation={[0,0,.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh castShadow position={[0,.37,.49]} rotation={[0,0,.06]}><boxGeometry args={[.60,.19,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh position={[-.2,.055,.475]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
-          <mesh position={[.2,.055,.475]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
-          <mesh position={[-.19,.045,.548]}><sphereGeometry args={[.039,10,8]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[.21,.045,.548]}><sphereGeometry args={[.039,10,8]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[-.2,.19,.48]} rotation={[0,0,.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={hair}/></mesh>
-          <mesh position={[.2,.19,.48]} rotation={[0,0,-.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={hair}/></mesh>
-          <mesh position={[0,-.19,.49]}><torusGeometry args={[.13,.025,8,20,Math.PI]}/><meshStandardMaterial color="#9b4545" roughness={.8}/></mesh>
-          <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.48,.48,.12,24]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
-          <mesh castShadow position={[0,.68,-.035]}><boxGeometry args={[.76,.22,.72]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
-          <mesh castShadow position={[0,.52,.43]} rotation={[-.08,0,0]}><boxGeometry args={[.62,.07,.40]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
-          <mesh position={[0,.69,.34]}><boxGeometry args={[.16,.035,.025]}/><meshStandardMaterial color="#f2d37a" metalness={.3} roughness={.5}/></mesh>
+          <mesh position={[-.2,.055,.475]} scale={[variant%2===0?1.12:.82,variant%3===1?1.28:.92,1]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
+          <mesh position={[.2,.055,.475]} scale={[variant%2===0?1.12:.82,variant%3===1?1.28:.92,1]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
+          <mesh position={[-.19,.045,.548]}><sphereGeometry args={[variant%3===2?.030:.039,10,8]}/><meshBasicMaterial color={variant%2===0?"#24212a":"#31536b"}/></mesh>
+          <mesh position={[.21,.045,.548]}><sphereGeometry args={[variant%3===2?.030:.039,10,8]}/><meshBasicMaterial color={variant%2===0?"#24212a":"#31536b"}/></mesh>
+          <mesh position={[-.2,.19,.48]} rotation={[0,0,.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={variant%2===0?hair:palette.hat}/></mesh>
+          <mesh position={[.2,.19,.48]} rotation={[0,0,-.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={variant%2===0?hair:palette.hat}/></mesh>
+          <mesh position={[0,-.19,.49]}><torusGeometry args={[variant%3===0?.13:.10,.025,8,20,Math.PI]}/><meshStandardMaterial color={variant%2===0?"#9b4545":"#7d4b36"} roughness={.8}/></mesh>
+          {variant%3===1 && <><mesh position={[-.31,-.08,.49]}><sphereGeometry args={[.045,10,8]}/><meshBasicMaterial color="#e88b83"/></mesh><mesh position={[.31,-.08,.49]}><sphereGeometry args={[.045,10,8]}/><meshBasicMaterial color="#e88b83"/></mesh></>}
+          {variant%3===2 && <>{[-.28,-.12,.04,.20,.30].map((xx,i)=><mesh key={i} position={[xx,-.11,.49]}><sphereGeometry args={[.018,8,6]}/><meshBasicMaterial color="#8c563f"/></mesh>)}</>}
+          <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.48,.48,.12,24]}/><meshStandardMaterial color={palette.hat} roughness={.62}/></mesh>
+          <mesh castShadow position={[0,.68,-.035]}><boxGeometry args={[.76,.22,.72]}/><meshStandardMaterial color={palette.hat} roughness={.62}/></mesh>
+          <mesh castShadow position={[0,.52,.43]} rotation={[-.08,0,0]}><boxGeometry args={[.62,.07,.40]}/><meshStandardMaterial color={palette.hat} roughness={.62}/></mesh>
+          <mesh position={[0,.69,.34]}><boxGeometry args={[.16,.035,.025]}/><meshStandardMaterial color={palette.trim} metalness={.3} roughness={.5}/></mesh>
           <mesh position={[-.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
           <mesh position={[.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
         </>}
@@ -393,23 +408,23 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     </group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
     <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter scale={1.05}/>
-    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter scale={.95}/>
+    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter variant={1} scale={.95}/>
     {(scene===0 || scene===3) && <>
       {/* Adult neighbours and older residents animate the main street at multiple depths. */}
-      <Character x={-8.2} z={1.4} color="#bd8d68" hair="#3b332d" shirt="#8a5147" frame={frame+21} winter scale={.9}/>
-      <Character x={8.4} z={2.0} color="#d5aa88" hair="#4b4035" shirt="#526f7e" frame={frame+39} winter scale={.92}/>
+      <Character x={-8.2} z={1.4} color="#bd8d68" hair="#3b332d" shirt="#8a5147" frame={frame+21} winter variant={2} scale={.9}/>
+      <Character x={8.4} z={2.0} color="#d5aa88" hair="#4b4035" shirt="#526f7e" frame={frame+39} winter variant={3} scale={.92}/>
       <VillageElder x={-11.0} z={-1.0} frame={frame+55} skin="#b98262" coat="#66566b" scale={.78}/>
       <VillageElder x={11.0} z={-1.8} frame={frame+73} skin="#d2a17e" coat="#52665b" scale={.80}/>
-      <Character x={-6.9} z={7.2} color="#d5a17c" hair="#473a32" shirt="#8d704c" frame={frame+92} winter scale={.82}/>
-      <Character x={7.1} z={7.8} color="#aa795e" hair="#39302a" shirt="#735b79" frame={frame+111} winter scale={.84}/>
+      <Character x={-6.9} z={7.2} color="#d5a17c" hair="#473a32" shirt="#8d704c" frame={frame+92} winter variant={4} scale={.82}/>
+      <Character x={7.1} z={7.8} color="#aa795e" hair="#39302a" shirt="#735b79" frame={frame+111} winter variant={5} scale={.84}/>
     </>}
     {scene===1 && <>
-      <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.78}/>
-      <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.78}/>
-      <Character x={-10.8} z={7.5} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
-      <Character x={10.6} z={8} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
-      <Character x={-6.8} z={-12} color="#d5a17c" hair="#342820" shirt="#b16b45" frame={frame+70} winter scale={.76}/>
-      <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter scale={.76}/>
+      <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter variant={0} scale={.78}/>
+      <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter variant={1} scale={.78}/>
+      <Character x={-10.8} z={7.5} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter variant={2} scale={.72}/>
+      <Character x={10.6} z={8} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter variant={3} scale={.72}/>
+      <Character x={-6.8} z={-12} color="#d5a17c" hair="#342820" shirt="#b16b45" frame={frame+70} winter variant={4} scale={.76}/>
+      <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter variant={5} scale={.76}/>
     </>}
     {scene===2 && <>
       <Character x={-4.8+Math.sin(frame*.045)*1.4} z={-3.8+Math.cos(frame*.032)*1.2} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.76}/>
