@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   render:
-    name: Render \${{ matrix.segment }}
+    name: Render ${{ matrix.segment }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -33,17 +33,17 @@ jobs:
         run: npx remotion browser ensure
       - name: Render silent vertical segment
         env:
-          FRAME_RANGE: \${{ matrix.frames }}
-          SEGMENT_NAME: \${{ matrix.segment }}
+          FRAME_RANGE: ${{ matrix.frames }}
+          SEGMENT_NAME: ${{ matrix.segment }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts PaskongWalangKasama "out/\${SEGMENT_NAME}.mp4" --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="\${FRAME_RANGE}" --muted
+          npx remotion render src/index.ts PaskongWalangKasama "out/${SEGMENT_NAME}.mp4" --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="${FRAME_RANGE}" --muted
       - name: Validate segment
         env:
-          SEGMENT_NAME: \${{ matrix.segment }}
+          SEGMENT_NAME: ${{ matrix.segment }}
         run: |
           set -e
-          FILE="out/\${SEGMENT_NAME}.mp4"
+          FILE="out/${SEGMENT_NAME}.mp4"
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
@@ -51,8 +51,8 @@ jobs:
           test "$WIDTH" = "1080" && test "$HEIGHT" = "1920" && test "$FPS" = "30/1" && test "$FRAMES" = "900"
       - uses: actions/upload-artifact@v4
         with:
-          name: paskong-walang-kasama-\${{ matrix.segment }}
-          path: out/\${{ matrix.segment }}.mp4
+          name: paskong-walang-kasama-${{ matrix.segment }}
+          path: out/${{ matrix.segment }}.mp4
           if-no-files-found: error
           retention-days: 7
   merge:
@@ -72,7 +72,7 @@ jobs:
         run: |
           set -e
           for i in 01 02 03; do
-            FILE="segments/segment-\${i}.mp4"
+            FILE="segments/segment-${i}.mp4"
             test -f "$FILE"
             FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
             test "$FRAMES" = "900"
