@@ -99,17 +99,21 @@ const Palm: React.FC<{x:number;z:number;scale?:number}> = ({x,z,scale=1}) => <gr
 const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = ({x,z,night,variant=0}) => {
   const wall = ["#e8c98b","#d8b6a0","#b8d0c5"][variant%3];
   const accent = ["#2c5b65","#80516a","#456c83"][variant%3];
-  const glass = night ? "#f7c96a" : "#8ed9e8";
+  const glass = night ? "#f7c96a" : "#a5dce5";
+  const warmGlow = night ? 1.0 : .16;
   return <group position={[x,0,z]} scale={[1.22,1.5,1.22]}>
     {/* Two-storey masonry shell, stepped parapet and deep cornice */}
-    <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.88}/></mesh>
+    <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.94}/></mesh>
+    {/* Fine masonry courses and stone belt moulding add scale to the facade. */}
+    {[.62,3.08,4.72].map((yy,i)=><mesh key={i} position={[0,yy,.738]}><boxGeometry args={[4.48,.035,.035]}/><meshStandardMaterial color={i===1?"#b89b7b":"#f1dfc2"} roughness={.9}/></mesh>)}
+    {[-1.72,-.58,.58,1.72].map((xx,i)=><mesh key={i} position={[xx,2.78,.739]}><boxGeometry args={[.025,1.15,.035]}/><meshStandardMaterial color="#c5a985" roughness={.95}/></mesh>)}
     <mesh castShadow position={[0,5.18,.02]}><boxGeometry args={[4.92,.24,1.62]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
     <mesh castShadow position={[0,5.38,-.10]}><boxGeometry args={[4.55,.22,1.25]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
     <mesh position={[0,4.95,.76]}><boxGeometry args={[4.55,.10,.08]}/><meshStandardMaterial color="#f7e8c8"/></mesh>
     {/* Upper windows with surrounds, mullions, lintels and projecting sills */}
     {[-1.35,0,1.35].map((wx,i)=><group key={i} position={[wx,3.95,.755]}>
       <mesh><boxGeometry args={[.82,1.08,.07]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
-      <mesh position={[0,0,.045]}><boxGeometry args={[.62,.86,.035]}/><meshStandardMaterial color={glass} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.42:0} roughness={.28} metalness={.12}/></mesh>
+      <mesh position={[0,0,.045]}><boxGeometry args={[.62,.86,.035]}/><meshStandardMaterial color={glass} emissive="#f2b96b" emissiveIntensity={warmGlow*.28} roughness={.24} metalness={.16}/></mesh>
       <mesh position={[0,0,.075]}><boxGeometry args={[.045,.86,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
       <mesh position={[0,-.50,.10]}><boxGeometry args={[.94,.10,.22]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
       <mesh position={[0,.55,.08]}><boxGeometry args={[.94,.10,.18]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
@@ -117,15 +121,18 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
     {/* Shopfront display glazing and timber entrance */}
     {[-1.18,1.18].map((wx,i)=><group key={i} position={[wx,1.78,.76]}>
       <mesh><boxGeometry args={[1.25,1.65,.10]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
-      <mesh position={[0,0,.065]}><boxGeometry args={[1.08,1.48,.035]}/><meshStandardMaterial color={glass} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.58:0} roughness={.25}/></mesh>
+      <mesh position={[0,0,.065]}><boxGeometry args={[1.08,1.48,.035]}/><meshStandardMaterial color={glass} emissive="#f2b96b" emissiveIntensity={warmGlow*.42} roughness={.22} metalness={.12}/></mesh>
       <mesh position={[0,0,.09]}><boxGeometry args={[.045,1.45,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
       <mesh position={[0,-.28,.11]}><boxGeometry args={[1.05,.045,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
     </group>)}
+    {/* Soft warm interior bounce behind the shop glazing. */}
+    <pointLight position={[-1.18,1.9,.10]} color="#ffc477" intensity={night?4.2:.75} distance={5.5}/>
+    <pointLight position={[1.18,1.9,.10]} color="#ffc477" intensity={night?4.2:.75} distance={5.5}/>
     <mesh castShadow position={[0,1.55,.82]}><boxGeometry args={[.78,2.55,.16]}/><meshStandardMaterial color="#98583f" roughness={.7}/></mesh>
     <mesh position={[.23,1.55,.91]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#d7b56c" metalness={.6}/></mesh>
     <mesh position={[0,2.91,.91]}><boxGeometry args={[.58,.30,.035]}/><meshStandardMaterial color="#9bd4d5" roughness={.25}/></mesh>
     {/* Signboard and projecting striped canopy */}
-    <mesh castShadow position={[0,3.08,.88]}><boxGeometry args={[2.55,.43,.14]}/><meshStandardMaterial color="#f5e5bc" emissive={night?"#f4ae4c":"#000000"} emissiveIntensity={night?.38:0}/></mesh>
+    <mesh castShadow position={[0,3.08,.88]}><boxGeometry args={[2.55,.43,.14]}/><meshStandardMaterial color="#f5e5bc" emissive="#f4ae4c" emissiveIntensity={warmGlow*.30} roughness={.72}/></mesh>
     <mesh position={[0,3.08,.96]}><boxGeometry args={[2.30,.055,.025]}/><meshStandardMaterial color={accent}/></mesh>
     <mesh castShadow position={[0,2.67,1.02]} rotation={[-.12,0,0]}><boxGeometry args={[3.05,.16,.72]}/><meshStandardMaterial color={accent}/></mesh>
     {Array.from({length:7}).map((_,i)=><mesh key={i} position={[-1.31+i*.437,2.575,1.035]}><boxGeometry args={[.22,.035,.68]}/><meshStandardMaterial color={i%2?"#f6e7c7":"#e7a66f"}/></mesh>)}
@@ -161,8 +168,8 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   return <group>
     <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
     <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
-    <ambientLight intensity={night ? 0.45 : 1.15}/>
-    <directionalLight castShadow position={[-5,10,7]} intensity={night ? 1.25 : 2.1} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
+    <ambientLight intensity={night ? 0.42 : 0.95}/>
+    <directionalLight castShadow position={[-5,10,7]} intensity={night ? 1.15 : 1.85} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
