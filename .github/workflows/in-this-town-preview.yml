@@ -46,7 +46,7 @@ jobs:
       - name: Render 8-second visual review
         run: |
           mkdir -p out
-          npx remotion render src/index.ts InThisTown out/in-this-town-preview-8s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-239"
+          npx remotion render src/index.ts InThisTownReview out/in-this-town-preview-8s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-239"
 
       - name: Validate preview
         run: |
