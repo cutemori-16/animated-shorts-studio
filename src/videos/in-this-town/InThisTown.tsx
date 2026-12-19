@@ -11,8 +11,8 @@ const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const push = interpolate(frame,[0,240],[0,1],clamp);
   if (scene === 1) {
     // Basketball sequence: tighter portrait composition, with the court filling the frame.
-    camera.position.set(0,8.2,19.5);
-    camera.lookAt(0,2.2,-7.0);
+    camera.position.set(0,15,64);
+    camera.lookAt(0,3.2,-9.0);
     (camera as import("three").PerspectiveCamera).fov = 48;
   } else {
     camera.position.set(0,7.0-push*.25,31.5-push*1.5);
@@ -332,8 +332,22 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     </group>}
     {scene===2 && <group position={[0,0,-5.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
-    <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
-    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
+    <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter scale={1.05}/>
+    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter scale={.95}/>
+    {scene===1 && <>
+      <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.78}/>
+      <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.78}/>
+      <Character x={-10.8} z={7.5} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
+      <Character x={10.6} z={8} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
+      <Character x={-6.8} z={-12} color="#d5a17c" hair="#342820" shirt="#b16b45" frame={frame+70} winter scale={.76}/>
+      <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter scale={.76}/>
+    </>}
+    {scene===2 && <>
+      <Character x={-4.8} z={-3.8} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.76}/>
+      <Character x={4.7} z={-3.9} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.76}/>
+      <Character x={-3.8} z={1.8} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
+      <Character x={3.9} z={1.9} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
+    </>}
   </group>;
 };
 
