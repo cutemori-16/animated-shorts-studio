@@ -6,10 +6,9 @@ import {useThree} from "@react-three/fiber";
 export const IN_THIS_TOWN_FRAMES = 1200;
 
 /** Story camera: follows the two leads as they enter the town together. */
-const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
+const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const {camera} = useThree();
   const push = interpolate(frame,[0,240],[0,1],clamp);
-  const scene = Math.floor(frame/300);
   if (scene === 1) {
     // Basketball sequence: tighter portrait composition, with the court filling the frame.
     camera.position.set(0,8.2,19.5);
@@ -26,7 +25,7 @@ const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
 
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
-const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
+const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean; winter?:boolean}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false,winter=false}) => {
   // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
   // and feet grounded to prevent visible gaps during the walk cycle.
   const stride = Math.sin(frame * 0.075) * 0.16;
@@ -35,6 +34,8 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
   const bob = Math.abs(Math.sin(frame * 0.075)) * 0.025;
   const skin = color;
   const outfit = hero ? "#090909" : shirt;
+  const coat = hero ? "#17191f" : (shirt==="#668b83" ? "#315f60" : "#52677c");
+  const scarf = hero ? "#9a2734" : "#d8e5ec";
   const pant = hero ? "#050505" : "#243653";
   const shoe = hero ? "#050505" : "#e9e9e9";
   return <group position={[x,0,z]} scale={scale}>
@@ -45,7 +46,8 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
         <mesh castShadow position={[0,-.99,.075]}><boxGeometry args={[.50,.22,.68]}/><meshStandardMaterial color={shoe} roughness={.72}/></mesh>
       </group>)}
       {/* torso */}
-      <mesh castShadow position={[0,1.79,0]}><boxGeometry args={[1.08,1.28,.56]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+      <mesh castShadow position={[0,1.79,0]}><boxGeometry args={winter?[1.22,1.38,.68]:[1.08,1.28,.56]}/><meshStandardMaterial color={winter?coat:outfit} roughness={.88}/></mesh>
+      {winter && <><mesh castShadow position={[0,2.38,.04]}><boxGeometry args={[.78,.24,.72]}/><meshStandardMaterial color={hero?"#252a32":"#3f7473"} roughness={.9}/></mesh><mesh castShadow position={[0,2.28,.37]}><boxGeometry args={[.22,.62,.075]}/><meshStandardMaterial color={scarf} roughness={.95}/></mesh></>}>
       {!hero && <>
         <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color="#d8f1e8" roughness={.8}/></mesh>
         <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color="#f4f0df" roughness={.8}/></mesh>
@@ -66,9 +68,9 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
       </>}
       {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
       {[-1,1].map((side,i)=><group key={i} position={[side*.54,2.28,0]} rotation={[0,0,side*(armSwing + (hero && side===1 ? gesture : 0))]}>
-        <mesh castShadow position={[0,-.46,0]}><boxGeometry args={[.50,.98,.54]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-.46,0]}><boxGeometry args={winter?[.56,1.04,.62]:[.50,.98,.54]}/><meshStandardMaterial color={winter?coat:outfit} roughness={.88}/></mesh>
         {hero && <mesh position={[0,-.88,.012]}><boxGeometry args={[.49,.12,.54]}/><meshStandardMaterial color="#252525" roughness={.62}/></mesh>}
-        <mesh castShadow position={[0,-.94,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+        {winter && <mesh castShadow position={[0,-.91,.02]}><boxGeometry args={[.50,.22,.56]}/><meshStandardMaterial color={hero?"#20232a":"#273a4c"} roughness={.92}/></mesh>}<mesh castShadow position={[0,-.94,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={winter?(hero?"#20232a":"#273a4c"):skin} roughness={.82}/></mesh>
       </group>)}
       {/* square Roblox head */}
       <group position={[0,2.82,0]}>
@@ -88,8 +90,9 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
           <mesh position={[-.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
           <mesh position={[.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
         </>}
-        {hero && <>
-          <mesh castShadow position={[-.49,-.02,.02]}><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
+        {winter && !hero && <><mesh castShadow position={[0,.57,0]}><sphereGeometry args={[.53,20,12,0,Math.PI*2,0,Math.PI*.52]}/><meshStandardMaterial color="#344958" roughness={.92}/></mesh><mesh position={[0,.39,0]}><torusGeometry args={[.49,.075,8,24]}/><meshStandardMaterial color="#d7e2e7" roughness={.95}/></mesh></>}
+        {winter && hero && <><mesh position={[-.52,.12,0]}><sphereGeometry args={[.18,12,10]}/><meshStandardMaterial color="#252a32"/></mesh><mesh position={[.52,.12,0]}><sphereGeometry args={[.18,12,10]}/><meshStandardMaterial color="#252a32"/></mesh></>}
+        {hero && <><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
           <mesh castShadow position={[.49,-.02,.02]}><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
           <mesh castShadow position={[0,-.13,.50]}><boxGeometry args={[.62,.43,.13]}/><meshStandardMaterial color="#d98591" roughness={.82}/></mesh>
           <mesh position={[-.18,-.08,.575]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
@@ -245,13 +248,21 @@ const StreetBench: React.FC<{x:number;z:number}> = ({x,z}) => <group position={[
   {[-.45,0,.45].map(px=><mesh key={px} position={[px,1.02,-.145]}><boxGeometry args={[.035,.65,.025]}/><meshStandardMaterial color="#c18a58"/></mesh>)}
 </group>;
 
+const Snowfall: React.FC<{frame:number}> = ({frame}) => <group>
+  {Array.from({length:170}).map((_,i)=>{
+    const x=((i*37)%97)/97*42-21, z=((i*53)%89)/89*52-26;
+    const y=1+(((i*19)%101)/101*21+frame*.065*(.55+(i%5)*.13))%22;
+    return <mesh key={i} position={[x+Math.sin(frame*.018+i*1.7)*.32,y,z]}><sphereGeometry args={[.018+(i%4)*.009,6,6]}/><meshBasicMaterial color="#f7fbff" transparent opacity={.78}/></mesh>;
+  })}
+</group>;
+const SnowBank: React.FC<{x:number;z:number;length:number}> = ({x,z,length}) => <mesh receiveShadow position={[x,.12,z]}><boxGeometry args={[length,.28,.72]}/><meshStandardMaterial color="#edf4f8" roughness={1}/></mesh>;
 const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const night = scene===3;
   const warm = scene===2 || night;
   return <group>
-    <StoryCamera frame={frame}/>
-    <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
-    <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
+    <StoryCamera frame={frame} scene={scene}/>
+    <color attach="background" args={["#a9bacb"]}/>
+    <fog attach="fog" args={["#dce6ef",11,42]}/>
     {/* Layered sky elements sit behind the town, adding depth without crowding the character lane. */}
     <group position={[0,0,-19]}>
       {scene===0 && <>
@@ -282,7 +293,9 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <ambientLight intensity={night ? 0.55 : 1.0}/>
     <directionalLight castShadow position={[-7,13,8]} intensity={night ? 1.05 : 1.45} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-radius={8} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-0.00008} shadow-normalBias={0.045}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
-    <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
+    <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[100,100]}/><meshStandardMaterial color="#e5edf3" roughness={1}/></mesh>
+    <Snowfall frame={frame}/>
+    <SnowBank x={-8.4} z={1.8} length={12}/><SnowBank x={8.4} z={1.8} length={12}/>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
     {(scene===0 || scene===3) && <>
@@ -297,36 +310,25 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       <StreetLamp x={-6.35} z={-1.55} night={night}/><StreetLamp x={6.35} z={-1.55} night={night}/>
       <StreetBench x={-5.15} z={-2.05}/><StreetBench x={5.15} z={-2.05}/>
     </>}
-    {scene===1 && <group position={[0,0,-7.0]}>
-      {/* Full-scale half court: 12.5 units wide x 14 units deep, scaled against 3.8-unit avatars. */}
-      <mesh receiveShadow castShadow position={[0,-.035,0]}><boxGeometry args={[12.5,.18,14]}/><meshStandardMaterial color="#b97849" roughness={.72}/></mesh>
-      {/* Maple floor boards and subtle alternating timber tones. */}
-      {Array.from({length:28}).map((_,i)=><mesh key={"plank-"+i} position={[-6.02+i*.445,.061,0]}><boxGeometry args={[.018,.012,13.78]}/><meshStandardMaterial color="#e2b47b" roughness={.78}/></mesh>)}
-      <mesh position={[0,.068,0]}><boxGeometry args={[12.15,.025,13.65]}/><meshStandardMaterial color="#c88b59" roughness={.76}/></mesh>
-      {/* Boundary and half-court markings. */}
-      {[
-        [0,.092,-6.78,12.0,.035,.045],[0,.092,6.78,12.0,.035,.045],
-        [-5.98,.092,0,.045,.035,13.6],[5.98,.092,0,.045,.035,13.6],
-        [0,.094,0,12.0,.035,.045],
-        [0,.095,-4.0,4.8,.035,.045],
-        [-2.4,.095,-5.35,.045,.035,2.7],[2.4,.095,-5.35,.045,.035,2.7]
-      ].map((a,i)=><mesh key={"court-line-"+i} position={[a[0],a[1],a[2]]}><boxGeometry args={[a[3],a[4],a[5]??.045]}/><meshStandardMaterial color="#f8edda" roughness={.8}/></mesh>)}
-      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.098,-1.85]}><ringGeometry args={[1.72,1.77,48]}/><meshStandardMaterial color="#f8edda" side={2}/></mesh>
-      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.099,-5.45]}><ringGeometry args={[1.72,1.77,48]}/><meshStandardMaterial color="#f8edda" side={2}/></mesh>
-      {/* Painted key and free-throw lane. */}
-      <mesh position={[0,.086,-5.05]}><boxGeometry args={[4.75,.018,3.25]}/><meshStandardMaterial color="#d69b67" roughness={.8}/></mesh>
-      {/* Regulation-style hoop assembly, with steel support, transparent board, target square, rim and net. */}
-      <group position={[0,0,-13.05]}>
-        <mesh castShadow position={[0,1.55,-.58]}><boxGeometry args={[.24,3.1,.24]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
-        <mesh castShadow position={[0,3.02,-.35]}><boxGeometry args={[.16,.16,.72]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
-        <mesh castShadow position={[0,3.78,0]}><boxGeometry args={[1.82,1.08,.10]}/><meshStandardMaterial color="#dceaf0" transparent opacity={.62} roughness={.2} metalness={.12}/></mesh>
-        <mesh position={[0,3.72,.061]}><boxGeometry args={[.58,.42,.018]}/><meshStandardMaterial color="#f5f1e8" roughness={.6}/></mesh>
-        <mesh position={[0,3.48,.42]}><torusGeometry args={[.46,.055,12,40]}/><meshStandardMaterial color="#ed713e" metalness={.35} roughness={.42}/></mesh>
-        {Array.from({length:10}).map((_,i)=><mesh key={"net-"+i} position={[Math.cos(i*Math.PI/5)*.38,3.20,.42+Math.sin(i*Math.PI/5)*.38]} rotation={[0,0,Math.cos(i*Math.PI/5)*.18]}><cylinderGeometry args={[.012,.018,.55,5]}/><meshStandardMaterial color="#f4eee2" roughness={.8}/></mesh>)}
+    {scene===1 && <group position={[0,0,-9.0]}>
+      {/* Full outdoor court: 28m x 52m, proportioned against 3.8-unit avatars. */}
+      <mesh receiveShadow castShadow position={[0,-.035,0]}><boxGeometry args={[28,.18,52]}/><meshStandardMaterial color="#31596d" roughness={.88}/></mesh>
+      <mesh position={[0,.061,0]}><boxGeometry args={[27.5,.025,51.5]}/><meshStandardMaterial color="#426f82" roughness={.85}/></mesh>
+      {[-13.75,13.75].map(x=><mesh key={"sideline"+x} position={[x,.09,0]}><boxGeometry args={[.09,.035,51.5]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
+      {[-25.75,25.75].map(z=><mesh key={"baseline"+z} position={[0,.09,z]}><boxGeometry args={[27.6,.035,.09]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
+      <mesh position={[0,.09,0]}><boxGeometry args={[27.5,.035,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.10,0]}><ringGeometry args={[2.85,2.93,64]}/><meshStandardMaterial color="#f5f1df" side={2}/></mesh>
+      {[-1,1].map(side=><group key={"paint"+side} position={[0,.10,side*18.5]}><mesh><boxGeometry args={[5.8,.025,9.0]}/><meshStandardMaterial color="#3a6678"/></mesh><mesh position={[0,.025,-side*4.45]}><boxGeometry args={[5.8,.03,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh></group>)}
+      <group position={[0,0,-25.2]}>
+        <mesh castShadow position={[0,1.55,-.72]}><boxGeometry args={[.28,3.1,.28]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
+        <mesh castShadow position={[0,3.0,-.35]}><boxGeometry args={[.18,.18,.86]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
+        <mesh castShadow position={[0,3.82,0]}><boxGeometry args={[1.92,1.12,.12]}/><meshStandardMaterial color="#dceaf0" transparent opacity={.66} roughness={.2} metalness={.12}/></mesh>
+        <mesh position={[0,3.78,.07]}><boxGeometry args={[.60,.43,.025]}/><meshStandardMaterial color="#f5f1e8"/></mesh>
+        <mesh position={[0,3.05,.46]}><torusGeometry args={[.46,.055,12,40]}/><meshStandardMaterial color="#ed713e" metalness={.35} roughness={.42}/></mesh>
+        {Array.from({length:10}).map((_,i)=><mesh key={"net"+i} position={[Math.cos(i*Math.PI/5)*.38,2.78,.46+Math.sin(i*Math.PI/5)*.38]}><cylinderGeometry args={[.012,.018,.55,5]}/><meshStandardMaterial color="#f4eee2" roughness={.8}/></mesh>)}
       </group>
-      {/* Soft court-side spill lighting and grounded sidelines. */}
-      <mesh receiveShadow position={[-6.45,.02,0]}><boxGeometry args={[.18,.12,14.4]}/><meshStandardMaterial color="#59616b" roughness={.85}/></mesh>
-      <mesh receiveShadow position={[6.45,.02,0]}><boxGeometry args={[.18,.12,14.4]}/><meshStandardMaterial color="#59616b" roughness={.85}/></mesh>
+      <SnowBank x={-14.8} z={0} length={52}/><SnowBank x={14.8} z={0} length={52}/>
+      <SnowBank x={0} z={-27.3} length={28}/><SnowBank x={0} z={27.3} length={28}/>
     </group>}
     {scene===2 && <group position={[0,0,-5.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
