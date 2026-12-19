@@ -147,6 +147,36 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
       <mesh position={[0,0,.09]}><boxGeometry args={[.045,1.45,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
       <mesh position={[0,-.28,.11]}><boxGeometry args={[1.05,.045,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
     </group>)}
+    {/* Rear elevation: matching upper windows, masonry trim and a proper service entrance. */}
+    <group position={[0,0,-.755]} rotation={[0,Math.PI,0]}>
+      {[-1.35,0,1.35].map((wx,i)=><group key={"rear-upper-"+i} position={[wx,3.92,0]}>
+        <mesh castShadow><boxGeometry args={[.92,1.18,.09]}/><meshStandardMaterial color="#f1dfc2" roughness={.86}/></mesh>
+        <mesh position={[0,0,.055]}><boxGeometry args={[.68,.91,.035]}/><meshStandardMaterial color={glass} roughness={.3} metalness={.1}/></mesh>
+        <mesh position={[0,0,.078]}><boxGeometry args={[.045,.91,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+        <mesh position={[0,-.55,.08]}><boxGeometry args={[1.02,.10,.18]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      </group>)}
+      {[-1.35,1.35].map((wx,i)=><group key={"rear-lower-"+i} position={[wx,1.78,0]}>
+        <mesh castShadow><boxGeometry args={[1.12,1.52,.10]}/><meshStandardMaterial color="#f1dfc2"/></mesh>
+        <mesh position={[0,0,.06]}><boxGeometry args={[.91,1.28,.035]}/><meshStandardMaterial color={glass} roughness={.28}/></mesh>
+        <mesh position={[0,0,.085]}><boxGeometry args={[.04,1.26,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      </group>)}
+      <mesh castShadow position={[0,1.48,.035]}><boxGeometry args={[.92,2.45,.14]}/><meshStandardMaterial color="#86533e" roughness={.72}/></mesh>
+      <mesh position={[0,1.48,.115]}><boxGeometry args={[.62,1.78,.035]}/><meshStandardMaterial color="#a66c4b" roughness={.78}/></mesh>
+      <mesh position={[.30,1.48,.15]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#d7b56c" metalness={.55}/></mesh>
+      <mesh castShadow position={[0,2.82,.04]}><boxGeometry args={[1.18,.20,.16]}/><meshStandardMaterial color={accent}/></mesh>
+      <mesh position={[0,.30,.02]}><boxGeometry args={[4.5,.12,.16]}/><meshStandardMaterial color="#f5e5c8"/></mesh>
+    </group>
+    {/* Side elevations carry their own inset windows and corner trim for a finished 360° model. */}
+    {[-1,1].map((side)=><group key={"side-elevation-"+side} position={[side*2.31,0,0]} rotation={[0,side*Math.PI/2,0]}>
+      {[-.42,.48].map((zz,i)=><group key={"side-upper-"+i} position={[0,3.92,zz]}>
+        <mesh castShadow><boxGeometry args={[.88,1.16,.09]}/><meshStandardMaterial color="#f1dfc2"/></mesh>
+        <mesh position={[0,0,.055]}><boxGeometry args={[.64,.90,.035]}/><meshStandardMaterial color={glass} roughness={.3}/></mesh>
+        <mesh position={[0,0,.078]}><boxGeometry args={[.04,.90,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+        <mesh position={[0,-.54,.08]}><boxGeometry args={[.98,.10,.18]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      </group>)}
+      <mesh position={[0,.62,0]}><boxGeometry args={[.10,1.24,1.48]}/><meshStandardMaterial color="#f2dfbd" roughness={.9}/></mesh>
+      <mesh position={[0,5.02,0]}><boxGeometry args={[.10,.14,1.55]}/><meshStandardMaterial color="#f5e5c8"/></mesh>
+    </group>)}
     {/* Soft warm interior bounce behind the shop glazing. */}
     <pointLight position={[-1.18,1.9,.10]} color="#ffc477" intensity={night?4.2:.75} distance={5.5}/>
     <pointLight position={[1.18,1.9,.10]} color="#ffc477" intensity={night?4.2:.75} distance={5.5}/>
@@ -177,7 +207,7 @@ const Bird: React.FC<{frame:number;phase:number;radius:number;height:number}> = 
   const x = Math.cos(angle)*radius;
   const z = Math.sin(angle)*radius;
   return <group position={[x,height+Math.sin(frame*.045+phase)*.22,z]} rotation={[0,-angle+Math.PI/2,0]}>
-    <mesh><sphereGeometry args={[.105,.0+10,8]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
+    <mesh><sphereGeometry args={[.105,10,8]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
     <group position={[-.04,.025,0]} rotation={[0,0,flap]}>
       <mesh position={[-.24,0,0]} rotation={[0,0,.10]}><boxGeometry args={[.52,.045,.13]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
     </group>
@@ -188,9 +218,9 @@ const Bird: React.FC<{frame:number;phase:number;radius:number;height:number}> = 
   </group>;
 };
 const BirdFlock: React.FC<{frame:number}> = ({frame}) => <group>
-  <Bird frame={frame} phase={0} radius={11.5} height={9.4}/>
-  <Bird frame={frame} phase={2.1} radius={10.2} height={8.5}/>
-  <Bird frame={frame} phase={4.2} radius={12.6} height={10.2}/>
+  <Bird frame={frame} phase={0} radius={11.5} height={12.8}/>
+  <Bird frame={frame} phase={2.1} radius={10.2} height={12.0}/>
+  <Bird frame={frame} phase={4.2} radius={12.6} height={13.6}/>
 </group>;
 
 const StreetLamp: React.FC<{x:number;z:number;night:boolean}> = ({x,z,night}) => <group position={[x,0,z]}>
