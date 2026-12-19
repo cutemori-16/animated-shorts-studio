@@ -214,9 +214,9 @@ const HavenwoodWorld:React.FC=()=>{
       <mesh castShadow position={[0,.18,0]}><cylinderGeometry args={[.32,.38,.36,12]}/><meshStandardMaterial color="#55564f" metalness={.55} roughness={.48}/></mesh>
       <mesh castShadow position={[0,2.45,0]}><cylinderGeometry args={[.085,.13,4.55,10]}/><meshStandardMaterial color="#3f4947" metalness={.62} roughness={.4}/></mesh>
       <mesh castShadow position={[s*.42,4.72,0]} rotation={[0,0,-s*.32]}><cylinderGeometry args={[.075,.09,1.05,8]}/><meshStandardMaterial color="#3f4947" metalness={.62} roughness={.4}/></mesh>
-      <mesh castShadow position={[s*.82,4.88,0]}><boxGeometry args={[.58,.18,.42]}/><meshStandardMaterial color="#394541" metalness={.55} roughness={.4}2/></mesh>
+      <mesh castShadow position={[s*.82,4.88,0]}><boxGeometry args={[.58,.18,.42]}/><meshStandardMaterial color="#394541" metalness={.55} roughness={.42}/></mesh>
       <mesh castShadow position={[s*.82,4.68,0]}><boxGeometry args={[.42,.22,.3]}/><meshStandardMaterial color="#f5dba5" emissive="#f2c778" emissiveIntensity={.65} transparent opacity={.94}/></mesh>
-      <mesh position={[s*.82,4.54,0]}><boxGeometry args={[.5,.045,.36]}/><meshStandardMaterial color="#303b37" metalness:.45 roughness={.5}/></mesh>
+      <mesh position={[s*.82,4.54,0]}><boxGeometry args={[.5,.045,.36]}/><meshStandardMaterial color="#303b37" metalness={.45} roughness={.5}/></mesh>
       <pointLight position={[s*.82,4.55,0]} color="#ffe0a3" intensity={.45} distance={8} decay={2}/>
     </group>)}
   </group>;
