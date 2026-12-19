@@ -9,9 +9,17 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
   const {camera} = useThree();
   const push = interpolate(frame,[0,240],[0,1],clamp);
-  camera.position.set(0,7.0-push*.25,31.5-push*1.5);
-  camera.lookAt(0,4.0,-1.0+push*.2);
-  (camera as import("three").PerspectiveCamera).fov = 70;
+  const scene = Math.floor(frame/300);
+  if (scene === 1) {
+    // Basketball sequence: tighter portrait composition, with the court filling the frame.
+    camera.position.set(0,8.2,19.5);
+    camera.lookAt(0,2.2,-7.0);
+    (camera as import("three").PerspectiveCamera).fov = 48;
+  } else {
+    camera.position.set(0,7.0-push*.25,31.5-push*1.5);
+    camera.lookAt(0,4.0,-1.0+push*.2);
+    (camera as import("three").PerspectiveCamera).fov = 70;
+  }
   camera.updateProjectionMatrix();
   return null;
 };
@@ -289,17 +297,41 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       <StreetLamp x={-6.35} z={-1.55} night={night}/><StreetLamp x={6.35} z={-1.55} night={night}/>
       <StreetBench x={-5.15} z={-2.05}/><StreetBench x={5.15} z={-2.05}/>
     </>}
-    {scene===1 && <group position={[0,0,-5.8]}>
-      <mesh castShadow position={[0,1.6,0]}><boxGeometry args={[8,.18,5]}/><meshStandardMaterial color="#c96e48"/></mesh>
-      {[-3.7,3.7].map(x=><group key={x} position={[x,0,0]}><mesh position={[0,2.4,0]}><boxGeometry args={[.15,4.8,.15]}/><meshStandardMaterial color="#eeeeee"/></mesh><mesh position={[0,4.8,0]}><boxGeometry args={[.15,.15,5]}/><meshStandardMaterial color="#eeeeee"/></mesh></group>)}
-      <mesh position={[0,.1,0]}><boxGeometry args={[7,.06,4]}/><meshStandardMaterial color="#d9a05c"/></mesh>
-      <mesh castShadow position={[0,3.05,-1.95]}><boxGeometry args={[1.65,1.05,.12]}/><meshStandardMaterial color="#f2eee5" roughness={.35}/></mesh>
-      <mesh position={[0,2.38,-1.72]}><torusGeometry args={[.42,.055,10,24]}/><meshStandardMaterial color="#e8a64c" metalness={.45}/></mesh>
+    {scene===1 && <group position={[0,0,-7.0]}>
+      {/* Full-scale half court: 12.5 units wide x 14 units deep, scaled against 3.8-unit avatars. */}
+      <mesh receiveShadow castShadow position={[0,-.035,0]}><boxGeometry args={[12.5,.18,14]}/><meshStandardMaterial color="#b97849" roughness={.72}/></mesh>
+      {/* Maple floor boards and subtle alternating timber tones. */}
+      {Array.from({length:28}).map((_,i)=><mesh key={"plank-"+i} position={[-6.02+i*.445,.061,0]}><boxGeometry args={[.018,.012,13.78]}/><meshStandardMaterial color="#e2b47b" roughness={.78}/></mesh>)}
+      <mesh position={[0,.068,0]}><boxGeometry args={[12.15,.025,13.65]}/><meshStandardMaterial color="#c88b59" roughness={.76}/></mesh>
+      {/* Boundary and half-court markings. */}
+      {[
+        [0,.092,-6.78,12.0,.035,.045],[0,.092,6.78,12.0,.035,.045],
+        [-5.98,.092,0,.045,.035,13.6],[5.98,.092,0,.045,.035,13.6],
+        [0,.094,0,12.0,.035,.045],
+        [0,.095,-4.0,4.8,.035,.045],
+        [-2.4,.095,-5.35,.045,.035,2.7],[2.4,.095,-5.35,.045,.035,2.7]
+      ].map((a,i)=><mesh key={"court-line-"+i} position={[a[0],a[1],a[2]]}><boxGeometry args={[a[3],a[4],a[5]??.045]}/><meshStandardMaterial color="#f8edda" roughness={.8}/></mesh>)}
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.098,-1.85]}><ringGeometry args={[1.72,1.77,48]}/><meshStandardMaterial color="#f8edda" side={2}/></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,.099,-5.45]}><ringGeometry args={[1.72,1.77,48]}/><meshStandardMaterial color="#f8edda" side={2}/></mesh>
+      {/* Painted key and free-throw lane. */}
+      <mesh position={[0,.086,-5.05]}><boxGeometry args={[4.75,.018,3.25]}/><meshStandardMaterial color="#d69b67" roughness={.8}/></mesh>
+      {/* Regulation-style hoop assembly, with steel support, transparent board, target square, rim and net. */}
+      <group position={[0,0,-13.05]}>
+        <mesh castShadow position={[0,1.55,-.58]}><boxGeometry args={[.24,3.1,.24]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
+        <mesh castShadow position={[0,3.02,-.35]}><boxGeometry args={[.16,.16,.72]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
+        <mesh castShadow position={[0,3.78,0]}><boxGeometry args={[1.82,1.08,.10]}/><meshStandardMaterial color="#dceaf0" transparent opacity={.62} roughness={.2} metalness={.12}/></mesh>
+        <mesh position={[0,3.72,.061]}><boxGeometry args={[.58,.42,.018]}/><meshStandardMaterial color="#f5f1e8" roughness={.6}/></mesh>
+        <mesh position={[0,3.48,.42]}><torusGeometry args={[.46,.055,12,40]}/><meshStandardMaterial color="#ed713e" metalness={.35} roughness={.42}/></mesh>
+        {Array.from({length:10}).map((_,i)=><mesh key={"net-"+i} position={[Math.cos(i*Math.PI/5)*.38,3.20,.42+Math.sin(i*Math.PI/5)*.38]} rotation={[0,0,Math.cos(i*Math.PI/5)*.18]}><cylinderGeometry args={[.012,.018,.55,5]}/><meshStandardMaterial color="#f4eee2" roughness={.8}/></mesh>)}
+      </group>
+      {/* Soft court-side spill lighting and grounded sidelines. */}
+      <mesh receiveShadow position={[-6.45,.02,0]}><boxGeometry args={[.18,.12,14.4]}/><meshStandardMaterial color="#59616b" roughness={.85}/></mesh>
+      <mesh receiveShadow position={[6.45,.02,0]}><boxGeometry args={[.18,.12,14.4]}/><meshStandardMaterial color="#59616b" roughness={.85}/></mesh>
     </group>}
     {scene===2 && <group position={[0,0,-5.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
-    <Character x={-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
-    <Character x={1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
+    <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
+    <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
   </group>;
 };
 
