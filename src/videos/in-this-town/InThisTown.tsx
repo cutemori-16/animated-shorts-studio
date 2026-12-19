@@ -210,6 +210,38 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
 };
 
 
+/** Snow-capped village homes: varied roof pitches and set-backs create a layered street silhouette. */
+const VillageHouse: React.FC<{x:number;z:number;scale?:number;wall:string;roof:string}> = ({x,z,scale=1,wall,roof}) => <group position={[x,0,z]} scale={scale}>
+  <mesh castShadow receiveShadow position={[0,1.75,0]}><boxGeometry args={[5.2,3.5,4.2]}/><meshStandardMaterial color={wall} roughness={.94}/></mesh>
+  <mesh castShadow receiveShadow position={[0,3.75,0]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[4.15,4.15,4.55]}/><meshStandardMaterial color={roof} roughness={.9}/></mesh>
+  <mesh castShadow position={[0,4.05,0]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[4.32,4.32,4.62]}/><meshStandardMaterial color="#edf4f8" roughness={1}/></mesh>
+  <mesh castShadow position={[0,1.32,2.13]}><boxGeometry args={[1.08,2.55,.16]}/><meshStandardMaterial color="#76513e" roughness={.84}/></mesh>
+  <mesh position={[.30,1.3,2.23]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#d6b56c" metalness={.45}/></mesh>
+  {[-1.65,1.65].map(wx=><group key={wx} position={[wx,2.12,2.14]}>
+    <mesh><boxGeometry args={[1.08,1.0,.13]}/><meshStandardMaterial color="#f2e8d8"/></mesh>
+    <mesh position={[0,0,.08]}><boxGeometry args={[.86,.78,.035]}/><meshStandardMaterial color="#9ec6d1" roughness={.26} metalness={.1}/></mesh>
+    <mesh position={[0,0,.11]}><boxGeometry args={[.045,.78,.025]}/><meshStandardMaterial color="#f4e8d7"/></mesh>
+    <mesh position={[0,0,.11]}><boxGeometry args={[.86,.045,.025]}/><meshStandardMaterial color="#f4e8d7"/></mesh>
+  </group>)}
+  <mesh castShadow position={[1.75,4.0,-.65]}><boxGeometry args={[.58,1.6,.65]}/><meshStandardMaterial color="#8a8178" roughness={.95}/></mesh>
+  <mesh castShadow position={[1.75,4.85,-.65]}><boxGeometry args={[.78,.18,.82]}/><meshStandardMaterial color="#edf4f8" roughness={1}/></mesh>
+  <mesh castShadow position={[0,3.05,2.18]}><boxGeometry args={[1.5,.18,.28]}/><meshStandardMaterial color="#e8edf0" roughness={.95}/></mesh>
+</group>;
+
+const PineTree: React.FC<{x:number;z:number;scale?:number}> = ({x,z,scale=1}) => <group position={[x,0,z]} scale={scale}>
+  <mesh castShadow position={[0,1.05,0]}><cylinderGeometry args={[.16,.24,2.1,8]}/><meshStandardMaterial color="#68503e" roughness={1}/></mesh>
+  {[1.25,2.05,2.82].map((y,i)=><mesh key={i} castShadow position={[0,y,0]}><coneGeometry args={[1.15-i*.17,1.65,9]}/><meshStandardMaterial color={i===1?"#315d52":"#3b6d60"} roughness={.95}/></mesh>)}
+  {[1.25,2.05,2.82].map((y,i)=><mesh key={"snow"+i} position={[0,y+.13,0]}><coneGeometry args={[1.10-i*.17,1.48,9]}/><meshStandardMaterial color="#e8f0f5" roughness={1}/></mesh>)}
+</group>;
+
+const VillageElder: React.FC<{x:number;z:number;frame:number;skin:string;coat:string;scale?:number}> = ({x,z,frame,skin,coat,scale=.82}) => <group position={[x,0,z]}>
+  <Character x={0} z={0} color={skin} hair="#aaa9a2" shirt={coat} frame={frame} winter scale={scale}/>
+  <group position={[.48,.06,.16]} scale={scale}>
+    <mesh castShadow position={[0,.65,0]}><cylinderGeometry args={[.035,.045,1.3,8]}/><meshStandardMaterial color="#765c43" roughness={.85}/></mesh>
+    <mesh position={[0,1.31,0]}><sphereGeometry args={[.075,10,8]}/><meshStandardMaterial color="#765c43" roughness={.85}/></mesh>
+  </group>
+</group>;
+
 /** Small stylized birds circling overhead so they remain visible throughout the 360° orbit. */
 const Bird: React.FC<{frame:number;phase:number;radius:number;height:number}> = ({frame,phase,radius,height}) => {
   const angle = frame/240*Math.PI*2 + phase;
@@ -299,10 +331,17 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
     {(scene===0 || scene===3) && <>
+      {/* Background homes, middle-distance shops and foreground cottages use separate depth planes. */}
+      <VillageHouse x={-12.2} z={-13.5} scale={.92} wall="#d7c8ad" roof="#59616a"/>
+      <VillageHouse x={12.0} z={-14.8} scale={.88} wall="#c9d4cf" roof="#59616a"/>
+      <VillageHouse x={-12.8} z={5.2} scale={.72} wall="#d9bca6" roof="#655a58"/>
+      <VillageHouse x={12.7} z={6.0} scale={.76} wall="#c6c8b8" roof="#53646a"/>
       <Storefront x={-5.35} z={-2.9} night={night} variant={0}/>
       <Storefront x={5.35} z={-2.9} night={night} variant={1}/>
-      <Palm x={-7.4} z={-3.3} scale={1.05}/><Palm x={7.4} z={-3.5} scale={.98}/>
-    </>}
+      <Storefront x={-10.1} z={-8.8} night={night} variant={2}/>
+      <PineTree x={-8.5} z={-10.4} scale={1.12}/><PineTree x={8.7} z={-10.8} scale={1.08}/>
+      <PineTree x={-15.0} z={-2.8} scale={1.3}/><PineTree x={15.1} z={-3.2} scale={1.25}/>
+    </>
     {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
     <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
     <mesh position={[0,.10,-2.18]}><boxGeometry args={[15,.10,.10]}/><meshStandardMaterial color="#eee0c8"/></mesh>
@@ -334,6 +373,15 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
     <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter scale={1.05}/>
     <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter scale={.95}/>
+    {(scene===0 || scene===3) && <>
+      {/* Adult neighbours and older residents animate the main street at multiple depths. */}
+      <Character x={-8.2} z={1.4} color="#bd8d68" hair="#3b332d" shirt="#8a5147" frame={frame+21} winter scale={.9}/>
+      <Character x={8.4} z={2.0} color="#d5aa88" hair="#4b4035" shirt="#526f7e" frame={frame+39} winter scale={.92}/>
+      <VillageElder x={-11.0} z={-1.0} frame={frame+55} skin="#b98262" coat="#66566b" scale={.78}/>
+      <VillageElder x={11.0} z={-1.8} frame={frame+73} skin="#d2a17e" coat="#52665b" scale={.80}/>
+      <Character x={-6.9} z={7.2} color="#d5a17c" hair="#473a32" shirt="#8d704c" frame={frame+92} winter scale={.82}/>
+      <Character x={7.1} z={7.8} color="#aa795e" hair="#39302a" shirt="#735b79" frame={frame+111} winter scale={.84}/>
+    </>}
     {scene===1 && <>
       <Character x={-11.5} z={-7} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.78}/>
       <Character x={11.3} z={-6.5} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.78}/>
