@@ -100,7 +100,7 @@ const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = 
   const wall = ["#e8c98b","#d8b6a0","#b8d0c5"][variant%3];
   const accent = ["#2c5b65","#80516a","#456c83"][variant%3];
   const glass = night ? "#f7c96a" : "#8ed9e8";
-  return <group position={[x,0,z]} scale={1.22}>
+  return <group position={[x,0,z]} scale={[1.22,1.5,1.22]}>
     {/* Two-storey masonry shell, stepped parapet and deep cornice */}
     <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.88}/></mesh>
     <mesh castShadow position={[0,5.18,.02]}><boxGeometry args={[4.92,.24,1.62]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
