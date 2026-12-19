@@ -1,15 +1,18 @@
 name: Render The Last Vote (45s 2D)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       narration_url:
-        description: "HeyGen WAV URL for the approved Filipino narration"
-        required: true
+        description: "Optional fresh HeyGen WAV URL; if blank, reuse the narration from the approved first render"
+        required: false
         type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   render:
@@ -33,14 +36,24 @@ jobs:
 
       - name: Prepare narration for the 45-second cut
         env:
-          NARRATION_URL: ${{ inputs.narration_url }}
+          NARRATION_URL: \${{ github.event.inputs.narration_url }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           set -e
           mkdir -p public/audio out
-          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o /tmp/narration-original.wav
-          test -s /tmp/narration-original.wav
-          # Remove the spoken delivery cue at the head, then time-compress without changing pitch.
-          ffmpeg -y -i /tmp/narration-original.wav -af "atrim=start=0.30,asetpts=PTS-STARTPTS,atempo=1.25,apad=pad_dur=45" -t 45 -ar 48000 -ac 2 public/audio/narration.wav
+          if [ -n "$NARRATION_URL" ]; then
+            echo "Using the supplied fresh narration WAV."
+            curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o /tmp/narration-original.wav
+            test -s /tmp/narration-original.wav
+            ffmpeg -y -i /tmp/narration-original.wav -af "atrim=start=0.30,asetpts=PTS-STARTPTS,atempo=1.25,apad=pad_dur=45" -t 45 -ar 48000 -ac 2 public/audio/narration.wav
+          else
+            echo "Reusing the narration audio from the verified first render."
+            gh api -H "Accept: application/vnd.github+json" "/repos/$GITHUB_REPOSITORY/actions/artifacts/17293092663/zip" > /tmp/previous-render.zip
+            unzip -o /tmp/previous-render.zip -d /tmp/previous-render
+            PREVIOUS_MP4=$(find /tmp/previous-render -type f -name '*.mp4' | head -n 1)
+            test -n "$PREVIOUS_MP4"
+            ffmpeg -y -i "$PREVIOUS_MP4" -vn -af "atrim=duration=45,asetpts=PTS-STARTPTS,apad=pad_dur=45" -t 45 -ar 48000 -ac 2 public/audio/narration.wav
+          fi
           DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 public/audio/narration.wav)
           awk -v d="$DURATION" 'BEGIN { if (d < 44.9 || d > 45.1) exit 1 }'
           echo "Narration fitted to $DURATION seconds."
