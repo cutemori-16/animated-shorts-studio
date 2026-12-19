@@ -96,13 +96,63 @@ const Palm: React.FC<{x:number;z:number;scale?:number}> = ({x,z,scale=1}) => <gr
   {Array.from({length:7}).map((_,i)=><mesh key={i} castShadow position={[Math.cos(i*Math.PI*2/7)*.7,3.03+Math.sin(i*2.4)*.15,Math.sin(i*Math.PI*2/7)*.7]} rotation={[0,0,Math.cos(i*2.1)*.35]}><boxGeometry args={[1.45,.08,.24]}/><meshStandardMaterial color={i%2?"#277e55":"#39945d"}/></mesh>)}
 </group>;
 
-const Storefront: React.FC<{x:number;z:number;night:boolean}> = ({x,z,night}) => <group position={[x,0,z]}>
-  <mesh castShadow receiveShadow position={[0,2.3,0]}><boxGeometry args={[4.6,4.6,1.3]}/><meshStandardMaterial color="#e8c98b" roughness={.9}/></mesh>
-  <mesh castShadow position={[0,4.75,.02]}><boxGeometry args={[4.9,.22,1.5]}/><meshStandardMaterial color="#2c5b65"/></mesh>
-  <mesh position={[-1.05,2.45,.68]}><boxGeometry args={[1.25,1.75,.06]}/><meshStandardMaterial color={night?"#f7c96a":"#8ed9e8"} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night ? 0.55 : 0}/></mesh>
-  <mesh position={[1.05,2.45,.68]}><boxGeometry args={[1.25,1.75,.06]}/><meshStandardMaterial color={night?"#f7c96a":"#8ed9e8"} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.55:0}/></mesh>
-  <mesh castShadow position={[0,1.35,.72]}><boxGeometry args={[.82,2.3,.12]}/><meshStandardMaterial color="#a75b3d"/></mesh>
-  <mesh position={[0,3.75,.77]}><boxGeometry args={[2.5,.38,.08]}/><meshStandardMaterial color="#f5e5bc" emissive={night?"#f4ae4c":"#000000"} emissiveIntensity={night ? 0.4 : 0}/></mesh>
+const Storefront: React.FC<{x:number;z:number;night:boolean;variant?:number}> = ({x,z,night,variant=0}) => {
+  const wall = ["#e8c98b","#d8b6a0","#b8d0c5"][variant%3];
+  const accent = ["#2c5b65","#80516a","#456c83"][variant%3];
+  const glass = night ? "#f7c96a" : "#8ed9e8";
+  return <group position={[x,0,z]}>
+    {/* Two-storey masonry shell, stepped parapet and deep cornice */}
+    <mesh castShadow receiveShadow position={[0,2.55,0]}><boxGeometry args={[4.6,5.1,1.45]}/><meshStandardMaterial color={wall} roughness={.88}/></mesh>
+    <mesh castShadow position={[0,5.18,.02]}><boxGeometry args={[4.92,.24,1.62]}/><meshStandardMaterial color={accent} roughness={.72}/></mesh>
+    <mesh castShadow position={[0,5.38,-.10]}><boxGeometry args={[4.55,.22,1.25]}/><meshStandardMaterial color="#f1dfbd" roughness={.82}/></mesh>
+    <mesh position={[0,4.95,.76]}><boxGeometry args={[4.55,.10,.08]}/><meshStandardMaterial color="#f7e8c8"/></mesh>
+    {/* Upper windows with surrounds, mullions, lintels and projecting sills */}
+    {[-1.35,0,1.35].map((wx,i)=><group key={i} position={[wx,3.95,.755]}>
+      <mesh><boxGeometry args={[.82,1.08,.07]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      <mesh position={[0,0,.045]}><boxGeometry args={[.62,.86,.035]}/><meshStandardMaterial color={glass} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.42:0} roughness={.28} metalness={.12}/></mesh>
+      <mesh position={[0,0,.075]}><boxGeometry args={[.045,.86,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      <mesh position={[0,-.50,.10]}><boxGeometry args={[.94,.10,.22]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      <mesh position={[0,.55,.08]}><boxGeometry args={[.94,.10,.18]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+    </group>)}
+    {/* Shopfront display glazing and timber entrance */}
+    {[-1.18,1.18].map((wx,i)=><group key={i} position={[wx,1.78,.76]}>
+      <mesh><boxGeometry args={[1.25,1.65,.10]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      <mesh position={[0,0,.065]}><boxGeometry args={[1.08,1.48,.035]}/><meshStandardMaterial color={glass} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.58:0} roughness={.25}/></mesh>
+      <mesh position={[0,0,.09]}><boxGeometry args={[.045,1.45,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+      <mesh position={[0,-.28,.11]}><boxGeometry args={[1.05,.045,.025]}/><meshStandardMaterial color="#f5e6c9"/></mesh>
+    </group>)}
+    <mesh castShadow position={[0,1.55,.82]}><boxGeometry args={[.78,2.55,.16]}/><meshStandardMaterial color="#98583f" roughness={.7}/></mesh>
+    <mesh position={[.23,1.55,.91]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#d7b56c" metalness={.6}/></mesh>
+    <mesh position={[0,2.91,.91]}><boxGeometry args={[.58,.30,.035]}/><meshStandardMaterial color="#9bd4d5" roughness={.25}/></mesh>
+    {/* Signboard and projecting striped canopy */}
+    <mesh castShadow position={[0,3.08,.88]}><boxGeometry args={[2.55,.43,.14]}/><meshStandardMaterial color="#f5e5bc" emissive={night?"#f4ae4c":"#000000"} emissiveIntensity={night?.38:0}/></mesh>
+    <mesh position={[0,3.08,.96]}><boxGeometry args={[2.30,.055,.025]}/><meshStandardMaterial color={accent}/></mesh>
+    <mesh castShadow position={[0,2.67,1.02]} rotation={[-.12,0,0]}><boxGeometry args={[3.05,.16,.72]}/><meshStandardMaterial color={accent}/></mesh>
+    {Array.from({length:7}).map((_,i)=><mesh key={i} position={[-1.31+i*.437,2.575,1.035]}><boxGeometry args={[.22,.035,.68]}/><meshStandardMaterial color={i%2?"#f6e7c7":"#e7a66f"}/></mesh>)}
+    {/* Pilasters, base plinth and contrasting corner quoins */}
+    {[-2.08,2.08].map(px=><group key={px} position={[px,1.55,.78]}>
+      <mesh castShadow><boxGeometry args={[.20,3.1,.24]}/><meshStandardMaterial color="#f2dfbd"/></mesh>
+      <mesh position={[0,1.58,0]}><boxGeometry args={[.34,.14,.34]}/><meshStandardMaterial color={accent}/></mesh>
+      <mesh position={[0,-1.55,0]}><boxGeometry args={[.34,.14,.34]}/><meshStandardMaterial color={accent}/></mesh>
+    </group>)}
+    {[.22,4.98].map((yy,i)=><mesh key={i} position={[0,yy,.79]}><boxGeometry args={[4.65,.12,.16]}/><meshStandardMaterial color="#f5e5c8"/></mesh>)}
+    {[-2.20,2.20].map(px=><mesh key={px} position={[px,4.1,.78]}><boxGeometry args={[.16,1.55,.14]}/><meshStandardMaterial color="#f5e5c8"/></mesh>)}
+  </group>;
+};
+
+const StreetLamp: React.FC<{x:number;z:number;night:boolean}> = ({x,z,night}) => <group position={[x,0,z]}>
+  <mesh castShadow position={[0,1.75,0]}><cylinderGeometry args={[.075,.12,3.5,10]}/><meshStandardMaterial color="#303c4a" metalness={.55} roughness={.38}/></mesh>
+  <mesh castShadow position={[.30,3.38,0]} rotation={[0,0,-.35]}><cylinderGeometry args={[.045,.055,.72,8]}/><meshStandardMaterial color="#303c4a" metalness={.5}/></mesh>
+  <mesh castShadow position={[.56,3.18,0]}><boxGeometry args={[.46,.20,.30]}/><meshStandardMaterial color="#34485a" metalness={.35}/></mesh>
+  <mesh position={[.56,3.07,0]}><boxGeometry args={[.34,.035,.22]}/><meshStandardMaterial color="#ffe6a0" emissive="#ffd27a" emissiveIntensity={night?2.2:.35}/></mesh>
+  {night && <pointLight position={[.56,3.0,0]} color="#ffd27a" intensity={5} distance={5}/>}
+</group>;
+
+const StreetBench: React.FC<{x:number;z:number}> = ({x,z}) => <group position={[x,0,z]}>
+  {[-.62,.62].map(px=><mesh key={px} castShadow position={[px,.28,0]}><boxGeometry args={[.10,.55,.52]}/><meshStandardMaterial color="#39424b" metalness={.45}/></mesh>)}
+  <mesh castShadow position={[0,.55,0]}><boxGeometry args={[1.55,.14,.55]}/><meshStandardMaterial color="#98613f" roughness={.8}/></mesh>
+  <mesh castShadow position={[0,1.02,-.22]}><boxGeometry args={[1.55,.82,.12]}/><meshStandardMaterial color="#98613f" roughness={.8}/></mesh>
+  {[-.45,0,.45].map(px=><mesh key={px} position={[px,1.02,-.145]}><boxGeometry args={[.035,.65,.025]}/><meshStandardMaterial color="#c18a58"/></mesh>)}
 </group>;
 
 const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
@@ -117,15 +167,20 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
-    <Storefront x={-4.6} z={-4.4} night={night}/>
-    <Storefront x={4.6} z={-4.4} night={night}/>
-    <Palm x={-7} z={-3.4} scale={1.15}/><Palm x={7} z={-3.6} scale={1.05}/>
-    {scene===1 && <group position={[0,0,-5]}>
+    <Storefront x={-4.6} z={-4.4} night={night} variant={0}/>
+    <Storefront x={4.6} z={-4.4} night={night} variant={1}/>
+    <Palm x={-7.4} z={-3.3} scale={1.05}/><Palm x={7.4} z={-3.5} scale={.98}/>
+    {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
+    <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
+    <mesh position={[0,.10,-2.18]}><boxGeometry args={[15,.10,.10]}/><meshStandardMaterial color="#eee0c8"/></mesh>
+    <StreetLamp x={-6.35} z={-1.55} night={night}/><StreetLamp x={6.35} z={-1.55} night={night}/>
+    <StreetBench x={-5.15} z={-2.05}/><StreetBench x={5.15} z={-2.05}/>
+    {scene===1 && <group position={[0,0,-8.2]}>
       <mesh castShadow position={[0,1.6,0]}><boxGeometry args={[8,.18,5]}/><meshStandardMaterial color="#c96e48"/></mesh>
       {[-3.7,3.7].map(x=><group key={x} position={[x,0,0]}><mesh position={[0,2.4,0]}><boxGeometry args={[.15,4.8,.15]}/><meshStandardMaterial color="#eeeeee"/></mesh><mesh position={[0,4.8,0]}><boxGeometry args={[.15,.15,5]}/><meshStandardMaterial color="#eeeeee"/></mesh></group>)}
       <mesh position={[0,.1,0]}><boxGeometry args={[7,.06,4]}/><meshStandardMaterial color="#d9a05c"/></mesh>
     </group>}
-    {scene===2 && <group position={[0,0,-4]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
+    {scene===2 && <group position={[0,0,-7.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
     <Character x={-.9} color="#f3a13b" hair="#75462f" frame={frame} hero scale={1.05}/>
     <Character x={1.2} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} scale={.95}/>
   </group>;
