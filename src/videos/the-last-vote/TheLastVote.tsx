@@ -636,7 +636,7 @@ const OpeningHook: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 
-const Opening30s: React.FC<{ frame: number }> = ({ frame }) => {
+export const Opening30s: React.FC<{ frame: number }> = ({ frame }) => {
   if (frame >= 900) return null;
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const fade = (f: number, start: number, end: number) => clamp((f - start) / Math.max(1, end - start));
