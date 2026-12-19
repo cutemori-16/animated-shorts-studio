@@ -1,4 +1,4 @@
-name: In This Town — 8s Review Preview
+name: In This Town — 6s Film Preview
 
 on:
   push:
@@ -43,15 +43,15 @@ jobs:
       - name: Type-check project
         run: npx tsc --noEmit
 
-      - name: Render 8-second visual review
+      - name: Render first six seconds of the actual film
         run: |
           mkdir -p out
-          npx remotion render src/index.ts InThisTownReview out/in-this-town-preview-8s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-239"
+          npx remotion render src/index.ts InThisTown out/in-this-town-original-film-preview-6s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-179"
 
       - name: Validate preview
         run: |
           set -e
-          FILE=out/in-this-town-preview-8s.mp4
+          FILE=out/in-this-town-original-film-preview-6s.mp4
           WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
           HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
           FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
@@ -59,14 +59,14 @@ jobs:
           test "$WIDTH" = 1080
           test "$HEIGHT" = 1920
           test "$FPS" = 30/1
-          test "$FRAMES" = 240
-          echo "Validated 8-second preview: 1080x1920, 30 FPS, 240 frames"
+          test "$FRAMES" = 180
+          echo "Validated original 6-second film preview: 1080x1920, 30 FPS, 180 frames"
 
       - name: Upload preview
         uses: actions/upload-artifact@v4
         with:
-          name: in-this-town-8s-review
-          path: out/in-this-town-preview-8s.mp4
+          name: in-this-town-original-film-preview-6s
+          path: out/in-this-town-original-film-preview-6s.mp4
           retention-days: 7
 
 # Re-render preview after applying the supplied Roblox avatar reference.
