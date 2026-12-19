@@ -25,6 +25,14 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
       </group>)}
       {/* torso */}
       <mesh castShadow position={[0,1.79,0]}><boxGeometry args={[1.08,1.28,.56]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+      {!hero && <>
+        <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color="#d8f1e8" roughness={.8}/></mesh>
+        <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color="#f4f0df" roughness={.8}/></mesh>
+        <mesh position={[0,1.53,.31]}><boxGeometry args={[.58,.34,.045]}/><meshStandardMaterial color="#218875" roughness={.8}/></mesh>
+        <mesh position={[0,1.52,.34]}><boxGeometry args={[.38,.045,.025]}/><meshStandardMaterial color="#f2d37a" roughness={.65}/></mesh>
+        <mesh position={[-.41,1.91,.294]} rotation={[0,0,-.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
+        <mesh position={[.41,1.91,.294]} rotation={[0,0,.2]}><boxGeometry args={[.13,.60,.04]}/><meshStandardMaterial color="#f2d37a" roughness={.7}/></mesh>
+      </>}
       {hero && <>
         <mesh position={[0,1.83,.286]}><boxGeometry args={[.34,.88,.025]}/><meshStandardMaterial color="#dedede" roughness={.82}/></mesh>
         <mesh position={[-.19,2.36,.315]} rotation={[0,0,-.28]}><boxGeometry args={[.28,.25,.035]}/><meshStandardMaterial color="#f1f1f1" roughness={.82}/></mesh>
@@ -45,12 +53,19 @@ const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; s
       <group position={[0,2.82,0]}>
         <mesh castShadow><boxGeometry args={[.98,.98,.92]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
         {!hero && <>
-          <mesh castShadow position={[0,.48,-.015]}><boxGeometry args={[1.02,.18,.96]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh castShadow position={[-.34,.28,.475]}><boxGeometry args={[.22,.25,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh castShadow position={[.34,.28,.475]}><boxGeometry args={[.22,.25,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[0,.46,-.015]}><boxGeometry args={[1.02,.20,.96]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[-.35,.27,.46]} rotation={[0,0,-.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[.35,.27,.46]} rotation={[0,0,.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[0,.37,.49]} rotation={[0,0,.06]}><boxGeometry args={[.60,.19,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh position={[-.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
           <mesh position={[.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[0,-.19,.475]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
+          <mesh position={[0,-.19,.475]}><boxGeometry args={[.22,.055,.025]}/><meshBasicMaterial color="#9b4545"/></mesh>
+          <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.48,.48,.12,24]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
+          <mesh castShadow position={[0,.68,-.035]}><boxGeometry args={[.76,.22,.72]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
+          <mesh castShadow position={[0,.52,.43]} rotation={[-.08,0,0]}><boxGeometry args={[.62,.07,.40]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
+          <mesh position={[0,.69,.34]}><boxGeometry args={[.16,.035,.025]}/><meshStandardMaterial color="#f2d37a" metalness={.3} roughness={.5}/></mesh>
+          <mesh position={[-.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
+          <mesh position={[.49,.05,.02]}><boxGeometry args={[.12,.34,.28]}/><meshStandardMaterial color="#202a36" roughness={.42}/></mesh>
         </>}
         {hero && <>
           <mesh castShadow position={[-.49,-.02,.02]}><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
