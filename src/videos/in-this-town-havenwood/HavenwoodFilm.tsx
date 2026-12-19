@@ -106,7 +106,7 @@ const HavenwoodWorld:React.FC=()=>{
       <HeroRig frame={frame} turntable={false}/>
     </group>
     {/* A few parked cars */}
-    {[-1,1].map((s,i)=><group key={s} position={[s*5.5,.55,12+i*7]}><mesh castShadow><boxGeometry args={[2.2,.8,3.8]}/><meshStandardMaterial color={i===0?"#66869a":"#b66d59"}/></mesh><mesh position={[0,.48,-.2]}><boxGeometry args={[1.65,.65,1.8]}/><meshStandardMaterial color="#a9c4cc" metalness:.1 roughness:.25/></mesh></group>)}
+    {[-1,1].map((s,i)=><group key={s} position={[s*5.5,.55,12+i*7]}><mesh castShadow><boxGeometry args={[2.2,.8,3.8]}/><meshStandardMaterial color={i===0?"#66869a":"#b66d59"}/></mesh><mesh position={[0,.48,-.2]}><boxGeometry args={[1.65,.65,1.8]}/><meshStandardMaterial color="#a9c4cc" metalness={.1} roughness={.25}/></mesh></group>)}
     {/* Distant street lamps */}
     {[-1,1].map(s=><group key={s} position={[s*10,0,-10]}><mesh position={[0,3,0]}><cylinderGeometry args={[.09,.12,6,8]}/><meshStandardMaterial color="#484b47"/></mesh><mesh position={[0,6,0]}><sphereGeometry args={[.25,12,8]}/><meshStandardMaterial color="#f8d99b" emissive="#f2c778" emissiveIntensity={.8}/></mesh></group>)}
   </group>;
