@@ -341,7 +341,7 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       <Storefront x={-10.1} z={-8.8} night={night} variant={2}/>
       <PineTree x={-8.5} z={-10.4} scale={1.12}/><PineTree x={8.7} z={-10.8} scale={1.08}/>
       <PineTree x={-15.0} z={-2.8} scale={1.3}/><PineTree x={15.1} z={-3.2} scale={1.25}/>
-    </>
+    </>}
     {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
     <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
     <mesh position={[0,.10,-2.18]}><boxGeometry args={[15,.10,.10]}/><meshStandardMaterial color="#eee0c8"/></mesh>
