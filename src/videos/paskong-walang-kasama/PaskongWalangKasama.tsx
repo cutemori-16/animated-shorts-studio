@@ -4,8 +4,8 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 const scenes=[0,390,765,1110,1485,1830,2235,2700];
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
 const mix=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],clamp);
-const Rain:React.FC<{f:number;opacity?:number}> = ({f,opacity=1})=><g opacity={opacity}>{Array.from({length:105},(_,i)=>{const x=(i*139+f*13+i*17)%1160-40,y=(i*223+f*27+i*31)%2020-50;return <path key={i} d={\`M\${x} \${y} l-19 62\`} stroke="#c2dce8" strokeWidth={i%4===0?3:2} opacity={i%3?.2:.42}/>})}</g>;
-const Mom:React.FC<{x:number;y:number;s?:number;f:number;pose?:string}> = ({x,y,s=1,f,pose="walk"})=><g transform={\`translate(\${x} \${y+(pose==="walk"?Math.sin(f/5)*5:Math.sin(f/24))}) scale(\${s})\`} strokeLinecap="round" strokeLinejoin="round">
+const Rain:React.FC<{f:number;opacity?:number}> = ({f,opacity=1})=><g opacity={opacity}>{Array.from({length:105},(_,i)=>{const x=(i*139+f*13+i*17)%1160-40,y=(i*223+f*27+i*31)%2020-50;return <path key={i} d={`M${x} ${y} l-19 62`} stroke="#c2dce8" strokeWidth={i%4===0?3:2} opacity={i%3?.2:.42}/>})}</g>;
+const Mom:React.FC<{x:number;y:number;s?:number;f:number;pose?:string}> = ({x,y,s=1,f,pose="walk"})=><g transform={`translate(${x} ${y+(pose==="walk"?Math.sin(f/5)*5:Math.sin(f/24))}) scale(${s})`} strokeLinecap="round" strokeLinejoin="round">
  <ellipse cy="194" rx="66" ry="12" fill="#07131b" opacity=".4"/>
  <path d="M-30 75 Q-52 125 -44 190 L44 190 Q52 125 30 75Z" fill="#735448" stroke="#302523" strokeWidth="7"/>
  <path d="M-31 82 Q0 100 31 82 L36 140 Q0 151 -36 140Z" fill="#354e59"/>
@@ -14,10 +14,10 @@ const Mom:React.FC<{x:number;y:number;s?:number;f:number;pose?:string}> = ({x,y,
  <circle r="35" fill="#b98262" stroke="#50382f" strokeWidth="6"/>
  <path d="M-35 -7 Q-31 -49 12 -42 Q42 -36 37 -3 Q10 -21 -2 -20Z" fill="#25272b"/>
  <path d="M-14 7 l9 -1 M12 6 l9 1 M-4 21 q5 3 10 0" fill="none" stroke="#4b302b" strokeWidth="3"/>
- {pose==="prayer"?<g stroke="#b98262" strokeWidth="13" fill="none"><path d="M-27 60 Q-12 90 0 104 Q12 90 27 60"/></g>:<g stroke="#b98262" strokeWidth="13" fill="none"><path d={\`M-30 58 Q-58 88 -55 \${pose==="work"?120:130}\`}/><path d={\`M30 58 Q58 88 55 \${pose==="work"?120:130}\`}/></g>}
+ {pose==="prayer"?<g stroke="#b98262" strokeWidth="13" fill="none"><path d="M-27 60 Q-12 90 0 104 Q12 90 27 60"/></g>:<g stroke="#b98262" strokeWidth="13" fill="none"><path d={`M-30 58 Q-58 88 -55 ${pose==="work"?120:130}`}/><path d={`M30 58 Q58 88 55 ${pose==="work"?120:130}`}/></g>}
  <path d="M-26 190 l-9 35 M26 190 l9 35 M-48 226 h29 M19 226 h29" stroke="#20282e" strokeWidth="15"/>
 </g>;
-const Kid:React.FC<{x:number;y:number;f:number}> = ({x,y,f})=><g transform={\`translate(\${x} \${y+Math.sin(f/20)*2})\`}>
+const Kid:React.FC<{x:number;y:number;f:number}> = ({x,y,f})=><g transform={`translate(${x} ${y+Math.sin(f/20)*2})`}>
  <circle r="30" fill="#b98262" stroke="#50372e" strokeWidth="5"/><path d="M-29 -8 Q-20 -42 12 -34 Q34 -29 29 -4Z" fill="#28272a"/>
  <path d="M-27 36 L27 36 L46 145 L-46 145Z" fill="#26324e" stroke="#111b30" strokeWidth="5"/>
  <path d="M-28 55 L-55 104 M28 55 L55 104" stroke="#b98262" strokeWidth="10"/>
@@ -38,7 +38,7 @@ const House:React.FC=()=> <g>
  <path d="M340 1130 V1350 M250 1240 H430" stroke="#b9a17a" strokeWidth="8"/>
  <rect x="640" y="1210" width="170" height="440" fill="#3a2924" stroke="#241b19" strokeWidth="12"/>
 </g>;
-const Forest:React.FC=()=> <g>{Array.from({length:10},(_,i)=><g key={i} transform={\`translate(\${i*125-30} 0)\`}><path d="M25 1450 Q5 850 40 300 L92 1450Z" fill={i%2?"#233d3b":"#30483e"}/><path d="M55 500 Q-80 350 -10 210 Q90 240 55 500 M60 650 Q160 430 210 560 Q180 730 60 650" fill="#294c43"/></g>)}<path d="M0 1510 Q300 1450 550 1520 Q800 1450 1080 1510 V1920 H0Z" fill="#263a35"/></g>;
+const Forest:React.FC=()=> <g>{Array.from({length:10},(_,i)=><g key={i} transform={`translate(${i*125-30} 0)`}><path d="M25 1450 Q5 850 40 300 L92 1450Z" fill={i%2?"#233d3b":"#30483e"}/><path d="M55 500 Q-80 350 -10 210 Q90 240 55 500 M60 650 Q160 430 210 560 Q180 730 60 650" fill="#294c43"/></g>)}<path d="M0 1510 Q300 1450 550 1520 Q800 1450 1080 1510 V1920 H0Z" fill="#263a35"/></g>;
 
 export const PASKONG_FRAMES=2700;
 export const PaskongWalangKasama:React.FC=()=>{
@@ -47,7 +47,7 @@ export const PaskongWalangKasama:React.FC=()=>{
  const bg=n===3?"#1a2c29":n===4?"#1a2933":n===5?"#111f2b":"#172735";
  const cam=interpolate(t,[0,end-start],[1,1.045],clamp);
  return <AbsoluteFill style={{backgroundColor:"#101b26",overflow:"hidden"}}>
-  <AbsoluteFill style={{transform:\`scale(\${cam})\`}}>
+  <AbsoluteFill style={{transform:`scale(${cam})`}}>
    <svg viewBox="0 0 1080 1920" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="sky" x2="0" y2="1"><stop stopColor="#101d2a"/><stop offset="1" stopColor="#344754"/></linearGradient><radialGradient id="warm"><stop stopColor="#f3c47b" stopOpacity=".5"/><stop offset="1" stopColor="#f3c47b" stopOpacity="0"/></radialGradient></defs>
     <rect width="1080" height="1920" fill={bg}/>
