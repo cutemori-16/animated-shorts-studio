@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render:last-vote": "remotion render src/index.ts TheLastVote out/the-last-vote-90s.mp4"
+    "render:last-vote": "remotion render src/index.ts TheLastVote out/the-last-vote-90s.mp4",
+    "render:paskong": "remotion render src/index.ts PaskongWalangKasama out/paskong-walang-kasama-90s.mp4 --codec h264 --crf 18 --muted"
   },
   "dependencies": {
     "@react-three/fiber": "^9.0.0",
