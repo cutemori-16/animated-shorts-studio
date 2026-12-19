@@ -68,3 +68,5 @@ jobs:
           name: in-this-town-8s-review
           path: out/in-this-town-preview-8s.mp4
           retention-days: 7
+
+# Re-render preview after applying the supplied Roblox avatar reference.
