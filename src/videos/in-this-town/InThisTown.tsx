@@ -11,7 +11,7 @@ const StoryCamera: React.FC<{frame:number}> = ({frame}) => {
   const push = interpolate(frame,[0,240],[0,1],clamp);
   camera.position.set(0,7.0-push*.25,31.5-push*1.5);
   camera.lookAt(0,4.0,-1.0+push*.2);
-  camera.fov = 70;
+  (camera as import("three").PerspectiveCamera).fov = 70;
   camera.updateProjectionMatrix();
   return null;
 };
