@@ -1,0 +1,65 @@
+name: Havenwood — 6s Film Preview
+
+on:
+  push:
+    branches:
+      - production/in-this-town-havenwood
+    paths:
+      - "src/videos/in-this-town-havenwood/**"
+      - "src/Root.tsx"
+      - ".github/workflows/havenwood-film-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: havenwood-film-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Havenwood production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/in-this-town-havenwood
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Remotion browser and FFmpeg
+        run: |
+          npx remotion browser ensure
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Render six-second Havenwood film opening
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts HavenwoodFilmPreview out/havenwood-film-preview-6s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000
+      - name: Validate vertical 60 FPS preview
+        run: |
+          set -e
+          FILE=out/havenwood-film-preview-6s.mp4
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
+          test "$WIDTH" = 1080
+          test "$HEIGHT" = 1920
+          test "$FPS" = 60/1
+          test "$FRAMES" = 360
+          echo "Validated Havenwood film preview: 1080x1920, 60 FPS, 360 frames"
+      - name: Upload Havenwood film preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: havenwood-film-preview-6s
+          path: out/havenwood-film-preview-6s.mp4
+          retention-days: 7
