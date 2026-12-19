@@ -130,10 +130,12 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
 
   const voting = frame >= 1800;
   const markIndex = LAST_VOTE_CAST.findIndex((character) => character.id === "SEN-MV");
+  // Keep the opening architecture readable: only three small figures appear,
+  // staged as distant witnesses in clear forecourt lanes.
   const visible = frame < 900
-    ? [0, 1, 2, 3, 4]
+    ? [0, 2, 4]
     : frame < 1800
-      ? [10, 11, 12, 13, 14]
+      ? [10, 12, 14]
       : [10, 11, 12, 13, 14, markIndex];
 
   const markFocus = voting ? THREE.MathUtils.smoothstep(frame, 1950, 1980) : 0;
@@ -150,9 +152,10 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
         const isMark = character.id === "SEN-MV";
         const rearSlot = slot < 5;
         const t = frame / 30;
+        const openingGroup = frame < 900 || (frame >= 900 && frame < 1800);
         const baseX = voting
           ? (slot - 2) * 1.48
-          : (slot - (visible.length - 1) / 2) * 1.58;
+          : (slot - (visible.length - 1) / 2) * 2.15;
         const openingProgress = frame < 450
           ? THREE.MathUtils.smoothstep(frame, 0, 449)
           : frame < 900
@@ -166,13 +169,15 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
         const focus = isMark ? markFocus : 0;
         const scale = voting
           ? character.heightScale * THREE.MathUtils.lerp(0.76, 1.18, focus)
-          : character.heightScale * 0.92;
-        const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
+          : character.heightScale * (openingGroup ? 0.58 : 0.92);
+        const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 0.68;
+        // Keep all opening figures on the open forecourt, well in front of
+        // the building footprint and stair/column silhouettes.
         const openingZ = frame < 450
-          ? THREE.MathUtils.lerp(3.25, 0.52, openingProgress) + ((slot % 2) * 0.14)
+          ? THREE.MathUtils.lerp(6.4, 5.4, openingProgress) + ((slot % 2) * 0.12)
           : frame < 900
-            ? THREE.MathUtils.lerp(3.0, 0.42, openingProgress) + ((slot % 3) * 0.12)
-            : 0.55;
+            ? THREE.MathUtils.lerp(6.2, 5.2, openingProgress) + ((slot % 2) * 0.12)
+            : 5.3;
         const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : openingZ;
         const x = voting ? baseX + Math.sin(t * 0.35 + index) * 0.035 : openingX;
         const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
