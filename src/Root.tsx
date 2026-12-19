@@ -1,14 +1,11 @@
 import React from "react";
-import { Composition } from "remotion";
-import { TheLastVote, THE_LAST_VOTE_FRAMES } from "./videos/the-last-vote/TheLastVote";
+import {Composition} from "remotion";
+import {TheLastVote, THE_LAST_VOTE_FRAMES} from "./videos/the-last-vote/TheLastVote";
+import {InThisTown, IN_THIS_TOWN_FRAMES} from "./videos/in-this-town/InThisTown";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition
-    id="TheLastVote"
-    component={TheLastVote}
-    durationInFrames={THE_LAST_VOTE_FRAMES}
-    fps={30}
-    width={1080}
-    height={1920}
-  />
+  <>
+    <Composition id="TheLastVote" component={TheLastVote} durationInFrames={THE_LAST_VOTE_FRAMES} fps={30} width={1080} height={1920}/>
+    <Composition id="InThisTown" component={InThisTown} durationInFrames={IN_THIS_TOWN_FRAMES} fps={30} width={1080} height={1920}/>
+  </>
 );
