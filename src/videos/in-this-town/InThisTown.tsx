@@ -12,9 +12,9 @@ const StoryCamera: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const push = interpolate(frame,[0,337.5],[0,1],clamp);
   if (scene === 1) {
     // Basketball sequence: tighter portrait composition, with the court filling the frame.
-    camera.position.set(Math.sin(frame*.012)*1.15,15+Math.sin(frame*.018)*.35,64-interpolate(frame,[0,337.5],[0,2.8],clamp));
-    camera.lookAt(Math.sin(frame*.009)*1.4,3.2,-9.0+Math.sin(frame*.014)*.65);
-    (camera as import("three").PerspectiveCamera).fov = 48;
+    camera.position.set(Math.sin(frame*.022)*1.1,13.5+Math.sin(frame*.04)*.45,31.5-interpolate(frame,[0,337.5],[0,2.2],clamp));
+    camera.lookAt(Math.sin(frame*.018)*.8,1.8,-9.0+Math.sin(frame*.03)*.55);
+    (camera as import("three").PerspectiveCamera).fov = 62;
   } else {
     camera.position.set(Math.sin(frame*.014)*.75,7.0-push*.45+Math.sin(frame*.025)*.12,31.5-push*2.7);
     camera.lookAt(Math.sin(frame*.010)*1.2,4.0+Math.sin(frame*.018)*.18,-1.0+push*.7);
@@ -29,10 +29,10 @@ const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as c
 const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean; winter?:boolean}> = ({x,z=0,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false,winter=false}) => {
   // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
   // and feet grounded to prevent visible gaps during the walk cycle.
-  const stride = Math.sin(frame * 0.075) * 0.16;
-  const armSwing = Math.sin(frame * 0.075) * 0.12;
-  const gesture = hero ? interpolate(frame,[72,105,168,198],[0,.34,.34,0],clamp) : 0;
-  const bob = Math.abs(Math.sin(frame * 0.075)) * 0.025;
+  const stride = Math.sin(frame * 0.11) * 0.30;
+  const armSwing = Math.sin(frame * 0.11) * 0.27;
+  const gesture = hero ? interpolate(frame,[24,52,92,126,176,218],[0,.58,.18,.66,.32,0],clamp) : Math.sin(frame*.032)*.12;
+  const bob = Math.abs(Math.sin(frame * 0.11)) * 0.06;
   const skin = color;
   const outfit = hero ? "#090909" : shirt;
   const coat = hero ? "#17191f" : (shirt==="#668b83" ? "#315f60" : "#52677c");
@@ -335,17 +335,22 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     <SnowBank x={-8.4} z={1.8} length={12}/><SnowBank x={8.4} z={1.8} length={12}/>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
     {[-5.5,-2.75,0,2.75,5.5].map(x=><mesh key={x} position={[x,.045,2.1]}><boxGeometry args={[.08,.025,4.8]}/><meshStandardMaterial color="#f5df9c"/></mesh>)}
-    {(scene===0 || scene===3) && <>
-      {/* Background homes, middle-distance shops and foreground cottages use separate depth planes. */}
+    {scene!==1 && <>
+      {/* The town block stays populated and architecturally layered across non-court chapters. */}
       <VillageHouse x={-12.2} z={-13.5} scale={.92} wall="#d7c8ad" roof="#59616a"/>
       <VillageHouse x={12.0} z={-14.8} scale={.88} wall="#c9d4cf" roof="#59616a"/>
       <VillageHouse x={-12.8} z={5.2} scale={.72} wall="#d9bca6" roof="#655a58"/>
       <VillageHouse x={12.7} z={6.0} scale={.76} wall="#c6c8b8" roof="#53646a"/>
+      <VillageHouse x={-17.0} z={-20.0} scale={.70} wall="#d6b8a0" roof="#5b6671"/>
+      <VillageHouse x={17.0} z={-19.0} scale={.72} wall="#b9cfc5" roof="#4d6266"/>
       <Storefront x={-5.35} z={-2.9} night={night} variant={0}/>
       <Storefront x={5.35} z={-2.9} night={night} variant={1}/>
       <Storefront x={-10.1} z={-8.8} night={night} variant={2}/>
+      <Storefront x={10.1} z={-8.8} night={night} variant={0}/>
+      <Storefront x={0} z={-15.2} night={night} variant={1}/>
       <PineTree x={-8.5} z={-10.4} scale={1.12}/><PineTree x={8.7} z={-10.8} scale={1.08}/>
       <PineTree x={-15.0} z={-2.8} scale={1.3}/><PineTree x={15.1} z={-3.2} scale={1.25}/>
+      <PineTree x={-18.0} z={-12.5} scale={1.05}/><PineTree x={18.0} z={-12.0} scale={1.08}/>
     </>}
     {/* Sidewalk, curb, lamps and benches are kept clear of the character lane. */}
     <mesh receiveShadow position={[0,-.015,-1.65]}><boxGeometry args={[15,.20,1.15]}/><meshStandardMaterial color="#c7bba5" roughness={.95}/></mesh>
@@ -356,14 +361,14 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
     </>}
     {scene===1 && <group position={[0,0,-9.0]}>
       {/* Full outdoor court: 28m x 52m, proportioned against 3.8-unit avatars. */}
-      <mesh receiveShadow castShadow position={[0,-.035,0]}><boxGeometry args={[28,.18,52]}/><meshStandardMaterial color="#31596d" roughness={.88}/></mesh>
-      <mesh position={[0,.061,0]}><boxGeometry args={[27.5,.025,51.5]}/><meshStandardMaterial color="#426f82" roughness={.85}/></mesh>
-      {[-13.75,13.75].map(x=><mesh key={"sideline"+x} position={[x,.09,0]}><boxGeometry args={[.09,.035,51.5]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
-      {[-25.75,25.75].map(z=><mesh key={"baseline"+z} position={[0,.09,z]}><boxGeometry args={[27.6,.035,.09]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
-      <mesh position={[0,.09,0]}><boxGeometry args={[27.5,.035,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh>
+      <mesh receiveShadow castShadow position={[0,-.035,0]}><boxGeometry args={[20,.18,32]}/><meshStandardMaterial color="#31596d" roughness={.88}/></mesh>
+      <mesh position={[0,.061,0]}><boxGeometry args={[19.5,.025,31.5]}/><meshStandardMaterial color="#426f82" roughness={.85}/></mesh>
+      {[-9.75,9.75].map(x=><mesh key={"sideline"+x} position={[x,.09,0]}><boxGeometry args={[.09,.035,31.5]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
+      {[-15.75,15.75].map(z=><mesh key={"baseline"+z} position={[0,.09,z]}><boxGeometry args={[19.6,.035,.09]}/><meshStandardMaterial color="#f5f1df"/></mesh>)}
+      <mesh position={[0,.09,0]}><boxGeometry args={[19.5,.035,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh>
       <mesh rotation={[-Math.PI/2,0,0]} position={[0,.10,0]}><ringGeometry args={[2.85,2.93,64]}/><meshStandardMaterial color="#f5f1df" side={2}/></mesh>
-      {[-1,1].map(side=><group key={"paint"+side} position={[0,.10,side*18.5]}><mesh><boxGeometry args={[5.8,.025,9.0]}/><meshStandardMaterial color="#3a6678"/></mesh><mesh position={[0,.025,-side*4.45]}><boxGeometry args={[5.8,.03,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh></group>)}
-      <group position={[0,0,-25.2]}>
+      {[-1,1].map(side=><group key={"paint"+side} position={[0,.10,side*11.5]}><mesh><boxGeometry args={[5.8,.025,9.0]}/><meshStandardMaterial color="#3a6678"/></mesh><mesh position={[0,.025,-side*4.45]}><boxGeometry args={[5.8,.03,.08]}/><meshStandardMaterial color="#f5f1df"/></mesh></group>)}
+      <group position={[0,0,-15.2]}>
         <mesh castShadow position={[0,1.55,-.72]}><boxGeometry args={[.28,3.1,.28]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
         <mesh castShadow position={[0,3.0,-.35]}><boxGeometry args={[.18,.18,.86]}/><meshStandardMaterial color="#59616b" metalness={.65} roughness={.38}/></mesh>
         <mesh castShadow position={[0,3.82,0]}><boxGeometry args={[1.92,1.12,.12]}/><meshStandardMaterial color="#dceaf0" transparent opacity={.66} roughness={.2} metalness={.12}/></mesh>
@@ -371,10 +376,21 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
         <mesh position={[0,3.05,.46]}><torusGeometry args={[.46,.055,12,40]}/><meshStandardMaterial color="#ed713e" metalness={.35} roughness={.42}/></mesh>
         {Array.from({length:10}).map((_,i)=><mesh key={"net"+i} position={[Math.cos(i*Math.PI/5)*.38,2.78,.46+Math.sin(i*Math.PI/5)*.38]}><cylinderGeometry args={[.012,.018,.55,5]}/><meshStandardMaterial color="#f4eee2" roughness={.8}/></mesh>)}
       </group>
-      <SnowBank x={-14.8} z={0} length={52}/><SnowBank x={14.8} z={0} length={52}/>
-      <SnowBank x={0} z={-27.3} length={28}/><SnowBank x={0} z={27.3} length={28}/>
+            <group position={[Math.sin(frame*.075)*3.2,.65+Math.abs(Math.sin(frame*.14))*1.75,-2+Math.sin(frame*.045)*6]} rotation={[frame*.15,frame*.18,frame*.1]}>
+        <mesh castShadow><sphereGeometry args={[.42,24,18]}/><meshStandardMaterial color="#d96a2d" roughness={.72}/></mesh>
+        <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.425,.018,8,32]}/><meshStandardMaterial color="#252525" roughness={.8}/></mesh>
+        <mesh rotation={[0,0,Math.PI/2]}><torusGeometry args={[.425,.018,8,32]}/><meshStandardMaterial color="#252525" roughness={.8}/></mesh>
+      </group>
+      <SnowBank x={-10.8} z={0} length={32}/><SnowBank x={10.8} z={0} length={32}/>
+      <SnowBank x={0} z={-17.2} length={20}/><SnowBank x={0} z={17.2} length={20}/>
     </group>}
-    {scene===2 && <group position={[0,0,-5.5]}>{Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive={night?"#ff75cf":"#000000"} emissiveIntensity={night?.4:0}/></mesh>)}</group>}
+    {scene===2 && <group position={[0,0,-5.5]}>
+      <mesh castShadow receiveShadow position={[0,.42,-1]}><boxGeometry args={[12,.8,5.5]}/><meshStandardMaterial color="#59486f" roughness={.72}/></mesh>
+      <mesh castShadow position={[0,1.05,-1]}><boxGeometry args={[11.4,.18,5.0]}/><meshStandardMaterial color="#c58b55" roughness={.65}/></mesh>
+      {[-5,5].map(x=>[-2.7,.7].map(z=><mesh key={x+"-"+z} castShadow position={[x,3.0,z-1]}><boxGeometry args={[.28,4,.28]}/><meshStandardMaterial color="#6a526f" roughness={.7}/></mesh>))}
+      <mesh castShadow position={[0,5.0,-2.0]}><boxGeometry args={[11,.35,.55]}/><meshStandardMaterial color="#e8c27b" roughness={.6}/></mesh>
+      {Array.from({length:14}).map((_,i)=><mesh key={i} position={[(i-6.5)*.72,Math.sin(i*1.7)*.45+1.1,-.3]}><sphereGeometry args={[.12+(i%3)*.035,10,10]}/><meshStandardMaterial color={["#ffcf54","#ff6e83","#78d6f0","#b18aff"][i%4]} emissive="#ff75cf" emissiveIntensity={.25}/></mesh>)}
+    </group>}
     {/* The leads walk into town together; the suited hero gestures toward the shops. */}
     <Character x={scene===1?-1.25:-.9-interpolate(frame,[0,240],[.45,0],clamp)} z={scene===1?-1.9:-1.2+interpolate(frame,[0,240],[0,2.2],clamp)} color="#f3a13b" hair="#75462f" frame={frame} hero winter scale={1.05}/>
     <Character x={scene===1?1.25:1.2-interpolate(frame,[0,240],[.25,0],clamp)} z={scene===1?-2.15:-1.35+interpolate(frame,[0,240],[0,2.0],clamp)} color="#d9a77f" hair="#3a3030" shirt="#668b83" frame={frame+9} winter scale={.95}/>
@@ -396,10 +412,10 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       <Character x={6.9} z={-12.5} color="#c38d6b" hair="#29252a" shirt="#577c73" frame={frame+83} winter scale={.76}/>
     </>}
     {scene===2 && <>
-      <Character x={-4.8} z={-3.8} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.76}/>
-      <Character x={4.7} z={-3.9} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.76}/>
-      <Character x={-3.8} z={1.8} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
-      <Character x={3.9} z={1.9} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
+      <Character x={-4.8+Math.sin(frame*.045)*1.4} z={-3.8+Math.cos(frame*.032)*1.2} color="#bd8d68" hair="#30251f" shirt="#a44d4d" frame={frame+18} winter scale={.76}/>
+      <Character x={4.7-Math.sin(frame*.045)*1.4} z={-3.9+Math.cos(frame*.034)*1.2} color="#e0b18b" hair="#46342a" shirt="#b4a06b" frame={frame+31} winter scale={.76}/>
+      <Character x={-3.8+Math.sin(frame*.04)} z={1.8+Math.sin(frame*.03)} color="#d7a47e" hair="#29252a" shirt="#526f8d" frame={frame+44} winter scale={.72}/>
+      <Character x={3.9-Math.sin(frame*.04)} z={1.9+Math.sin(frame*.03)} color="#a9785c" hair="#30241f" shirt="#8c668c" frame={frame+57} winter scale={.72}/>
     </>}
   </group>;
 };
@@ -417,7 +433,7 @@ export const InThisTown: React.FC = () => {
   const frame=useCurrentFrame();
   const scene = frame<338?0:frame<675?1:frame<1012?2:3;
   const localFrame = scene===0?frame:scene===1?frame-338:scene===2?frame-675:frame-1012;
-  const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
+  const fade = interpolate(frame,[0,18,1332,1350],[0,1,1,0],clamp);
   const labels = ["A TOWN TOGETHER","THE WINTER GAME","ONE BIG CELEBRATION","LIGHTS OF HOME"];
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
     <ThreeCanvas width={1080} height={1920} camera={{position:[0,7,31.5],fov:70}} shadows>
