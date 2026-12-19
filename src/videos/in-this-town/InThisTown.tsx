@@ -1,8 +1,22 @@
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
+import {useThree} from "@react-three/fiber";
 
 export const IN_THIS_TOWN_FRAMES = 1200;
+
+/** Deterministic 360-degree orbit for the dedicated environment-review preview. */
+const OrbitCamera: React.FC<{frame:number}> = ({frame}) => {
+  const {camera} = useThree();
+  const angle = (frame / 240) * Math.PI * 2;
+  const radius = 19;
+  const targetX = 0;
+  const targetY = 3.35;
+  const targetZ = -1.15;
+  camera.position.set(targetX + Math.sin(angle) * radius, 5.35, targetZ + Math.cos(angle) * radius);
+  camera.lookAt(targetX, targetY, targetZ);
+  return null;
+};
 
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
@@ -166,6 +180,7 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   const night = scene===3;
   const warm = scene===2 || night;
   return <group>
+    <OrbitCamera frame={frame}/>
     <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
     <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
     {/* Layered sky elements sit behind the town, adding depth without crowding the character lane. */}
@@ -226,7 +241,7 @@ export const InThisTown: React.FC = () => {
   const zoom = interpolate(localFrame,[0,300],[1,1.1],clamp);
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,3.1,17],fov:40}} shadows>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,5.35,17.85],fov:52}} shadows>
       <SceneWorld frame={frame} scene={scene}/>
     </ThreeCanvas>
     <AbsoluteFill style={{opacity:fade, transform:`scale(${zoom})`, pointerEvents:"none"}}>
