@@ -47,7 +47,7 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
       </group>)}
       {/* torso */}
       <mesh castShadow position={[0,1.79,0]}><boxGeometry args={winter?[1.22,1.38,.68]:[1.08,1.28,.56]}/><meshStandardMaterial color={winter?coat:outfit} roughness={.88}/></mesh>
-      {winter && <><mesh castShadow position={[0,2.38,.04]}><boxGeometry args={[.78,.24,.72]}/><meshStandardMaterial color={hero?"#252a32":"#3f7473"} roughness={.9}/></mesh><mesh castShadow position={[0,2.28,.37]}><boxGeometry args={[.22,.62,.075]}/><meshStandardMaterial color={scarf} roughness={.95}/></mesh></>}>
+      {winter && <><mesh castShadow position={[0,2.38,.04]}><boxGeometry args={[.78,.24,.72]}/><meshStandardMaterial color={hero?"#252a32":"#3f7473"} roughness={.9}/></mesh><mesh castShadow position={[0,2.28,.37]}><boxGeometry args={[.22,.62,.075]}/><meshStandardMaterial color={scarf} roughness={.95}/></mesh></>}
       {!hero && <>
         <mesh position={[0,1.80,.292]}><boxGeometry args={[.66,.88,.035]}/><meshStandardMaterial color="#d8f1e8" roughness={.8}/></mesh>
         <mesh position={[0,2.24,.32]}><boxGeometry args={[.30,.12,.045]}/><meshStandardMaterial color="#f4f0df" roughness={.8}/></mesh>
