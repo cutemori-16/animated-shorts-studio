@@ -7,65 +7,62 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
 const Character: React.FC<{x:number; color:string; hair:string; shirt?:string; scale?:number; mood?: "happy"|"sad"; frame:number; hero?:boolean}> = ({x,color,hair,shirt="#f49b32",scale=1,mood="happy",frame,hero=false}) => {
-  // R6 Roblox avatar proportions, with the reference character's signature
-  // black formal outfit, horned fedora, dark shades and pink smiling muzzle.
-  const stride = Math.sin(frame * 0.105) * 0.42;
-  const bob = Math.abs(Math.sin(frame * 0.105)) * 0.055;
+  // Roblox R6-style block rig. Keep limb pivots overlapped with the torso
+  // and feet grounded to prevent visible gaps during the walk cycle.
+  const stride = Math.sin(frame * 0.075) * 0.16;
+  const armSwing = Math.sin(frame * 0.075) * 0.12;
+  const bob = Math.abs(Math.sin(frame * 0.075)) * 0.025;
   const skin = color;
   const outfit = hero ? "#090909" : shirt;
+  const pant = hero ? "#050505" : "#243653";
+  const shoe = hero ? "#050505" : "#e9e9e9";
   return <group position={[x,0,0]} scale={scale}>
-    <group position={[0,bob,0]} rotation={[0,hero ? Math.sin(frame*.025)*.045 : 0,0]}>
-      <group position={[-.255,1.05,0]} rotation={[stride,0,0]}>
-        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color={hero?"#080808":"#263b58"} roughness={.82}/></mesh>
-        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color={hero?"#050505":"#f3f0e9"} roughness={.72}/></mesh>
-      </group>
-      <group position={[.255,1.05,0]} rotation={[-stride,0,0]}>
-        <mesh castShadow position={[0,-.56,0]}><boxGeometry args={[.48,1.12,.5]}/><meshStandardMaterial color={hero?"#080808":"#263b58"} roughness={.82}/></mesh>
-        <mesh castShadow position={[0,-1.13,.075]}><boxGeometry args={[.5,.22,.66]}/><meshStandardMaterial color={hero?"#050505":"#f3f0e9"} roughness={.72}/></mesh>
-      </group>
-      <mesh castShadow position={[0,1.72,0]}><boxGeometry args={[1.02,1.18,.54]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+    <group position={[0,bob,0]}>
+      {/* legs: hip pivots, lower edges and shoes all meet without floor penetration */}
+      {[-.255,.255].map((side,i)=><group key={i} position={[side,1.14,0]} rotation={[i===0?stride:-stride,0,0]}>
+        <mesh castShadow position={[0,-.49,0]}><boxGeometry args={[.49,.98,.52]}/><meshStandardMaterial color={pant} roughness={.82}/></mesh>
+        <mesh castShadow position={[0,-.99,.075]}><boxGeometry args={[.50,.22,.68]}/><meshStandardMaterial color={shoe} roughness={.72}/></mesh>
+      </group>)}
+      {/* torso */}
+      <mesh castShadow position={[0,1.79,0]}><boxGeometry args={[1.08,1.28,.56]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
       {hero && <>
-        <mesh position={[0,1.78,.279]}><boxGeometry args={[.36,.82,.025]}/><meshStandardMaterial color="#c9c9c9" roughness={.85}/></mesh>
-        <mesh position={[0,1.55,.30]}><coneGeometry args={[.13,.52,4]}/><meshStandardMaterial color="#050505" roughness={.6}/></mesh>
+        <mesh position={[0,1.83,.286]}><boxGeometry args={[.34,.88,.025]}/><meshStandardMaterial color="#c9c9c9" roughness={.85}/></mesh>
+        <mesh position={[0,1.56,.31]} rotation={[0,0,Math.PI]}><coneGeometry args={[.13,.42,4]}/><meshStandardMaterial color="#050505" roughness={.6}/></mesh>
       </>}
-      <group position={[-.76,2.18,0]} rotation={[0,0,Math.sin(frame*.105)*.34]}>
-        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
-        <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
-      </group>
-      <group position={[.76,2.18,0]} rotation={[0,0,-Math.sin(frame*.105)*.34]}>
-        <mesh castShadow position={[0,-.52,0]}><boxGeometry args={[.46,1.12,.5]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
-        <mesh castShadow position={[0,-1.12,0]}><boxGeometry args={[.46,.22,.5]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
-      </group>
-      <group position={[0,2.72,0]}>
-        <mesh castShadow><boxGeometry args={[.94,.94,.9]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+      {/* arms overlap the torso at the shoulders; hands overlap sleeve ends */}
+      {[-1,1].map((side,i)=><group key={i} position={[side*.74,2.30,0]} rotation={[0,0,side*(armSwing)]}>
+        <mesh castShadow position={[0,-.50,0]}><boxGeometry args={[.48,1.02,.52]}/><meshStandardMaterial color={outfit} roughness={.78}/></mesh>
+        <mesh castShadow position={[0,-1.00,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
+      </group>)}
+      {/* square Roblox head */}
+      <group position={[0,2.82,0]}>
+        <mesh castShadow><boxGeometry args={[.98,.98,.92]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
         {!hero && <>
-          <mesh castShadow position={[0,.47,-.015]}><boxGeometry args={[.98,.18,.94]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh castShadow position={[-.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh castShadow position={[.32,.28,.475]}><boxGeometry args={[.24,.23,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh position={[-.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[.2,.05,.458]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[0,-.19,.46]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
+          <mesh castShadow position={[0,.48,-.015]}><boxGeometry args={[1.02,.18,.96]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[-.34,.28,.475]}><boxGeometry args={[.22,.25,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh castShadow position={[.34,.28,.475]}><boxGeometry args={[.22,.25,.08]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
+          <mesh position={[-.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[0,-.19,.475]}><boxGeometry args={[.2,.045,.025]}/><meshBasicMaterial color={mood==="sad"?"#8b3540":"#9b4545"}/></mesh>
         </>}
         {hero && <>
-          {/* long black side hair framing the face */}
-          <mesh castShadow position={[-.46,-.02,.02]}><boxGeometry args={[.18,.72,.72]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
-          <mesh castShadow position={[.46,-.02,.02]}><boxGeometry args={[.18,.72,.72]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
-          {/* pink muzzle and simple nostrils */}
-          <mesh castShadow position={[0,-.12,.49]}><boxGeometry args={[.62,.43,.13]}/><meshStandardMaterial color="#d98591" roughness={.82}/></mesh>
-          <mesh position={[-.18,-.08,.565]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
-          <mesh position={[.18,-.08,.565]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
-          <mesh position={[0,-.24,.57]}><torusGeometry args={[.19,.035,8,24,Math.PI]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.35}/></mesh>
-          {/* black sunglasses */}
-          <mesh castShadow position={[-.22,.19,.49]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
-          <mesh castShadow position={[.22,.19,.49]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
-          <mesh position={[0,.19,.50]}><boxGeometry args={[.10,.06,.08]}/><meshStandardMaterial color="#111111"/></mesh>
-          {/* fedora brim and crown */}
+          <mesh castShadow position={[-.49,-.02,.02]}><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
+          <mesh castShadow position={[.49,-.02,.02]}><boxGeometry args={[.18,.72,.74]}/><meshStandardMaterial color="#090909" roughness={.95}/></mesh>
+          <mesh castShadow position={[0,-.13,.50]}><boxGeometry args={[.62,.43,.13]}/><meshStandardMaterial color="#d98591" roughness={.82}/></mesh>
+          <mesh position={[-.18,-.08,.575]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
+          <mesh position={[.18,-.08,.575]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#171717"/></mesh>
+          {/* flip the half-ring so the muzzle reads as a smile, not a frown */}
+          <mesh position={[0,-.25,.58]} scale={[1,-1,1]}><torusGeometry args={[.19,.035,8,24,Math.PI]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.35}/></mesh>
+          <mesh castShadow position={[-.22,.19,.50]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
+          <mesh castShadow position={[.22,.19,.50]}><boxGeometry args={[.39,.23,.10]}/><meshStandardMaterial color="#050505" roughness={.25} metalness={.15}/></mesh>
+          <mesh position={[0,.19,.51]}><boxGeometry args={[.10,.06,.08]}/><meshStandardMaterial color="#111111"/></mesh>
+          {/* fedora */}
           <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.78,.78,.13,32]}/><meshStandardMaterial color="#050505" roughness={.38}/></mesh>
           <mesh castShadow position={[0,.91,0]}><cylinderGeometry args={[.49,.53,.66,24]}/><meshStandardMaterial color="#080808" roughness={.42}/></mesh>
           <mesh position={[0,.76,.015]}><cylinderGeometry args={[.535,.535,.12,24]}/><meshStandardMaterial color="#777777" roughness={.48} metalness={.2}/></mesh>
-          {/* stylized pale curved horns extending from either side of the hat */}
-          <mesh castShadow position={[-.69,.77,0]} rotation={[0,0,-.92]}><coneGeometry args={[.16,.92,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
-          <mesh castShadow position={[.69,.77,0]} rotation={[0,0,.92]}><coneGeometry args={[.16,.92,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
+          {/* outward swept horn silhouettes */}
+          <mesh castShadow position={[-.72,.76,0]} rotation={[0,0,-1.12]}><coneGeometry args={[.13,.86,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
+          <mesh castShadow position={[.72,.76,0]} rotation={[0,0,1.12]}><coneGeometry args={[.13,.86,12]}/><meshStandardMaterial color="#e4e0c8" roughness={.62}/></mesh>
         </>}
       </group>
     </group>
@@ -118,7 +115,7 @@ export const InThisTown: React.FC = () => {
   const zoom = interpolate(localFrame,[0,300],[1,1.1],clamp);
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,3.1,13.5],fov:34}} shadows>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,3.1,17],fov:40}} shadows>
       <SceneWorld frame={frame} scene={scene}/>
     </ThreeCanvas>
     <AbsoluteFill style={{opacity:fade, transform:`scale(${zoom})`, pointerEvents:"none"}}>
