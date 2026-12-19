@@ -84,3 +84,5 @@ jobs:
 # Re-render after fixing orbit clipping and shadow artifacts.
 
 # Re-render review after the winter court and crowd redesign.
+
+# Verify the corrected winter rig in the review build.
