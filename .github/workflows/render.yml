@@ -4,15 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       narration_url:
-        description: "Temporary HeyGen WAV URL for the approved 45-second Filipino narration"
-        required: true
-        type: string
-      music_url:
-        description: "Temporary WAV URL for the documentary score"
-        required: true
-        type: string
-      whoosh_url:
-        description: "Temporary MP3 URL for transition accents"
+        description: "HeyGen WAV URL for the approved Filipino narration"
         required: true
         type: string
 
@@ -39,23 +31,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Download approved audio assets
+      - name: Prepare narration for the 45-second cut
         env:
           NARRATION_URL: ${{ inputs.narration_url }}
-          MUSIC_URL: ${{ inputs.music_url }}
-          WHOOSH_URL: ${{ inputs.whoosh_url }}
         run: |
           set -e
           mkdir -p public/audio out
-          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o public/audio/narration.wav
-          curl -fsSL --retry 2 --retry-delay 2 "$MUSIC_URL" -o public/audio/documentary-score.wav
-          curl -fsSL --retry 2 --retry-delay 2 "$WHOOSH_URL" -o public/audio/transition-whoosh.mp3
-          for FILE in public/audio/narration.wav public/audio/documentary-score.wav public/audio/transition-whoosh.mp3; do
-            test -s "$FILE"
-            ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILE"
-          done
-          NARRATION_SECONDS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 public/audio/narration.wav)
-          awk -v d="$NARRATION_SECONDS" 'BEGIN { if (d < 40 || d > 50) exit 1 }'
+          curl -fsSL --retry 2 --retry-delay 2 "$NARRATION_URL" -o /tmp/narration-original.wav
+          test -s /tmp/narration-original.wav
+          # Remove the spoken delivery cue at the head, then time-compress without changing pitch.
+          ffmpeg -y -i /tmp/narration-original.wav -af "atrim=start=0.30,asetpts=PTS-STARTPTS,atempo=1.25,apad=pad_dur=45" -t 45 -ar 48000 -ac 2 public/audio/narration.wav
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 public/audio/narration.wav)
+          awk -v d="$DURATION" 'BEGIN { if (d < 44.9 || d > 45.1) exit 1 }'
+          echo "Narration fitted to $DURATION seconds."
 
       - name: Install dependencies
         run: npm ci
