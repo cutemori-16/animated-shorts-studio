@@ -17,18 +17,19 @@ const TownCamera:React.FC=()=>{
   const frame=useCurrentFrame();
   const {camera}=useThree();
   const positionPath=useMemo(()=>new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0,3.8,14.5),
-    new THREE.Vector3(0,5.5,11.5),
-    new THREE.Vector3(0,15,25),
-    new THREE.Vector3(-7,7,17)
+    new THREE.Vector3(0,4.8,19),
+    new THREE.Vector3(0,5.4,21),
+    new THREE.Vector3(0,6.4,25),
+    new THREE.Vector3(0,7.2,29)
   ]),[]);
   const targetPath=useMemo(()=>new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0,2.2,6),
-    new THREE.Vector3(0,2.5,0),
-    new THREE.Vector3(0,1,-8),
-    new THREE.Vector3(-1,1.6,0)
+    new THREE.Vector3(0,2.4,6),
+    new THREE.Vector3(0,2.8,5),
+    new THREE.Vector3(0,3.4,4),
+    new THREE.Vector3(0,4.0,3)
   ]),[]);
   useFrame(()=>{
+    // Slow, restrained dolly-back: keep the hero centered while revealing the street.
     const progress=THREE.MathUtils.smoothstep(frame,0,359);
     const p=positionPath.getPointAt(progress);
     const target=targetPath.getPointAt(progress);
@@ -38,7 +39,7 @@ const TownCamera:React.FC=()=>{
     camera.position.copy(p);
     camera.lookAt(target);
     if(camera instanceof THREE.PerspectiveCamera){
-      camera.fov=THREE.MathUtils.lerp(46,50,progress);
+      camera.fov=THREE.MathUtils.lerp(43,47,progress);
       camera.updateProjectionMatrix();
     }
   });
@@ -62,6 +63,19 @@ const Building:React.FC<{x:number;z:number;w:number;h:number;color:string;name?:
       <boxGeometry args={[w+.7,.22,5.5]}/>
       <meshStandardMaterial map={roof} roughness={.92}/>
     </mesh>
+    {/* Deep-set shop windows, timber mullions and a projecting awning add facade depth. */}
+    {[-1,1].map((s)=><group key={"window"+s} position={[s*w*.27,h*.53,2.57]}>
+      <mesh castShadow><boxGeometry args={[w*.29,h*.31,.12]}/><meshStandardMaterial color="#493f37" roughness={.88}/></mesh>
+      <mesh position={[0,0,.075]}><boxGeometry args={[w*.255,h*.275,.035]}/><meshStandardMaterial color="#83a6aa" metalness={.08} roughness={.28} emissive="#9ab9b5" emissiveIntensity={.12}/></mesh>
+      <mesh position={[0,0,.105]}><boxGeometry args={[.07,h*.28,.04]}/><meshStandardMaterial map={timber}/></mesh>
+    </group>)}
+    <mesh castShadow position={[0,h*.37,2.95]}>
+      <boxGeometry args={[w*.76,.22,.85]}/>
+      <meshStandardMaterial color="#6d5140" roughness={.9}/>
+    </mesh>
+    {[-1,1].map(s=><mesh key={"post"+s} castShadow position={[s*w*.39,h*.18,2.94]}>
+      <boxGeometry args={[.13,h*.36,.14]}/><meshStandardMaterial map={timber}/>
+    </mesh>)}
     {[-1,1].map((s)=> <mesh key={s} castShadow position={[s*w*.25,h*.55,2.53]}>
       <boxGeometry args={[w*.24,h*.28,.08]}/>
       <meshStandardMaterial color="#d9c6a2" roughness={.3} metalness={.05} emissive="#d99a3f" emissiveIntensity={.08}/>
@@ -105,7 +119,14 @@ const HavenwoodWorld:React.FC=()=>{
     {/* Main Street roadway and sidewalks */}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,.01,0]}><planeGeometry args={[12,100]}/><meshStandardMaterial color="#55595a" roughness={1}/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial map={textures.cobble} color="#c9c4b6" roughness={.95}/></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial color="#c9c4b6"/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[8,.02,0]}><planeGeometry args={[4,100]}/><meshStandardMaterial map={textures.cobble} color="#c9c4b6" roughness={.95}/></mesh>
+    {/* Curbs and regularly spaced paving joints make the street feel built, not empty. */}
+    {[-1,1].map(s=><mesh key={"curb"+s} castShadow position={[s*6.05,.16,0]}>
+      <boxGeometry args={[.22,.28,100]}/><meshStandardMaterial color="#aaa596" roughness={1}/>
+    </mesh>)}
+    {Array.from({length:12},(_,i)=><mesh key={"joint"+i} rotation={[-Math.PI/2,0,0]} position={[0,.026,-38+i*7]}>
+      <planeGeometry args={[11.8,.045]}/><meshBasicMaterial color="#343b3a" transparent opacity={.28}/>
+    </mesh>)}
     {[-2,2].map(x=><mesh key={x} rotation={[-Math.PI/2,0,0]} position={[x,.025,0]}><planeGeometry args={[.12,100]}/><meshStandardMaterial color="#e7d9a8"/></mesh>)}
     {/* Warm shopfronts */}
     <Building x={-13} z={-4} w={8} h={6} color="#c58b69" name="BAKERY" frame={frame}/>
