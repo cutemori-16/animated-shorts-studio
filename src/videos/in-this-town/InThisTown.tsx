@@ -73,16 +73,20 @@ const Character: React.FC<{x:number; z?:number; color:string; hair:string; shirt
         {winter && <mesh castShadow position={[0,-.91,.02]}><boxGeometry args={[.50,.22,.56]}/><meshStandardMaterial color={hero?"#20232a":"#273a4c"} roughness={.92}/></mesh>}<mesh castShadow position={[0,-.94,.015]}><boxGeometry args={[.47,.24,.52]}/><meshStandardMaterial color={winter?(hero?"#20232a":"#273a4c"):skin} roughness={.82}/></mesh>
       </group>)}
       {/* square Roblox head */}
-      <group position={[0,2.82,0]}>
+      <group position={[0,2.82,0]} rotation={[Math.sin(frame*.035)*.035,0,Math.sin(frame*.021)*.025]}>
         <mesh castShadow><boxGeometry args={[.98,.98,.92]}/><meshStandardMaterial color={skin} roughness={.72}/></mesh>
         {!hero && <>
           <mesh castShadow position={[0,.46,-.015]}><boxGeometry args={[1.02,.20,.96]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh castShadow position={[-.35,.27,.46]} rotation={[0,0,-.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh castShadow position={[.35,.27,.46]} rotation={[0,0,.12]}><boxGeometry args={[.24,.35,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
           <mesh castShadow position={[0,.37,.49]} rotation={[0,0,.06]}><boxGeometry args={[.60,.19,.12]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-          <mesh position={[-.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[.2,.04,.475]}><circleGeometry args={[.055,16]}/><meshBasicMaterial color="#24212a"/></mesh>
-          <mesh position={[0,-.19,.475]}><boxGeometry args={[.22,.055,.025]}/><meshBasicMaterial color="#9b4545"/></mesh>
+          <mesh position={[-.2,.055,.475]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
+          <mesh position={[.2,.055,.475]}><sphereGeometry args={[.085,12,10]}/><meshBasicMaterial color="#fffaf0"/></mesh>
+          <mesh position={[-.19,.045,.548]}><sphereGeometry args={[.039,10,8]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[.21,.045,.548]}><sphereGeometry args={[.039,10,8]}/><meshBasicMaterial color="#24212a"/></mesh>
+          <mesh position={[-.2,.19,.48]} rotation={[0,0,.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={hair}/></mesh>
+          <mesh position={[.2,.19,.48]} rotation={[0,0,-.12]}><boxGeometry args={[.22,.055,.045]}/><meshStandardMaterial color={hair}/></mesh>
+          <mesh position={[0,-.19,.49]}><torusGeometry args={[.13,.025,8,20,Math.PI]}/><meshStandardMaterial color="#9b4545" roughness={.8}/></mesh>
           <mesh castShadow position={[0,.55,0]}><cylinderGeometry args={[.48,.48,.12,24]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
           <mesh castShadow position={[0,.68,-.035]}><boxGeometry args={[.76,.22,.72]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
           <mesh castShadow position={[0,.52,.43]} rotation={[-.08,0,0]}><boxGeometry args={[.62,.07,.40]}/><meshStandardMaterial color="#218875" roughness={.62}/></mesh>
