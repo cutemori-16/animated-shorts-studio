@@ -6,8 +6,8 @@ import {ThreeCanvas} from "@remotion/three";
  * Havenwood hero — custom R6-proportioned block character.
  * Built from original geometry; no catalog assets or licensed character artwork.
  */
-const HeroRig: React.FC<{frame:number}> = ({frame}) => {
-  const turn = interpolate(frame,[0,180],[0,Math.PI*2],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+export const HeroRig: React.FC<{frame:number; turntable?:boolean}> = ({frame, turntable=true}) => {
+  const turn = turntable ? interpolate(frame,[0,180],[0,Math.PI*2],{extrapolateLeft:"clamp",extrapolateRight:"clamp"}) : 0;
   const bob = Math.sin(frame*.055)*.035;
   const blink = Math.sin(frame*.13) > .985 ? .18 : 1;
   return (
