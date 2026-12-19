@@ -90,8 +90,8 @@ const SceneIllustration: React.FC<{scene:number;frame:number}> = ({scene,frame})
     <Palm x={22} y={900} s={.9}/><Palm x={1035} y={890} s={.82}/>
     <g stroke={ink} strokeWidth="6" fill="none"><path d="M0 720 Q220 690 390 735 M700 700 Q900 670 1080 720"/><path d="M120 710 v-115 M950 700 v-140"/><path d="M120 595 l-30 35 M120 595 l30 35 M950 560 l-30 35 M950 560 l30 35"/></g>
     <g fill="#d8d0bf" stroke={ink} strokeWidth="6"><rect x="120" y="1370" width="840" height="18" rx="8"/><rect x="145" y="1410" width="790" height="14" rx="7"/></g>
-    <Character x={340+drift} y={1115} s={.56} coat="#e9e5d8" pose={frame/18} expression="concerned"/>
-    <Character x={755-drift} y={1125} s={.53} coat="#7d9192" tie="#a66b47" pose={frame/20}/>
+    <Character x={340+drift} y={1210} s={.56} coat="#e9e5d8" pose={frame/18} expression="concerned"/>
+    <Character x={755-drift} y={1220} s={.53} coat="#7d9192" tie="#a66b47" pose={frame/20}/>
   </g>;
   if (scene===1) return <g>
     <rect width="1080" height="1580" fill="#b8b4a9"/>
@@ -116,7 +116,7 @@ const SceneIllustration: React.FC<{scene:number;frame:number}> = ({scene,frame})
       <path d={"M"+(184+c*132)+" "+(548+r*155)+" q19 -18 38 0"} fill="none" stroke="#292b31" strokeWidth="6"/>
     </g>))}
     <rect x="350" y="1280" width="380" height="75" rx="10" fill="#6c5848" stroke={ink} strokeWidth="8"/>
-    <Character x={540} y={1090} s={.6} coat="#e7e1d5" pose={frame/18} expression="stern"/>
+    <Character x={540} y={1090} s={.48} coat="#e7e1d5" pose={frame/18} expression="stern"/>
   </g>;
   if (scene===3) return <g>
     <rect width="1080" height="1580" fill="#7e898d"/>
@@ -140,7 +140,7 @@ const SceneIllustration: React.FC<{scene:number;frame:number}> = ({scene,frame})
     <path d="M140 1050 Q540 870 940 1050 M140 1130 Q540 950 940 1130" fill="none" stroke="#a58b6b" strokeWidth="8"/>
     <rect x="160" y="1160" width="760" height="115" rx="14" fill="#4c4037" stroke={ink} strokeWidth="9"/>
     <path d="M210 1195 H870 M210 1230 H870" stroke="#9d8060" strokeWidth="6"/>
-    <Character x={540+Math.sin(frame/30)*5} y={710} s={1.02} coat="#5b1730" tie="#c9a96f" pose={frame/16} badge expression="stern"/>
+    <Character x={540+Math.sin(frame/30)*5} y={650} s={.95} coat="#5b1730" tie="#c9a96f" pose={frame/16} badge expression="stern"/>
     <g stroke={gold} strokeWidth="5" fill="none"><path d="M465 1050 h150 M485 1070 h110"/></g>
   </g>;
   return <g>
