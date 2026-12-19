@@ -14,6 +14,7 @@ const OpeningPreview: React.FC = () => {
   const stamp = interpolate(frame, [24, 31, 40], [0, 1.08, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const cityOpacity = interpolate(frame, [70, 94, 180], [0, 1, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const cityScale = interpolate(frame, [90, 180], [1.12, 1], { extrapolateLeft: "clamp" });
+  const cityDrift = interpolate(frame, [90, 180], [-18, 16], { extrapolateLeft: "clamp" });
   const flash = interpolate(frame, [27, 30, 34], [0, 0.55, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const headlineOpacity = interpolate(frame, [38, 48, 83], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const paperOpacity = interpolate(frame, [72, 88], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -77,7 +78,7 @@ const OpeningPreview: React.FC = () => {
         </g>
 
         {/* Second shot: illustrated Manila / Senate exterior with layered depth. */}
-        <g opacity={cityOpacity} transform={`translate(540 960) scale(${cityScale}) translate(-540 -960)`}>
+        <g opacity={cityOpacity} transform={`translate(${540 + cityDrift} 960) scale(${cityScale}) translate(-540 -960)`}>
           <rect width="1080" height="1920" fill="url(#sky)" />
           <path d="M0 1190 Q240 1120 470 1185 T1080 1150 V1920 H0Z" fill="#77796d" />
           <path d="M0 1310 Q280 1240 540 1300 T1080 1260 V1920 H0Z" fill="#a79b81" />
@@ -107,10 +108,42 @@ const OpeningPreview: React.FC = () => {
           <rect x="365" y="1370" width="350" height="160" fill="#5d6c73" stroke={ink} strokeWidth="10" />
           <path d="M0 1540 Q540 1460 1080 1540 V1920 H0Z" fill="#6f776b" stroke={ink} strokeWidth="8" />
           <path d="M0 1680 H1080" stroke="#d6c49f" strokeWidth="10" opacity=".75" />
-          {/* hand-inked rain streaks and soft atmospheric grain */}
-          {Array.from({ length: 48 }, (_, i) => (
-            <path key={i} d={`M${(i * 137) % 1080} ${(i * 83) % 1250} l-18 52`} stroke="#f2eadb" strokeWidth="4" opacity=".28" strokeLinecap="round" />
-          ))}
+          {/* Continuous rain: three depth layers move at different speeds every frame. */}
+          <g>
+            {Array.from({ length: 76 }, (_, i) => {
+              const x = (i * 173 + 41) % 1160 - 40;
+              const baseY = (i * 97 + 23) % 2050;
+              const y = (baseY + frame * 19 + 2050) % 2050 - 60;
+              return (
+                <path key={`far-rain-${i}`} d={`M${x} ${y} l-10 34`} stroke="#f5f0e6" strokeWidth="2.2" opacity=".22" strokeLinecap="round" />
+              );
+            })}
+            {Array.from({ length: 54 }, (_, i) => {
+              const x = (i * 211 + 97) % 1180 - 50;
+              const baseY = (i * 139 + 71) % 2100;
+              const y = (baseY + frame * 31 + 2100) % 2100 - 80;
+              return (
+                <path key={`mid-rain-${i}`} d={`M${x} ${y} l-17 61`} stroke="#e8edf0" strokeWidth="3.5" opacity=".34" strokeLinecap="round" />
+              );
+            })}
+            {Array.from({ length: 28 }, (_, i) => {
+              const x = (i * 307 + 53) % 1200 - 60;
+              const baseY = (i * 181 + 113) % 2150;
+              const y = (baseY + frame * 43 + 2150) % 2150 - 100;
+              return (
+                <path key={`near-rain-${i}`} d={`M${x} ${y} l-24 86`} stroke="#f8f4eb" strokeWidth="5" opacity=".42" strokeLinecap="round" />
+              );
+            })}
+          </g>
+          {/* Animated impact rings on the wet foreground ground plane. */}
+          {Array.from({ length: 9 }, (_, i) => {
+            const phase = (frame * 2.8 + i * 23) % 54;
+            const radius = 5 + phase * 0.72;
+            const opacity = Math.max(0, 0.3 * (1 - phase / 54));
+            const x = 95 + ((i * 127) % 900);
+            const y = 1600 + ((i * 47) % 230);
+            return <ellipse key={`puddle-${i}`} cx={x} cy={y} rx={radius * 1.8} ry={radius * 0.42} fill="none" stroke="#e8e0d0" strokeWidth="3" opacity={opacity} />;
+          })}
         </g>
       </svg>
 
