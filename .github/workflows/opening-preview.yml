@@ -1,0 +1,71 @@
+name: Render six-second illustrated opening preview
+
+on:
+  push:
+    branches:
+      - preview/opening-hook-6s
+    paths:
+      - "src/videos/the-last-vote/OpeningPreview.tsx"
+      - "src/Root.tsx"
+      - ".github/workflows/opening-preview.yml"
+      - "package.json"
+      - "package-lock.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: last-vote-opening-preview
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render 6-second illustrated opening
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts TheLastVoteOpeningPreview out/the-last-vote-opening-6s.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000
+
+      - name: Validate preview
+        run: |
+          set -e
+          FILE="out/the-last-vote-opening-6s.mp4"
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$FILE")
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$FILE")
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$FILE")
+          FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FILE")
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1920"
+          test "$FPS" = "30/1"
+          test "$FRAMES" = "180"
+          echo "Validated: 1080x1920, 30 FPS, 180 frames"
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-last-vote-illustrated-opening-6s
+          path: out/the-last-vote-opening-6s.mp4
+          if-no-files-found: error
+          retention-days: 7
