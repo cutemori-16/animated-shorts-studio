@@ -214,11 +214,11 @@ export const HeroModelReview: React.FC = () => {
         <ambientLight intensity={1.25}/>
         <directionalLight castShadow position={[-4,8,6]} intensity={2.0} color="#fff0d0"/>
         <directionalLight position={[5,5,-3]} intensity={.75} color="#c7d9ff"/>
-        <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}>
+        <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-2.28,0]}>
           <planeGeometry args={[30,30]}/>
           <meshStandardMaterial color="#e5e3dc" roughness={1}/>
         </mesh>
-        <HeroRig frame={frame}/>
+        <group position={[0,-2.15,0]}><HeroRig frame={frame}/></group>
       </ThreeCanvas>
       <div style={{position:"absolute",bottom:30,left:0,right:0,textAlign:"center",fontFamily:"Arial,sans-serif",fontSize:17,fontWeight:700,letterSpacing:2,color:"#46525a"}}>
         YELLOW CAP · BLOND HAIR · WHITE TEE · BACKPACK · BLUE JEANS · BROWN BOOTS
