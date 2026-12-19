@@ -1,8 +1,6 @@
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
-import {Environment, Float} from "@react-three/drei";
-import * as THREE from "three";
 
 export const IN_THIS_TOWN_FRAMES = 1200;
 
@@ -37,10 +35,10 @@ const Palm: React.FC<{x:number;z:number;scale?:number}> = ({x,z,scale=1}) => <gr
 const Storefront: React.FC<{x:number;z:number;night:boolean}> = ({x,z,night}) => <group position={[x,0,z]}>
   <mesh castShadow receiveShadow position={[0,2.3,0]}><boxGeometry args={[4.6,4.6,1.3]}/><meshStandardMaterial color="#e8c98b" roughness={.9}/></mesh>
   <mesh castShadow position={[0,4.75,.02]}><boxGeometry args={[4.9,.22,1.5]}/><meshStandardMaterial color="#2c5b65"/></mesh>
-  <mesh position={[-1.05,2.45,.68]}><boxGeometry args={[1.25,1.75,.06]}/><meshStandardMaterial color={night?"#f7c96a":"#8ed9e8"} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.55:0}/></mesh>
+  <mesh position={[-1.05,2.45,.68]}><boxGeometry args={[1.25,1.75,.06]}/><meshStandardMaterial color={night?"#f7c96a":"#8ed9e8"} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night ? 0.55 : 0}/></mesh>
   <mesh position={[1.05,2.45,.68]}><boxGeometry args={[1.25,1.75,.06]}/><meshStandardMaterial color={night?"#f7c96a":"#8ed9e8"} emissive={night?"#f7a33c":"#000000"} emissiveIntensity={night?.55:0}/></mesh>
   <mesh castShadow position={[0,1.35,.72]}><boxGeometry args={[.82,2.3,.12]}/><meshStandardMaterial color="#a75b3d"/></mesh>
-  <mesh position={[0,3.75,.77]}><boxGeometry args={[2.5,.38,.08]}/><meshStandardMaterial color="#f5e5bc" emissive={night?"#f4ae4c":"#000000"} emissiveIntensity={night?.4:0}/></mesh>
+  <mesh position={[0,3.75,.77]}><boxGeometry args={[2.5,.38,.08]}/><meshStandardMaterial color="#f5e5bc" emissive={night?"#f4ae4c":"#000000"} emissiveIntensity={night ? 0.4 : 0}/></mesh>
 </group>;
 
 const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
@@ -49,8 +47,8 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
   return <group>
     <color attach="background" args={[night?"#171b43":warm?"#f1a66c":"#8cc8f3"]}/>
     <fog attach="fog" args={[night?"#22254a":warm?"#f1b18a":"#a8d7ed",12,36]}/>
-    <ambientLight intensity={night?.45:1.15}/>
-    <directionalLight castShadow position={[-5,10,7]} intensity={night?1.25:2.1} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
+    <ambientLight intensity={night ? 0.45 : 1.15}/>
+    <directionalLight castShadow position={[-5,10,7]} intensity={night ? 1.25 : 2.1} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
