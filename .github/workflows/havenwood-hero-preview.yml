@@ -5,7 +5,8 @@ on:
     branches:
       - production/in-this-town-havenwood
     paths:
-      - "src/videos/in-this-town-havenwood/**"
+      - "src/videos/in-this-town-havenwood/HeroCharacter.tsx"
+      - "src/videos/in-this-town-havenwood/MrsWrenCharacter.tsx"
       - "src/Root.tsx"
       - ".github/workflows/havenwood-hero-preview.yml"
   workflow_dispatch:
