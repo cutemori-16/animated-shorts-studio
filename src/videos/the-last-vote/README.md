@@ -24,3 +24,13 @@ All reconstructions must be clearly identified. Separate verified events, allega
 
 ## Render workflow
 `.github/workflows/render.yml` renders three 900-frame segments and combines them into `the-last-vote-90s.mp4`. This branch's workflow does not modify `main`.
+
+## Revised first 30 seconds
+
+The opening uses an illustrated, frame-animated montage while preserving the approved narration:
+- 00:00–00:07: rain-soaked Senate exterior and animated title/hook.
+- 00:07–00:15: impeachment dossier enters frame and receives the Senate filing stamp.
+- 00:15–00:21: Supreme Court exterior and the July 2025 ruling.
+- 00:21–00:30: legal timeline from the July ruling to the January 2026 denial of reconsideration.
+
+The main title remains fully readable for 1.5 seconds before fading over the following 0.7 seconds. The separate `TheLastVoteOpening30s` composition is a visual-only review render; the final 90-second composition retains the existing narration and music tracks.
