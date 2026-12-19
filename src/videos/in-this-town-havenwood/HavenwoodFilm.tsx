@@ -123,6 +123,7 @@ const HavenwoodWorld:React.FC=()=>{
   const frame=useCurrentFrame();
   const walk=frame/18;
   const textures=useMemo(()=>({grass:grassHD(),cobble:cobbleHD()}),[]);
+  const shelterTimber=useMemo(()=>beamHD(),[]);
   return <group>
     <ambientLight intensity={.62}/>
     <directionalLight castShadow position={[-10,22,8]} intensity={2.45} color="#ffe6c7" shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-near={.5} shadow-camera-far={90} shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={32} shadow-camera-bottom={-32} shadow-bias={-.00025} shadow-normalBias={.018}/>
@@ -171,7 +172,7 @@ const HavenwoodWorld:React.FC=()=>{
         <boxGeometry args={[10.2,3.65,7]}/><meshStandardMaterial color="#e7d7bd" roughness={.9}/>
       </mesh>
       {[-3.2,3.2].map(x=><mesh key={"shelter-post"+x} castShadow position={[x,10.1,3.56]}>
-        <boxGeometry args={[.24,3.5,.24]}/><meshStandardMaterial map={timber} color="#654b39" roughness={.9}/>
+        <boxGeometry args={[.24,3.5,.24]}/><meshStandardMaterial map={shelterTimber} color="#654b39" roughness={.9}/>
       </mesh>)}
       <mesh castShadow position={[0,12.15,0]} rotation={[0,0,0]}>
         <coneGeometry args={[6,.95,4]}/><meshStandardMaterial color="#665246" roughness={.95}/>
