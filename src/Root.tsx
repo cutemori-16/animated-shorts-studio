@@ -1,6 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
-import { TheLastVote, THE_LAST_VOTE_FRAMES } from "./videos/the-last-vote/TheLastVote";
+import { TheLastVote, THE_LAST_VOTE_FRAMES } from "./videos/the-last-vote/TheLastVote2D";
 
 export const RemotionRoot: React.FC = () => (
   <Composition
