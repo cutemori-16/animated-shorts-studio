@@ -9,11 +9,11 @@ export const IN_THIS_TOWN_FRAMES = 1200;
 const OrbitCamera: React.FC<{frame:number}> = ({frame}) => {
   const {camera} = useThree();
   const angle = (frame / 240) * Math.PI * 2;
-  const radius = 16;
+  const radius = 26;
   const targetX = 0;
-  const targetY = 4.25;
+  const targetY = 4.1;
   const targetZ = -1.15;
-  camera.position.set(targetX + Math.sin(angle) * radius, 5.8, targetZ + Math.cos(angle) * radius);
+  camera.position.set(targetX + Math.sin(angle) * radius, 8.3, targetZ + Math.cos(angle) * radius);
   camera.lookAt(targetX, targetY, targetZ);
   return null;
 };
@@ -206,7 +206,7 @@ const Bird: React.FC<{frame:number;phase:number;radius:number;height:number}> = 
   const flap = Math.sin(frame*.32 + phase)*.62;
   const x = Math.cos(angle)*radius;
   const z = Math.sin(angle)*radius;
-  return <group position={[x,height+Math.sin(frame*.045+phase)*.22,z]} rotation={[0,-angle+Math.PI/2,0]}>
+  return <group position={[x,height+Math.sin(frame*.045+phase)*.22,z]} rotation={[0,-angle+Math.PI/2,0]} scale={1.65}>
     <mesh><sphereGeometry args={[.105,10,8]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
     <group position={[-.04,.025,0]} rotation={[0,0,flap]}>
       <mesh position={[-.24,0,0]} rotation={[0,0,.10]}><boxGeometry args={[.52,.045,.13]}/><meshStandardMaterial color="#354657" roughness={.82}/></mesh>
@@ -272,8 +272,8 @@ const SceneWorld: React.FC<{frame:number;scene:number}> = ({frame,scene}) => {
       {scene===3 && Array.from({length:18}).map((_,i)=><mesh key={"star-"+i} position={[(i%6-2.5)*2.25,7.3+Math.floor(i/6)*1.25,-.05]}><sphereGeometry args={[.035+(i%3)*.012,8,8]}/><meshBasicMaterial color="#fff4d6"/></mesh>)}
     </group>
     <BirdFlock frame={frame}/>
-    <ambientLight intensity={night ? 0.42 : 0.82}/>
-    <directionalLight castShadow position={[-7,13,8]} intensity={night ? 1.35 : 2.0} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-0.00018} shadow-normalBias={0.025}/>
+    <ambientLight intensity={night ? 0.55 : 1.0}/>
+    <directionalLight castShadow position={[-7,13,8]} intensity={night ? 1.05 : 1.45} color={night?"#a8baff":"#fff0d8"} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-radius={8} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-0.00008} shadow-normalBias={0.045}/>
     {night && <pointLight position={[0,5,1]} color="#ff7bd5" intensity={38} distance={15}/>}
     <mesh receiveShadow rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={night?"#31354b":"#68a75d"} roughness={1}/></mesh>
     <mesh receiveShadow position={[0,-.04,2.1]}><boxGeometry args={[14,.14,5.5]}/><meshStandardMaterial color="#4b4d55" roughness={.95}/></mesh>
@@ -304,7 +304,7 @@ export const InThisTown: React.FC = () => {
   const zoom = interpolate(localFrame,[0,300],[1,1.1],clamp);
   const fade = interpolate(frame,[0,18,1182,1200],[0,1,1,0],clamp);
   return <AbsoluteFill style={{backgroundColor:"#101426"}}>
-    <ThreeCanvas width={1080} height={1920} camera={{position:[0,5.8,14.85],fov:48}} shadows>
+    <ThreeCanvas width={1080} height={1920} camera={{position:[0,8.3,24.85],fov:50}} shadows>
       <SceneWorld frame={frame} scene={scene}/>
     </ThreeCanvas>
     <AbsoluteFill style={{opacity:fade, transform:`scale(${zoom})`, pointerEvents:"none"}}>
