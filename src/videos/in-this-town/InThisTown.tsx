@@ -3,6 +3,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useThree} from "@react-three/fiber";
 
+// Four connected story chapters, paced across a complete 45-second short at 30 fps.
 export const IN_THIS_TOWN_FRAMES = 1350;
 
 /** Story camera: follows the two leads as they enter the town together. */
