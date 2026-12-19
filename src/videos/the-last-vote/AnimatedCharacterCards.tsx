@@ -29,8 +29,8 @@ const drawActor = (
   const isMark = character.id === "SEN-MV";
 
   let expression: Expr = character.defaultExpression;
-  if (beatId === "01") expression = index % 3 === 0 ? "nervous" : "neutral";
-  if (beatId === "02") expression = index % 2 === 0 ? "stern" : "nervous";
+  if (beatId === "01") expression = index === 0 ? "stern" : index % 2 === 0 ? "nervous" : "neutral";
+  if (beatId === "02") expression = index === 2 ? "shock" : index % 2 === 0 ? "stern" : "nervous";
   if (beatId === "03") expression = index % 3 === 0 ? "shock" : "stern";
   if (beatId === "04") expression = index % 2 === 0 ? "stern" : "neutral";
   if (beatId === "05") expression = isMark ? "stern" : index % 2 === 0 ? "nervous" : "stern";
@@ -150,15 +150,31 @@ export const AnimatedCharacterCards: React.FC<{ frame: number; beatId: string }>
         const isMark = character.id === "SEN-MV";
         const rearSlot = slot < 5;
         const t = frame / 30;
-        const x = voting
-          ? (slot - 2) * 1.48 + Math.sin(t * 0.35 + index) * 0.035
-          : (slot - (visible.length - 1) / 2) * 1.58 + Math.sin(t * 0.55 + index) * 0.08;
+        const baseX = voting
+          ? (slot - 2) * 1.48
+          : (slot - (visible.length - 1) / 2) * 1.58;
+        const openingProgress = frame < 450
+          ? THREE.MathUtils.smoothstep(frame, 0, 449)
+          : frame < 900
+            ? THREE.MathUtils.smoothstep(frame - 450, 0, 449)
+            : 0;
+        // First 15s: the group advances from the rain-soaked forecourt toward the Senate steps.
+        // Second 15s: a different group approaches the Supreme Court in staggered lanes.
+        const openingX = frame < 450
+          ? baseX * (1 - openingProgress * 0.12) + Math.sin(t * 0.72 + index) * 0.055
+          : baseX + Math.sin(t * 0.58 + index * 1.3) * 0.07 - Math.sign(baseX) * openingProgress * 0.12;
         const focus = isMark ? markFocus : 0;
         const scale = voting
           ? character.heightScale * THREE.MathUtils.lerp(0.76, 1.18, focus)
           : character.heightScale * 0.92;
         const y = voting ? THREE.MathUtils.lerp(1.08, 1.1, focus) : 1.12;
-        const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : 0.55;
+        const openingZ = frame < 450
+          ? THREE.MathUtils.lerp(3.25, 0.52, openingProgress) + ((slot % 2) * 0.14)
+          : frame < 900
+            ? THREE.MathUtils.lerp(3.0, 0.42, openingProgress) + ((slot % 3) * 0.12)
+            : 0.55;
+        const z = voting ? THREE.MathUtils.lerp(-0.15 - (rearSlot ? 0.12 : 0), 1.65, focus) : openingZ;
+        const x = voting ? baseX + Math.sin(t * 0.35 + index) * 0.035 : openingX;
         const actorX = isMark ? THREE.MathUtils.lerp(x, 0, focus) : x;
         const opacity = voting && !isMark ? THREE.MathUtils.lerp(1, 0.62, markFocus) : 1;
         asset.material.opacity = opacity;
