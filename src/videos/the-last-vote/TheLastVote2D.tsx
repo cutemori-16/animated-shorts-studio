@@ -1,12 +1,8 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame, interpolate } from "remotion";
 
 export const THE_LAST_VOTE_FRAMES = 45 * 30;
-const W = 1080;
-const H = 1920;
 const ink = "#30343a";
-const paper = "#d9d0bf";
-const blue = "#778b99";
 const gold = "#c9a96f";
 
 const Character: React.FC<{x:number;y:number;s?:number;coat?:string;hair?:string;pose?:number;badge?:boolean}> = ({x,y,s=1,coat="#f0eee7",hair="#292a30",pose=0,badge=false}) => {
@@ -29,21 +25,14 @@ const Character: React.FC<{x:number;y:number;s?:number;coat?:string;hair?:string
 };
 
 const Rain: React.FC<{frame:number}> = ({frame}) => <g opacity=".55" stroke="#d9e4e8" strokeWidth="5">
-  {Array.from({length:42},(_,i)=>{
-    const x=(i*137)%1080;
-    const y=((i*211+frame*13)%2050)-80;
-    return <path key={i} d={`M${x} ${y} l-22 58`} />;
-  })}
+  {Array.from({length:42},(_,i)=>{const x=(i*137)%1080;const y=((i*211+frame*13)%2050)-80;return <path key={i} d={`M${x} ${y} l-22 58`}/>;})}
 </g>;
 
 const SenateBuilding = ({court=false}:{court?:boolean}) => <g stroke={ink} strokeWidth="10" strokeLinejoin="round">
   <rect x="90" y="620" width="900" height="540" rx="10" fill={court?"#c4b79f":"#b7ae9e"}/>
   <path d="M70 620 L540 390 L1010 620 Z" fill={court?"#d6c9b0":"#d0c1a4"}/>
   <rect x="65" y="605" width="950" height="55" fill="#e0d5c2"/>
-  {Array.from({length:7},(_,i)=><g key={i}>
-    <rect x={145+i*132} y="670" width="72" height="430" rx="28" fill="#e2d8c7"/>
-    <path d={`M${132+i*132} 670 h98 M${132+i*132} 1085 h98`} fill="none" strokeWidth="12"/>
-  </g>)}
+  {Array.from({length:7},(_,i)=><g key={i}><rect x={145+i*132} y="670" width="72" height="430" rx="28" fill="#e2d8c7"/><path d={`M${132+i*132} 670 h98 M${132+i*132} 1085 h98`} fill="none" strokeWidth="12"/></g>)}
   <rect x="440" y="790" width="200" height="310" fill="#46525b"/>
   <path d="M440 790 h200 v310 h-200" fill="none" stroke="#d8c8a9" strokeWidth="12"/>
   {Array.from({length:5},(_,i)=><rect key={i} x={130+i*175} y="1190" width={820-i*40} height="45" fill={i%2?"#aaa08e":"#c8bba5"}/>)}
@@ -90,10 +79,7 @@ const SceneArt: React.FC<{scene:number;frame:number}> = ({scene,frame}) => {
     <rect width="1080" height="1920" fill="#444d56"/><circle cx="820" cy="360" r="210" fill="#d9b77b" opacity=".22"/>
     <SenateBuilding/>
     <path d="M0 1450 Q540 1380 1080 1450 V1920 H0Z" fill="#39444b"/>
-    <g transform="translate(540 1460)" stroke={gold} strokeWidth="15" fill="none" strokeLinecap="round">
-      <path d="M0 -120 V100 M-140 -80 H140 M-140 -80 L-220 55 H-60 Z M140 -80 L60 55 H220 Z"/>
-      <path d="M-70 125 H70"/>
-    </g>
+    <g transform="translate(540 1460)" stroke={gold} strokeWidth="15" fill="none" strokeLinecap="round"><path d="M0 -120 V100 M-140 -80 H140 M-140 -80 L-220 55 H-60 Z M140 -80 L60 55 H220 Z"/><path d="M-70 125 H70"/></g>
   </svg>;
 };
 
@@ -110,14 +96,10 @@ export const TheLastVote: React.FC = () => {
   const progress = frame/(THE_LAST_VOTE_FRAMES-1);
   return <AbsoluteFill style={{backgroundColor:"#7d8990"}}>
     <Audio src={staticFile("audio/narration.wav")} volume={1}/>
-    <Audio src={staticFile("audio/documentary-score.wav")} volume={0.2}/>
-    {[225,450,675,900,1125].map((at,i)=><Sequence key={at} from={at} durationInFrames={42}><Audio src={staticFile("audio/transition-whoosh.mp3")} volume={0.14}/></Sequence>)}
     <SceneArt scene={scene} frame={frame}/>
     <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(25,34,42,.24),transparent 36%,rgba(20,27,31,.52))"}}/>
     <AbsoluteFill style={{opacity:fade,justifyContent:"space-between",padding:"72px 64px 92px",pointerEvents:"none"}}>
-      <div style={{display:"flex",justifyContent:"space-between",color:"#f5eee1",fontFamily:"Arial",fontSize:20,fontWeight:800,letterSpacing:3}}>
-        <span>THE LAST VOTE</span><span>PHILIPPINES · 2025—2026</span>
-      </div>
+      <div style={{display:"flex",justifyContent:"space-between",color:"#f5eee1",fontFamily:"Arial",fontSize:20,fontWeight:800,letterSpacing:3}}><span>THE LAST VOTE</span><span>PHILIPPINES · 2025—2026</span></div>
       <div style={{padding:"30px 34px",background:"rgba(28,35,40,.68)",borderLeft:"7px solid #c9a96f",alignSelf:"flex-start",maxWidth:"90%"}}>
         <div style={{fontFamily:"Arial",fontSize:19,fontWeight:800,letterSpacing:4,color:"#d8bd8b"}}>{beatKickers[scene]}</div>
         <div style={{fontFamily:"Arial",fontSize:48,fontWeight:900,color:"#fffaf0",marginTop:12}}>{beatTitles[scene]}</div>
@@ -130,8 +112,6 @@ export const TheLastVote: React.FC = () => {
         <div style={{fontFamily:"Arial",fontSize:66,fontWeight:900,color:"#fffaf0",marginTop:18}}>ANG HULING BOTO</div>
       </div>
     </AbsoluteFill>
-    <AbsoluteFill style={{height:7,top:"auto",background:"rgba(255,255,255,.22)"}}>
-      <div style={{height:7,width:`${progress*100}%`,background:"#c9a96f"}}/>
-    </AbsoluteFill>
+    <AbsoluteFill style={{height:7,top:"auto",background:"rgba(255,255,255,.22)"}}><div style={{height:7,width:`${progress*100}%`,background:"#c9a96f"}}/></AbsoluteFill>
   </AbsoluteFill>;
 };
