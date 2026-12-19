@@ -1,4 +1,4 @@
-name: Havenwood Hero Model Review
+name: Havenwood Character Model Reviews
 
 on:
   push:
@@ -44,6 +44,9 @@ jobs:
         run: |
           mkdir -p out
           npx remotion render src/index.ts HavenwoodHeroReview out/havenwood-hero-review.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-179"
+      - name: Render six-second Mrs Wren turntable
+        run: |
+          npx remotion render src/index.ts MrsWrenReview out/mrs-wren-review.mp4 --codec h264 --crf 18 --scale 1 --concurrency 2 --timeout 120000 --frames="0-179"
       - name: Validate hero review
         run: |
           set -e
@@ -57,9 +60,21 @@ jobs:
           test "$FPS" = 30/1
           test "$FRAMES" = 180
           echo "Validated Havenwood hero review: 1920x1080, 30 FPS, 180 frames"
+          WREN=out/mrs-wren-review.mp4
+          WW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$WREN")
+          WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$WREN")
+          WF=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$WREN")
+          WN=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$WREN")
+          test "$WW" = 1920
+          test "$WH" = 1080
+          test "$WF" = 30/1
+          test "$WN" = 180
+          echo "Validated Mrs Wren review: 1920x1080, 30 FPS, 180 frames"
       - name: Upload hero review
         uses: actions/upload-artifact@v4
         with:
-          name: havenwood-hero-model-review
-          path: out/havenwood-hero-review.mp4
+          name: havenwood-character-model-reviews
+          path: |
+            out/havenwood-hero-review.mp4
+            out/mrs-wren-review.mp4
           retention-days: 7
