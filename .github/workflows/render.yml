@@ -36,8 +36,8 @@ jobs:
 
       - name: Prepare narration for the 45-second cut
         env:
-          NARRATION_URL: \${{ github.event.inputs.narration_url }}
-          GH_TOKEN: \${{ github.token }}
+          NARRATION_URL: ${{ github.event.inputs.narration_url }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           mkdir -p public/audio out
